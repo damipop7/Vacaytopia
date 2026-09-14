@@ -147,3 +147,11 @@ export function typeLabel(type) {
     outdoor_info:        'Outdoor experience',
   }[type] ?? 'Experience'
 }
+/** Whether a card/panel should show an external follow-through CTA at all — false for
+ * Vtopia-internal bookings (their action is the internal BookingPanel, not an external link)
+ * and for directions-only types (nothing to transact, a link would just be clutter). */
+export function hasExternalCta(exp) {
+  if (BOOKABLE_VIA_VTOPIA.has(exp.experience_type || 'reservable')) return false
+  const cta = resolveCta(exp)
+  return cta.primary.label !== 'Get directions →'
+}
