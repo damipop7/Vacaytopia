@@ -41,7 +41,7 @@ const GOOGLE_KEY   = process.env.VITE_GOOGLE_MAPS_API_KEY || ''
 const HOME_CITY    = 'Kansas City'
 const MODEL        = 'claude-haiku-5-5'
 const CONCURRENCY  = 4
-const PLACES_MIN_GAP_MS = 150
+const PLACES_MIN_GAP_MS = 400   // stay well under Google's per-minute quota
 const GOOGLE_FREE_MONTHLY = 1000   // Place Details Enterprise + Atmosphere free cap
 const EXPORT_DIR   = '.tagging'    // git-ignored
 const EXPORT_BATCH = 25
@@ -134,18 +134,25 @@ async function loadListings(): Promise<Listing[]> {
 }
 
 let lastPlacesCall = 0
-async function fetchPlace(placeId: string): Promise<PlaceDetails | null> {
-  const wait = lastPlacesCall + PLACES_MIN_GAP_MS - Date.now()
-  if (wait > 0) await sleep(wait)
-  lastPlacesCall = Date.now()
+async function fetchPlace(placeId: string, attempt = 1): Promise<PlaceDetails | null> {
+  // Space calls out globally (workers share this clock)
+  const slot = Math.max(Date.now(), lastPlacesCall + PLACES_MIN_GAP_MS)
+  lastPlacesCall = slot
+  if (slot > Date.now()) await sleep(slot - Date.now())
   const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en`, {
     headers: { 'X-Goog-Api-Key': GOOGLE_KEY, 'X-Goog-FieldMask': PLACE_FIELDS },
   })
-  stats.placesCalls++
+  if (res.status === 429 && attempt <= 4) {
+    // Per-minute quota hit: rejected calls aren't billed; wait for the window to roll over
+    await res.text()
+    await sleep(15_000 * attempt)
+    return fetchPlace(placeId, attempt + 1)
+  }
   if (!res.ok) {
     const body = await res.text()
     throw new Error(`Places ${res.status}: ${body.slice(0, 160)}`)
   }
+  stats.placesCalls++ // successful (billable) calls only
   return await res.json() as PlaceDetails
 }
 
