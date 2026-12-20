@@ -4,6 +4,7 @@ import { Heart, MapPin, Clock, Star, ExternalLink, Navigation } from 'lucide-rea
 import { viatorSearchUrl, openTableUrl } from '../../lib/affiliates.config'
 import { formatDistance, walkMinutes } from '../../lib/geo'
 import { isOpenNow } from '../../lib/openingHours'
+import VibeTagChips from '../ui/VibeTagChips'
 
 const GRADIENTS = {
   'ci-mia': 'from-[#b2e8f8] to-[#7dd8f5]',
@@ -208,7 +209,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
     id, title, city, category,
     price_per_person, price_tier,
     duration_label, rating, review_count,
-    image_url, image_gradient, is_sponsored, _score, tags, hours,
+    image_url, image_gradient, is_sponsored, _score, tags, hours, vibe_tags,
   } = experience
 
   const openStatus = isOpenNow(hours) // null = no data, true = open, false = closed
@@ -312,7 +313,9 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
           )}
         </div>
 
-        {highlights.length > 0 && (
+        {vibe_tags?.length > 0 ? (
+          <VibeTagChips tags={vibe_tags} max={3} className="mb-3" />
+        ) : highlights.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
             {highlights.map(h => (
               <span key={h} className="text-[11px] font-medium text-blue-brand bg-blue-tint border border-blue-brand/15 px-2 py-0.5 rounded-pill leading-tight">
