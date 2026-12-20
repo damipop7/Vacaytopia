@@ -21,7 +21,10 @@ export default function ExperienceSlotCard({
   tripTitle,
 }) {
   const exp       = item.experiences
-  const name      = exp?.title ?? item.custom_name ?? 'Custom experience'
+  // A catalog item (experience_id set) whose listing is now hidden comes back with
+  // no joined experience — say so rather than calling it a custom experience.
+  const name      = exp?.title ?? item.custom_name ??
+    (item.experience_id ? 'Listing no longer available' : 'Custom experience')
   const status    = STATUS_STYLES[item.status] ?? STATUS_STYLES.suggested
   const isBooked  = item.status === 'booked'
   const isApproved = item.status === 'approved'

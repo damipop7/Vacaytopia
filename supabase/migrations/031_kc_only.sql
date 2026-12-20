@@ -29,3 +29,24 @@ SELECT 'Kansas City', 'kansas-city', 'MO', '🥩',
 WHERE NOT EXISTS (
   SELECT 1 FROM public.cities WHERE slug = 'kansas-city' OR name = 'Kansas City'
 );
+
+-- Enforce KC-only at the database level: no insert or update (admin UI, scripts,
+-- SQL editor) can make a non-KC listing active. To bring a city back later,
+-- drop this trigger first, then flip is_active.
+CREATE OR REPLACE FUNCTION public.enforce_kc_only_experiences()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.is_active AND NEW.city IS DISTINCT FROM 'Kansas City' THEN
+    RAISE EXCEPTION 'Vtopia is Kansas City only: cannot activate a % listing', COALESCE(NEW.city, 'city-less')
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS experiences_kc_only ON public.experiences;
+CREATE TRIGGER experiences_kc_only
+  BEFORE INSERT OR UPDATE OF is_active, city ON public.experiences
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_kc_only_experiences();

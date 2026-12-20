@@ -15,7 +15,8 @@ export function useWishlist() {
         .select('experience_id, experiences(*)')
         .eq('user_id', user.id)
       if (error) throw error
-      return data.map(w => w.experiences)
+      // Listings hidden by RLS (inactive, e.g. non-KC) come back as null — drop them
+      return data.map(w => w.experiences).filter(Boolean)
     },
     enabled: !!user,
   })

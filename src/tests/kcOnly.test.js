@@ -60,4 +60,10 @@ describe('KC-only guard', () => {
     expect(sql).toMatch(/UPDATE public\.cities\s+SET is_active = false/)
     expect(sql).not.toMatch(/\bDELETE\b/i)
   })
+
+  it('migration 031 blocks re-activating non-KC listings with a trigger', () => {
+    const sql = readFileSync(resolve(root, 'supabase/migrations/031_kc_only.sql'), 'utf8')
+    expect(sql).toMatch(/IF NEW\.is_active AND NEW\.city IS DISTINCT FROM 'Kansas City' THEN\s+RAISE EXCEPTION/)
+    expect(sql).toMatch(/CREATE TRIGGER experiences_kc_only\s+BEFORE INSERT OR UPDATE OF is_active, city ON public\.experiences/)
+  })
 })

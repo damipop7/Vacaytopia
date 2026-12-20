@@ -3,7 +3,14 @@ import { test, expect } from '@playwright/test'
 // Vtopia plans Kansas City trips only: the city is preset, so the quiz opens on
 // the dates step. It advances via a "Continue →" button.
 
-async function fillDates(page, start = '2026-07-10', end = '2026-07-13') {
+// Dates relative to today: the date inputs have min={today}, so fixed dates go stale.
+function daysFromNow(n) {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+async function fillDates(page, start = daysFromNow(30), end = daysFromNow(33)) {
   await page.waitForSelector('input[type="date"]', { timeout: 8_000 })
   const dateInputs = page.locator('input[type="date"]')
   await dateInputs.nth(0).fill(start)
@@ -47,9 +54,27 @@ test.describe('Itinerary Quiz', () => {
   })
 
   test('dates are validated — end before start shows error', async ({ page }) => {
-    await fillDates(page, '2026-07-15', '2026-07-10')
+    await fillDates(page, daysFromNow(35), daysFromNow(30))
     await page.getByRole('button', { name: /continue/i }).click()
 
     await expect(page.getByText(/end date must be after/i)).toBeVisible({ timeout: 3_000 })
+  })
+})
+
+test.describe('Itinerary results — legacy non-KC plans', () => {
+  test('a pre-KC-only Miami plan restored from history redirects to the quiz', async ({ page }) => {
+    await page.goto('/')
+    // React Router keeps navigation state in history.state.usr; simulate a
+    // restored entry whose answers are for a city Vtopia no longer serves.
+    await page.evaluate(() => {
+      window.history.replaceState(
+        { usr: { answers: { city: 'miami', startDate: '2026-07-01', endDate: '2026-07-04', budget: 'mid' } }, key: 'legacy', idx: 0 },
+        '',
+        '/itinerary/results',
+      )
+    })
+    await page.reload()
+    await expect(page).toHaveURL(/\/itinerary$/, { timeout: 8_000 })
+    await expect(page.getByText(/when.s the trip/i)).toBeVisible()
   })
 })

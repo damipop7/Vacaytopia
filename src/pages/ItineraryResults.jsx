@@ -6,7 +6,8 @@ import ExperienceCard from "../components/cards/ExperienceCard";
 import { useWeather } from "../hooks/useWeather";
 import WeatherWidget from "../components/ui/WeatherWidget";
 import { bookingCityUrl, uberDeepLink, lyftDeepLink } from "../lib/affiliates.config";
-import { CITY_LABELS, BUDGET_LABELS } from "../lib/cities";
+import { BUDGET_LABELS, cityLabel } from "../lib/cities";
+import { isCityActive } from "../lib/cityConfig";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -186,7 +187,7 @@ function DayCard({ day, index, weatherDay = null }) {
 function BookableExperiences({ cityKey, interests = [] }) {
   const [experiences, setExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
-  const cityName = CITY_LABELS[cityKey];
+  const cityName = cityLabel(cityKey);
 
   useEffect(() => {
     if (!cityName) { setLoading(false); return; }
@@ -320,7 +321,12 @@ export function readCachedItinerary(answers) {
 export default function ItineraryResults() {
   const location = useLocation();
   const navigate = useNavigate();
-  const answers = location.state?.answers;
+  // Answers for a city Vtopia no longer serves (e.g. a pre-KC-only plan restored
+  // from browser history) are treated as missing: the user is sent back to plan a
+  // KC trip instead of seeing a blank destination, KC weather on another city's
+  // plan, or a group trip imported under the wrong city.
+  const rawAnswers = location.state?.answers;
+  const answers = rawAnswers && isCityActive(rawAnswers.city) ? rawAnswers : null;
 
   // Initialise synchronously from cache so back-navigation never flashes the loading screen.
   // `answers` is available here because useLocation() runs before useState().
@@ -538,7 +544,7 @@ export default function ItineraryResults() {
     importItinerary(
       {
         itinerary,
-        cityLabel:  CITY_LABELS[answers.city],
+        cityLabel:  cityLabel(answers.city),
         startDate:  answers.startDate,
         endDate:    answers.endDate,
       },
@@ -560,7 +566,7 @@ export default function ItineraryResults() {
   if (status === "idle" || status === "loading") {
     return (
       <LoadingScreen
-        city={CITY_LABELS[answers?.city] || "your destination"}
+        city={cityLabel(answers?.city) || "your destination"}
         streamedHeadline={streamedHeadline}
         isRetrying={isRetrying}
       />
@@ -596,7 +602,7 @@ export default function ItineraryResults() {
             <div className="flex flex-col gap-2 text-sm flex-shrink-0">
               <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl">
                 <div className="text-white/40">Destination</div>
-                <div className="font-semibold">{CITY_LABELS[answers.city]}</div>
+                <div className="font-semibold">{cityLabel(answers.city)}</div>
               </div>
               <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl">
                 <div className="text-white/40">Duration</div>
@@ -686,15 +692,15 @@ export default function ItineraryResults() {
         {activeTab === "hotels" && (
           <div>
             <h2 className="text-xl font-bold mb-2">Recommended Places to Stay</h2>
-            <p className="text-white/50 text-sm mb-4">Curated for your budget in {CITY_LABELS[answers.city]}.</p>
+            <p className="text-white/50 text-sm mb-4">Curated for your budget in {cityLabel(answers.city)}.</p>
             <a
-              href={bookingCityUrl(CITY_LABELS[answers.city])}
+              href={bookingCityUrl(cityLabel(answers.city))}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between mb-6 p-4 rounded-2xl bg-blue-600/10 border border-blue-500/30 hover:border-blue-400/60 transition group"
             >
               <div>
-                <div className="font-bold text-sm text-white">Browse all hotels in {CITY_LABELS[answers.city]}</div>
+                <div className="font-bold text-sm text-white">Browse all hotels in {cityLabel(answers.city)}</div>
                 <div className="text-white/50 text-xs mt-0.5">Best rates on Booking.com · Free cancellation on most</div>
               </div>
               <span className="text-blue-400 group-hover:text-blue-300 text-sm font-semibold flex-shrink-0 ml-4">View all →</span>
@@ -708,14 +714,14 @@ export default function ItineraryResults() {
                   </div>
                   <p className="text-white/60 text-sm">{hotel.reason}</p>
                   <div className="mt-4 flex gap-2">
-                    <a href={bookingCityUrl(hotel.name + ' ' + CITY_LABELS[answers.city])}
+                    <a href={bookingCityUrl(hotel.name + ' ' + cityLabel(answers.city))}
                       target="_blank" rel="noopener noreferrer"
                       className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-blue-600/20 border border-blue-500/30 text-sm text-blue-400 hover:text-blue-300 hover:border-blue-400/60 transition font-semibold">
                       Book on Booking.com
                     </a>
                   </div>
                   <div className="mt-2">
-                    <RideButtons destination={hotel.name + ', ' + CITY_LABELS[answers.city]} />
+                    <RideButtons destination={hotel.name + ', ' + cityLabel(answers.city)} />
                   </div>
                 </div>
               ))}
@@ -743,7 +749,7 @@ export default function ItineraryResults() {
         {activeTab === "packing" && (
           <div>
             <h2 className="text-xl font-bold mb-2">Packing Tips</h2>
-            <p className="text-white/50 text-sm mb-6">What to bring for your {CITY_LABELS[answers.city]} trip.</p>
+            <p className="text-white/50 text-sm mb-6">What to bring for your {cityLabel(answers.city)} trip.</p>
             <div className="flex flex-col gap-3">
               {itinerary.packingTips?.map((tip, i) => (
                 <div key={i} className="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
