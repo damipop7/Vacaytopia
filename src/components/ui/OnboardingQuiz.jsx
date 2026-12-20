@@ -36,7 +36,7 @@ const STEPS = [
     options: [
       { id: 'Food & Drink',  label: 'Food & Drink',   desc: 'BBQ, brunch & craft beer' },
       { id: 'Outdoors',      label: 'Outdoors',        desc: 'Parks, trails & nature' },
-      { id: 'Sports',        label: 'World Cup',       desc: 'Matches & fan events' },
+      { id: 'Sports',        label: 'Game days',       desc: 'Chiefs, Royals & Sporting KC' },
       { id: 'Arts & Culture','label': 'Arts & Culture', desc: 'Galleries, jazz & history' },
     ],
   },

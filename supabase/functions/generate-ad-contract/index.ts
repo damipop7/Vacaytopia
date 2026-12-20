@@ -43,7 +43,7 @@ const TIERS = {
     format:        "Enhanced listing card (300×250px sponsor badge, priority sort position)",
     deliverables:  `- "Sponsored" badge displayed on your listing card on vtopia.world
 - Priority sort position at the top of your category page
-- Up to 10,000 targeted impressions to World Cup 2026 visitors browsing Kansas City
+- Up to 10,000 targeted impressions to visitors browsing Kansas City experiences
 - Monthly performance report (impressions, clicks, click-through rate)`,
   },
   featured: {
@@ -57,7 +57,7 @@ const TIERS = {
     format:        "Homepage spotlight card (600×300px) + Category pin badge",
     deliverables:  `- Featured spotlight card on the vtopia.world homepage visible to all visitors
 - Pinned #1 position in your category with 'Featured' badge
-- Up to 25,000 targeted impressions to World Cup 2026 visitors
+- Up to 25,000 targeted impressions to Kansas City visitors
 - Bi-weekly performance report (impressions, clicks, bookings driven, click-through rate)
 - Direct booking link prominently displayed`,
   },
@@ -96,7 +96,7 @@ function buildContractPrompt(
 ): string {
   const t = TIERS[tier];
 
-  return `You are a professional contracts attorney drafting a completed Ad Placement Agreement for a Kansas City business to advertise on vtopia.world, a World Cup 2026 travel and experiences platform.
+  return `You are a professional contracts attorney drafting a completed Ad Placement Agreement for a Kansas City business to advertise on vtopia.world, a Kansas City travel and experiences platform.
 
 Fill in every blank in the template below with specific, professional, and legally precise language. Do NOT leave any blanks. Do NOT add commentary. Return ONLY the completed contract text, formatted with clean section headers and proper spacing.
 
@@ -128,7 +128,7 @@ Use these exact details:
 - Deliverables included:
 ${t.deliverables}
 
-Write a personalized opening paragraph (after the header and party details) that connects ${businessName}'s specific business — a ${exp.category} experience in Kansas City — to the World Cup 2026 opportunity on vtopia.world. Keep it professional and compelling, 2–3 sentences.
+Write a personalized opening paragraph (after the header and party details) that connects ${businessName}'s specific business — a ${exp.category} experience in Kansas City — to reaching Kansas City visitors and locals on vtopia.world. Keep it professional and compelling, 2–3 sentences.
 
 Here is the contract template to complete:
 
@@ -148,7 +148,7 @@ Address: [FILL IN]
 
 The parties agree as follows:
 
-[Write 2-3 sentence personalized opening about why this partnership makes sense for the World Cup 2026 season.]
+[Write 2-3 sentence personalized opening about why this partnership makes sense for the business and Vtopia's Kansas City audience.]
 
 1. Purpose
 [Fill in purpose paragraph using the template language, adapted to the specific advertising channels agreed.]

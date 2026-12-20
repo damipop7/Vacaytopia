@@ -44,7 +44,7 @@ describe('travelerCount', () => {
 
 describe('buildPrefill', () => {
   const base = {
-    headline:  'KC World Cup Weekend',
+    headline:  'KC Weekend',
     startDate: '2026-06-19',
     endDate:   '2026-06-22',
     budget:    'mid',
@@ -52,7 +52,7 @@ describe('buildPrefill', () => {
   }
 
   it('maps headline to title', () => {
-    expect(buildPrefill(base).title).toBe('KC World Cup Weekend')
+    expect(buildPrefill(base).title).toBe('KC Weekend')
   })
 
   it('passes start and end dates through', () => {

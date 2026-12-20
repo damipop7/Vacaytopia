@@ -65,7 +65,7 @@ const OG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
   <text x="600" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="-1">Vtopia</text>
 
   <!-- Tagline -->
-  <text x="600" y="418" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="400" fill="#c4a8ff" text-anchor="middle" letter-spacing="0.5">Discover Kansas City · FIFA World Cup 2026</text>
+  <text x="600" y="418" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="400" fill="#c4a8ff" text-anchor="middle" letter-spacing="0.5">Discover Kansas City like a local</text>
 
   <!-- Accent bar -->
   <rect x="460" y="448" width="280" height="3" rx="2" fill="url(#accent)"/>

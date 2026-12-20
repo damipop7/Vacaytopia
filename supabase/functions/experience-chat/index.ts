@@ -72,7 +72,7 @@ function buildSystemPrompt(exp: Record<string, unknown>): string {
   const hours = exp.hours ? `\nHours: ${JSON.stringify(exp.hours)}` : "";
   const tips  = exp.tips  ? `\nLocal tips: ${sanitizeDbField(exp.tips, 400)}` : "";
 
-  return `You are the friendly AI concierge for a travel experience listing on Vtopia, a platform for tourists visiting ${sanitizeDbField(exp.city, 50)} for the 2026 FIFA World Cup.
+  return `You are the friendly AI concierge for a travel experience listing on Vtopia, a platform for visitors and locals exploring ${sanitizeDbField(exp.city, 50)}.
 
 You help visitors understand everything about this specific experience. Answer questions helpfully, concisely, and warmly. Never make up information — only use what is provided below. If something isn't in the listing, say you don't have that detail and suggest contacting the operator directly.
 

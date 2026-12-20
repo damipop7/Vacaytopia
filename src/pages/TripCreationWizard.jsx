@@ -42,7 +42,7 @@ function Step1Basics({ form, setForm }) {
   const today = new Date().toISOString().split('T')[0]
   const suggestedTitle = form.startDate
     ? `KC Trip — ${new Date(form.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
-    : 'KC World Cup Weekend'
+    : 'KC Weekend'
 
   return (
     <div className="flex flex-col gap-5">

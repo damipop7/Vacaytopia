@@ -7,7 +7,6 @@ export default {
   /* Nav */
   'nav.browse':    'Browse',
   'nav.itinerary': 'AI Itinerary',
-  'nav.worldCup':  'World Cup KC',
   'nav.signIn':    'Sign In',
   'nav.getStarted':'Get Started Free',
 
@@ -23,12 +22,6 @@ export default {
   'home.hero.cta.signup': 'Create free account',
   'home.hero.cta.personalise': 'Personalise feed',
 
-  /* World Cup page */
-  'wc.hero.eyebrow':  'FIFA World Cup 2026 · Kansas City Host City',
-  'wc.hero.h1.1':     'Your Ultimate',
-  'wc.hero.h1.city':  'Kansas City',
-  'wc.hero.h1.2':     'World Cup Guide',
-  'wc.hero.desc':     'GEHA Field at Arrowhead Stadium hosts the world. Vtopia helps you discover everything Kansas City has to offer — beyond the stadium.',
 
   /* General */
   'general.loading':  'Loading…',
