@@ -49,6 +49,11 @@ describe('030_keepalive_heartbeat migration', () => {
     expect(migration).toMatch(/ALTER TABLE public\.keepalive ENABLE ROW LEVEL SECURITY/)
   })
 
+  it('throttles writes so the public anon key cannot spam the table', () => {
+    expect(migration).toMatch(/INTERVAL '1 hour'/)
+    expect(migration).toMatch(/WHERE public\.keepalive\.pinged_at <= NOW\(\) - INTERVAL '1 hour'/)
+  })
+
   it('exposes only the keepalive_ping function to anon', () => {
     expect(migration).toMatch(/SECURITY DEFINER/)
     expect(migration).toMatch(/SET search_path = public/)

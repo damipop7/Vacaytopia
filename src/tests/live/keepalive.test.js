@@ -9,7 +9,7 @@ const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 const HAS_ENV = URL.length > 0 && ANON_KEY.length > 20
 
 describe.skipIf(!HAS_ENV)('keepalive_ping RPC (LIVE)', () => {
-  it('writes a heartbeat and returns a recent timestamp', async () => {
+  it('returns a heartbeat no older than the 1-hour write throttle', async () => {
     const res = await fetch(`${URL}/rest/v1/rpc/keepalive_ping`, {
       method: 'POST',
       headers: {
@@ -21,7 +21,9 @@ describe.skipIf(!HAS_ENV)('keepalive_ping RPC (LIVE)', () => {
     })
     expect(res.status).toBe(200)
     const pingedAt = new Date(await res.json())
-    expect(Math.abs(Date.now() - pingedAt.getTime())).toBeLessThan(5 * 60 * 1000)
+    // Writes are throttled to once per hour, so the stored ping may be up to 1h old
+    expect(Date.now() - pingedAt.getTime()).toBeLessThan(65 * 60 * 1000)
+    expect(pingedAt.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 1000)
   })
 
   it('does not let anon read the heartbeat table directly', async () => {
