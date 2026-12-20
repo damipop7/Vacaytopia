@@ -127,17 +127,17 @@ export default function SignUpGateModal() {
               <BrandMark />
             </div>
 
-            {/* World Cup badge */}
+            {/* KC badge */}
             <div className="inline-flex items-center gap-1.5 bg-gold-brand/20 border border-gold-brand/30 text-gold-brand text-[11px] font-bold px-3 py-1 rounded-full mb-4 tracking-wide">
               <span className="w-1.5 h-1.5 bg-gold-brand rounded-full animate-pulse" />
-              WORLD CUP 2026 · KANSAS CITY
+              KANSAS CITY · LOCAL GUIDE
             </div>
 
             <h2 className="text-2xl font-display font-bold leading-tight mb-2">
               Your KC guide is<br />one step away
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
-              Personalized BBQ trails, jazz clubs, rooftop bars,<br className="hidden sm:block" /> and match-day plans — all built for you.
+              Personalized BBQ trails, jazz clubs, rooftop bars,<br className="hidden sm:block" /> and weekend plans — all built for you.
             </p>
           </div>
         </div>

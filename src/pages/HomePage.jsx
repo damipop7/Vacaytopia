@@ -1,7 +1,7 @@
 import { useState, lazy, Suspense, useCallback, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm, ValidationError } from '@formspree/react'
-import { SINGLE_CITY_MODE, ACTIVE_CITIES } from '../lib/cityConfig'
+import { HOME_CITY } from '../lib/cityConfig'
 import { useAuthStore } from '../store/authStore'
 import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
@@ -101,10 +101,10 @@ function EmailCapture() {
       <div className="max-w-xl mx-auto">
         <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-3">Stay in the loop</div>
         <h2 className="font-display text-2xl md:text-3xl font-bold text-white mb-3">
-          KC insider tips, World Cup guides & new experiences — free
+          KC insider tips, local guides & new experiences — free
         </h2>
         <p className="text-white/50 text-sm mb-8">
-          Join visitors already planning their Kansas City World Cup weekend with Vtopia.
+          Join locals and visitors already planning their Kansas City weekends with Vtopia.
         </p>
 
         {state.succeeded ? (
@@ -191,9 +191,7 @@ export default function HomePage() {
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-1.5 rounded-full text-xs font-bold mb-7 backdrop-blur">
             <span className="w-2 h-2 bg-gold-brand rounded-full animate-pulse" />
-            {SINGLE_CITY_MODE
-              ? `🏆 Your World Cup 2026 guide to ${ACTIVE_CITIES[0]}`
-              : 'Now live in 5 US cities'}
+            {`Your local guide to ${HOME_CITY}`}
           </div>
 
           {/* Headline */}

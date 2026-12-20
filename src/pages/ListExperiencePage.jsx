@@ -76,7 +76,6 @@ export default function ListExperiencePage() {
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           We'll review your submission within 48 hours and reach out to{' '}
           <strong className="text-[#0D1B3E]">{form.operator_email}</strong> to confirm.
-          During the World Cup, listings are free — no commission until after the tournament.
         </p>
         <button
           onClick={() => { setForm(EMPTY); setStatus('idle') }}
@@ -91,8 +90,8 @@ export default function ListExperiencePage() {
   return (
     <>
       <Helmet>
-        <title>List your KC experience | Vtopia — World Cup 2026</title>
-        <meta name="description" content="List your Kansas City experience on Vtopia. Free during the 2026 FIFA World Cup. Reach 400,000+ international visitors." />
+        <title>List your KC experience | Vtopia</title>
+        <meta name="description" content="List your Kansas City experience on Vtopia. Free to list. Reach visitors and locals planning their KC plans." />
       </Helmet>
 
       <div style={{ background: 'var(--bg)' }}>
@@ -101,18 +100,18 @@ export default function ListExperiencePage() {
           {/* Header */}
           <div className="mb-10">
             <div className="inline-block bg-gold-brand text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
-              🏆 FIFA World Cup 2026 — Kansas City
+              Kansas City
             </div>
             <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">
               List your experience on Vtopia
             </h1>
             <p className="text-gray-500 text-sm leading-relaxed max-w-lg">
-              Vtopia is the AI travel guide for World Cup visitors coming to Kansas City.
-              We expect 400,000+ international visitors. Listings are{' '}
-              <strong className="text-[#0D1B3E]">free during the tournament</strong> — no commission until after the World Cup.
+              Vtopia is the AI travel guide for Kansas City, helping visitors and locals find
+              and book things to do. Listings are{' '}
+              <strong className="text-[#0D1B3E]">free to submit</strong>.
             </p>
             <div className="flex flex-wrap gap-3 mt-5">
-              {['✓ Free to list', '✓ No commission during WC', '✓ Reviewed within 48 hrs', '✓ Cancel anytime'].map(t => (
+              {['✓ Free to list', '✓ Reviewed within 48 hrs', '✓ Cancel anytime'].map(t => (
                 <span key={t} className="text-xs text-[#0D1B3E] bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-full font-medium">{t}</span>
               ))}
             </div>

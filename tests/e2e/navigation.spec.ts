@@ -5,7 +5,6 @@ const PUBLIC_ROUTES = [
   '/',
   '/browse',
   '/itinerary',
-  '/world-cup',
   '/kansas-city',
   '/privacy',
   '/terms',
@@ -25,6 +24,13 @@ test.describe('Public routes', () => {
       expect(body, `${path} shows an error boundary`).not.toMatch(/something went wrong.*unexpected|uncaught error/i)
     })
   }
+
+  test('old World Cup links redirect to the KC guide', async ({ page }) => {
+    for (const path of ['/world-cup', '/world-cup/match-day-plan', '/world-cup/argentina']) {
+      await page.goto(path)
+      await expect(page).toHaveURL(/\/kansas-city$/, { timeout: 8_000 })
+    }
+  })
 
   test('unknown route shows 404 page', async ({ page }) => {
     await page.goto('/this-route-does-not-exist-xyz')

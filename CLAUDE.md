@@ -29,7 +29,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 2. `scoreExperience()` (same file) runs client-side scoring — category match (35pt), budget fit (25pt), city match (20pt), travel style (10pt), rating (5pt), saved bonus (5pt).
 3. BrowsePage re-sorts/filters scored results in-component for search, "open now", and sort mode.
 
-**Routing:** All routes in `App.jsx`. Protected routes use `<ProtectedRoute>` (redirects to `/auth`). Admin routes use `<AdminRoute>` (checks `profiles.role = 'admin'`). All 30+ page components are `React.lazy()`-loaded.
+**Routing:** All routes in `App.jsx`. The World Cup 2026 pages were removed after the tournament; `/world-cup/*` redirects to `/kansas-city`. Protected routes use `<ProtectedRoute>` (redirects to `/auth`). Admin routes use `<AdminRoute>` (checks `profiles.role = 'admin'`). All 30+ page components are `React.lazy()`-loaded.
 
 **Supabase edge functions** live in `supabase/functions/` (Deno runtime):
 - `generate-itinerary` — calls Claude Haiku; requires user JWT (not anon key)
@@ -49,8 +49,6 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 ## Key conventions
 
 **City gating:** Vtopia serves Kansas City only. `HOME_CITY` / `HOME_CITY_SLUG` / `isCityActive()` in `src/lib/cityConfig.js` are the single source of truth — never hardcode city names in conditionals. Non-KC listings stay in the DB but are `is_active = false` (migration 031); `src/tests/kcOnly.test.js` fails if a former city name reappears in `src/`, the sitemap, or edge functions.
-
-**Feature flags:** `VITE_FEATURE_WORLD_CUP=true` gates the `/world-cup` route and nav link. Checked as `import.meta.env.VITE_FEATURE_WORLD_CUP === 'true'`.
 
 **Build chunks:** `vite.config.js` splits Stripe, Leaflet, react-globe.gl, Sentry, Supabase, and React into separate vendor chunks. The `manualChunks` option uses a function (not object) for Vite 8 / rolldown compatibility.
 

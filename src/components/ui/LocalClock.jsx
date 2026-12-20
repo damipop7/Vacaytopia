@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-// World Cup origin cities — shown as offset hints for international visitors
+// Common home time zones — shown as offset hints for international visitors
 const OFFSET_CITIES = [
   { city: 'New York',  tz: 'America/New_York'   },
   { city: 'London',    tz: 'Europe/London'       },
@@ -32,7 +32,7 @@ function getHourOffset(fromTz, toTz) {
 /**
  * Live local time display.
  * theme: 'dark' | 'light'
- * showOffsets: show timezone offset chips for World Cup cities
+ * showOffsets: show timezone offset chips for common visitor home time zones
  * compact: single-line compact variant
  */
 export default function LocalClock({

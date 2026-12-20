@@ -3,14 +3,14 @@ import { Helmet } from 'react-helmet-async'
 
 const ITINERARY_TEMPLATES = [
   {
-    id: 'match-day',
+    id: 'game-day',
     emoji: '🏟️',
-    title: 'Match Day in KC',
+    title: 'Game Day in KC',
     duration: '1 day',
     budget: 'mid',
-    desc: 'Pre-game BBQ at Joe\'s, fan zone at Power & Light, post-match drinks on the rooftop.',
+    desc: 'Pre-game BBQ at Joe\'s, warm-up at Power & Light, post-game drinks on the rooftop.',
     tags: ['Sports', 'Food & Drink', 'Nightlife'],
-    highlights: ['Joe\'s KC BBQ pre-game', 'Power & Light District fan zone', 'GEHA Field Arrowhead', 'Rooftop bar post-match'],
+    highlights: ['Joe\'s KC BBQ pre-game', 'Power & Light District', 'GEHA Field at Arrowhead', 'Rooftop bar post-game'],
   },
   {
     id: 'bbq-trail',
@@ -65,7 +65,7 @@ const NEIGHBORHOODS = [
 
 const GETTING_AROUND = [
   { icon: '🚋', title: 'KC Streetcar', desc: 'Free to ride. Runs 2 miles from River Market to Crown Center. Stops near Power & Light, Crossroads, and Union Station.' },
-  { icon: '🚗', title: 'Rideshare', desc: 'Uber and Lyft are widely available. Surge pricing after match days — book early or walk a few blocks from the venue.' },
+  { icon: '🚗', title: 'Rideshare', desc: 'Uber and Lyft are widely available. Surge pricing after big games — book early or walk a few blocks from the venue.' },
   { icon: '👟', title: 'Walkability', desc: 'Downtown KC, Power & Light, and Crossroads are easily walkable. Country Club Plaza and Westport require a short ride.' },
   { icon: '🅿️', title: 'Parking', desc: 'Plentiful and cheap vs. other major cities. Most garages $5–15/day. Street parking free after 9pm in many neighborhoods.' },
 ]
@@ -76,16 +76,16 @@ export default function KansasCityPage() {
   return (
     <>
       <Helmet>
-        <title>Kansas City World Cup 2026 Guide — Vtopia</title>
-        <meta name="description" content="The complete Kansas City guide for FIFA World Cup 2026 visitors. BBQ trails, live music, arts, neighborhoods, and getting around KC." />
-        <meta property="og:title" content="Kansas City World Cup 2026 Guide — Vtopia" />
-        <meta property="og:description" content="Everything you need for your KC World Cup trip — curated itineraries, neighborhood guides, BBQ trails, and local tips." />
+        <title>Kansas City Travel Guide — Vtopia</title>
+        <meta name="description" content="The complete Kansas City guide. BBQ trails, live music, arts, neighborhoods, and getting around KC." />
+        <meta property="og:title" content="Kansas City Travel Guide — Vtopia" />
+        <meta property="og:description" content="Everything you need for your KC trip — curated itineraries, neighborhood guides, BBQ trails, and local tips." />
         <link rel="canonical" href="https://www.vtopia.world/kansas-city" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "TouristDestination",
           "name": "Kansas City",
-          "description": "Official 2026 FIFA World Cup host city — home of world-famous BBQ, jazz, and Midwestern hospitality.",
+          "description": "Home of world-famous BBQ, jazz, and Midwestern hospitality.",
           "touristType": ["Tourists", "Sports fans", "Food lovers"],
           "url": "https://www.vtopia.world/kansas-city",
         })}</script>
@@ -98,7 +98,7 @@ export default function KansasCityPage() {
           <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1400&auto=format')] bg-cover bg-center" />
           <div className="relative max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full mb-6">
-              🏆 Official FIFA World Cup 2026 Host City
+              Kansas City, Missouri
             </div>
             <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-4">
               Explore Kansas City

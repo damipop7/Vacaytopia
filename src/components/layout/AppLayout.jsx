@@ -6,7 +6,7 @@ import BrandMark from '../ui/BrandMark'
 import VtopiaLogo from '../ui/VtopiaLogo'
 import BottomNav from './BottomNav'
 import LanguageSelector from '../ui/LanguageSelector'
-import { Heart, Sparkles, Trophy, Sliders, Settings, LogOut, LayoutDashboard, Menu, X } from 'lucide-react'
+import { Heart, Sparkles, Sliders, Settings, LogOut, LayoutDashboard, Menu, X } from 'lucide-react'
 
 export default function AppLayout() {
   const { user, profile, signOut } = useAuthStore()
@@ -89,9 +89,6 @@ export default function AppLayout() {
         <div className="hidden md:flex items-center gap-1 flex-1">
           <NavLink to="/browse"    label="Browse"        active={location.pathname.startsWith('/browse')} />
           <NavLink to="/itinerary" label="AI Itinerary"  active={location.pathname.startsWith('/itinerary')} icon={<Sparkles size={14} aria-hidden="true" />} />
-          {import.meta.env.VITE_FEATURE_WORLD_CUP === 'true' && (
-            <NavLink to="/world-cup" label="World Cup KC" active={location.pathname === '/world-cup'} highlight icon={<Trophy size={14} aria-hidden="true" />} />
-          )}
           {user && (
             <NavLink to="/interests" label="Interests" active={location.pathname === '/interests'} />
           )}
@@ -196,9 +193,6 @@ export default function AppLayout() {
               {[
                 { to: '/browse',    label: 'Browse experiences' },
                 { to: '/itinerary', label: 'AI Itinerary' },
-                ...(import.meta.env.VITE_FEATURE_WORLD_CUP === 'true'
-                  ? [{ to: '/world-cup', label: 'World Cup KC' }]
-                  : []),
                 ...(user ? [{ to: '/interests', label: 'My interests' }] : []),
                 ...(user ? [{ to: '/trips',     label: 'Plan with Friends' }] : []),
                 ...(user ? [{ to: '/profile',   label: 'Profile' }] : []),

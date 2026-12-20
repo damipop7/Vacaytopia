@@ -5,7 +5,7 @@ import { useAuthStore } from '../store/authStore'
 import { QUIZ_CITIES } from '../lib/travelQuiz'
 
 const LANGUAGES  = ['English', 'Spanish', 'French', 'Portuguese', 'German', 'Italian', 'Arabic', 'Mandarin', 'Japanese', 'Korean']
-const SPECIALTIES = ['Food & Drink', 'Outdoors & Nature', 'Nightlife', 'Sports & Games', 'Arts & Culture', 'Wellness', 'History', 'Shopping', 'Sports Tourism', 'FIFA / Soccer']
+const SPECIALTIES = ['Food & Drink', 'Outdoors & Nature', 'Nightlife', 'Sports & Games', 'Arts & Culture', 'Wellness', 'History', 'Shopping', 'Sports Tourism', 'Soccer']
 
 const EMPTY = {
   first_name: '', last_name: '', email: '',
@@ -128,7 +128,7 @@ export default function BecomeAGuidePage() {
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           We'll review your application within 3–5 business days and reach out to{' '}
           <strong className="text-[#0D1B3E]">{form.email}</strong> with next steps.
-          During the World Cup, guide spots are limited — we'll prioritize local KC experts.
+          Guide spots are limited — we prioritize local KC experts.
         </p>
         <button
           onClick={() => { setForm(EMPTY); setStatus('idle') }}
@@ -145,8 +145,8 @@ export default function BecomeAGuidePage() {
   return (
     <>
       <Helmet>
-        <title>Become a Guide | Vtopia — World Cup 2026</title>
-        <meta name="description" content="Share your Kansas City expertise with 400,000+ World Cup visitors. Apply to become a Vtopia guide." />
+        <title>Become a Guide | Vtopia — Kansas City</title>
+        <meta name="description" content="Share your Kansas City expertise with visitors and locals. Apply to become a Vtopia guide." />
       </Helmet>
 
       <div style={{ background: 'var(--bg)' }}>
@@ -155,7 +155,7 @@ export default function BecomeAGuidePage() {
           {/* Header */}
           <div className="mb-10">
             <div className="inline-block bg-gold-brand text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
-              🏆 FIFA World Cup 2026 — Kansas City
+              Kansas City local guides
             </div>
             <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">
               Become a Vtopia guide
@@ -355,7 +355,7 @@ export default function BecomeAGuidePage() {
                 rows={3} className="input-field text-sm resize-none"
                 value={form.why_vtopia}
                 onChange={e => set('why_vtopia', e.target.value)}
-                placeholder="I want to share the real KC with World Cup visitors and give them a genuine local experience…"
+                placeholder="I want to share the real KC with visitors and give them a genuine local experience…"
               />
             </div>
 

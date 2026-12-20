@@ -1,7 +1,6 @@
 export default {
   'nav.browse':    'Explorer',
   'nav.itinerary': 'Itinéraire IA',
-  'nav.worldCup':  'Coupe du Monde KC',
   'nav.signIn':    'Se connecter',
   'nav.getStarted':'Commencer gratuitement',
 
@@ -16,11 +15,6 @@ export default {
   'home.hero.cta.signup': 'Créer un compte gratuit',
   'home.hero.cta.personalise': 'Personnaliser le fil',
 
-  'wc.hero.eyebrow':  'FIFA Coupe du Monde 2026 · Kansas City Ville Hôte',
-  'wc.hero.h1.1':     'Votre guide ultime de',
-  'wc.hero.h1.city':  'Kansas City',
-  'wc.hero.h1.2':     'Coupe du Monde',
-  'wc.hero.desc':     'Le stade GEHA Field at Arrowhead accueille le monde. Vtopia vous aide à découvrir tout ce que Kansas City a à offrir — au-delà du stade.',
 
   'general.loading':  'Chargement…',
   'general.error':    'Une erreur est survenue. Veuillez réessayer.',

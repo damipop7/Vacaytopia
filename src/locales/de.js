@@ -1,7 +1,6 @@
 export default {
   'nav.browse':    'Entdecken',
   'nav.itinerary': 'KI-Reiseplan',
-  'nav.worldCup':  'WM KC',
   'nav.signIn':    'Anmelden',
   'nav.getStarted':'Kostenlos starten',
 
@@ -16,11 +15,6 @@ export default {
   'home.hero.cta.signup': 'Kostenloses Konto erstellen',
   'home.hero.cta.personalise': 'Feed personalisieren',
 
-  'wc.hero.eyebrow':  'FIFA Weltmeisterschaft 2026 · Gastgeberstadt Kansas City',
-  'wc.hero.h1.1':     'Dein ultimativer',
-  'wc.hero.h1.city':  'Kansas City',
-  'wc.hero.h1.2':     'WM-Guide',
-  'wc.hero.desc':     'Das GEHA Field at Arrowhead Stadium empfängt die Welt. Vtopia hilft dir, alles zu entdecken, was Kansas City zu bieten hat — jenseits des Stadions.',
 
   'general.loading':  'Wird geladen…',
   'general.error':    'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
