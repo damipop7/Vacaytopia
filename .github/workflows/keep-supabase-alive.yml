@@ -1,26 +1,55 @@
 name: Keep Supabase Alive
 
-# Supabase free-tier projects auto-pause after 7 days with no API traffic.
-# This pings the Auth health endpoint on a schedule so Vtopia's project never goes idle.
+# Supabase free-tier projects auto-pause after a stretch with no DATABASE activity.
+# An /auth/v1/health ping does not count (it never touches Postgres), so this job:
+#   1. writes a heartbeat row via the keepalive_ping() RPC (migration 030)
+#   2. runs a real read against the experiences table
+#   3. re-enables itself, because GitHub disables scheduled workflows in public
+#      repos after 60 days without commits (this happened in Dec 2026).
 on:
   schedule:
-    - cron: "0 12 */3 * *" # every 3 days at 12:00 UTC
+    - cron: "17 12 * * *" # daily at 12:17 UTC
   workflow_dispatch: {}
+
+permissions:
+  actions: write # needed for the self re-enable step
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase Auth health endpoint
+      - name: Write heartbeat (database write)
         run: |
-          status=$(curl -s -o /dev/null --max-time 15 -w "%{http_code}" \
-            "${SUPABASE_URL}/auth/v1/health" \
-            -H "apikey: ${SUPABASE_ANON_KEY}")
-          echo "Supabase Auth health responded with HTTP $status"
-          if [ "$status" != "200" ]; then
-            echo "::error::Supabase ping failed (HTTP $status)"
-            exit 1
-          fi
+          for attempt in 1 2 3; do
+            status=$(curl -s -o body.txt --max-time 20 -w "%{http_code}" \
+              -X POST "${SUPABASE_URL}/rest/v1/rpc/keepalive_ping" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              -H "Content-Type: application/json" -d '{}') || status=000
+            echo "Attempt $attempt: HTTP $status $(cat body.txt 2>/dev/null)"
+            [ "$status" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Heartbeat write failed (HTTP $status). If 000, the project is probably paused — restore it in the Supabase dashboard. If 404, apply migration 030_keepalive_heartbeat.sql."
+          exit 1
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Read experiences (database read)
+        run: |
+          status=$(curl -s -o /dev/null --max-time 20 -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/experiences?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}") || status=000
+          echo "Experiences read: HTTP $status"
+          [ "$status" = "200" ] || { echo "::error::Experiences read failed (HTTP $status)"; exit 1; }
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Keep this workflow enabled
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-supabase-alive.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
