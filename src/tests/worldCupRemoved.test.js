@@ -41,13 +41,15 @@ describe('World Cup removed', () => {
       ...walk(resolve(root, 'supabase/functions'), ['.ts']),
       resolve(root, 'index.html'),
       resolve(root, 'public/site.webmanifest'),
+      resolve(root, 'scripts/generateAssets.ts'), // regenerates public/og-image.png
     ]
+    const appJsx = resolve(root, 'src/App.jsx')
     const hits = []
     for (const file of files) {
       readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-        // The redirect route in App.jsx (and its comment) are the allowed mentions
-        if (/World Cup 2026 is over/.test(line)) return
-        if (/<Route path="\/world-cup\/\*"[^>]*<Navigate to="\/kansas-city"/.test(line)) return
+        // The redirect route in App.jsx (and its comment) are the only allowed mentions
+        if (file === appJsx && /World Cup 2026 is over/.test(line)) return
+        if (file === appJsx && /<Route path="\/world-cup\/\*"[^>]*<Navigate to="\/kansas-city"/.test(line)) return
         if (/world.?cup|\bFIFA\b|FEATURE_WORLD_CUP|'wc\.|nav\.worldCup/i.test(line)) {
           hits.push(`${relative(root, file)}:${i + 1}: ${line.trim().slice(0, 100)}`)
         }
