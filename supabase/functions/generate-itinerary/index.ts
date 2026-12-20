@@ -37,13 +37,8 @@ const BUDGET_LABELS: Record<string, string> = {
   premium: "$350-500/day",
 };
 
+// Vtopia serves Kansas City only. Keep in sync with src/lib/cities.js.
 const CITY_LABELS: Record<string, string> = {
-  nyc: "New York City",
-  miami: "Miami",
-  orlando: "Orlando",
-  "las-vegas": "Las Vegas",
-  "new-orleans": "New Orleans",
-  austin: "Austin",
   "kansas-city": "Kansas City",
 };
 
@@ -85,7 +80,7 @@ interface Experience {
 }
 
 function buildPrompt(answers: any, experiences: Experience[]): string {
-  const city = CITY_LABELS[answers.city] || answers.city;
+  const city = CITY_LABELS[answers.city];
   const nights = Math.round(
     (new Date(answers.endDate).getTime() - new Date(answers.startDate).getTime()) /
       (1000 * 60 * 60 * 24)
@@ -205,6 +200,14 @@ serve(async (req) => {
     const { answers } = await req.json();
     if (!answers) {
       return new Response(JSON.stringify({ error: "Missing answers" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...cors },
+      });
+    }
+
+    // Reject unsupported cities before they count against the rate limit
+    if (!CITY_LABELS[answers.city]) {
+      return new Response(JSON.stringify({ error: "Vtopia currently plans trips in Kansas City only." }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...cors },
       });

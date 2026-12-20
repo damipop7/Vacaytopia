@@ -22,12 +22,17 @@ test.describe('Browse page', () => {
     }
   })
 
-  test('has city selector', async ({ page }) => {
-    // City filter appears as buttons or a select element
-    const citySelector = page.getByRole('button', { name: /kansas city|all cities|city/i })
-      .or(page.getByRole('combobox'))
-      .or(page.getByText(/kansas city/i).first())
-    await expect(citySelector.first()).toBeVisible({ timeout: 8_000 })
+  test('is Kansas City only — heading names KC, no city picker', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: /experiences in kansas city/i })).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByText(/^destination$/i)).toHaveCount(0)
+    await expect(page.getByText(/all cities/i)).toHaveCount(0)
+  })
+
+  test('old city links redirect to /browse/kansas-city', async ({ page }) => {
+    for (const slug of ['miami', 'new-york-city', 'austin']) {
+      await page.goto(`/browse/${slug}`)
+      await expect(page).toHaveURL(/\/browse\/kansas-city$/, { timeout: 8_000 })
+    }
   })
 
   test('switching to Food & Drink category shows filtered results or empty state', async ({ page }) => {

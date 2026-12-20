@@ -5,17 +5,15 @@
  * that the edge function relies on. Failures here mean Claude gets wrong context.
  */
 import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import process from 'node:process'
 import { CITY_LABELS as FRONTEND_CITY_LABELS, BUDGET_LABELS as FRONTEND_BUDGET_LABELS } from '../lib/cities'
 
 // Replicated from supabase/functions/generate-itinerary/index.ts
 // Tests catch drift between the edge function copy and the shared frontend module.
+// Vtopia is KC-only: the edge function knows exactly one city.
 const EDGE_CITY_LABELS = {
-  nyc: 'New York City',
-  miami: 'Miami',
-  orlando: 'Orlando',
-  'las-vegas': 'Las Vegas',
-  'new-orleans': 'New Orleans',
-  austin: 'Austin',
   'kansas-city': 'Kansas City',
 }
 
@@ -32,7 +30,7 @@ const EDGE_HOTEL_TIER = {
 }
 
 function buildPrompt(answers, experiences = []) {
-  const city = EDGE_CITY_LABELS[answers.city] || answers.city
+  const city = EDGE_CITY_LABELS[answers.city]
   const nights = Math.round(
     (new Date(answers.endDate).getTime() - new Date(answers.startDate).getTime()) /
       (1000 * 60 * 60 * 24)
@@ -54,7 +52,7 @@ Keep all descriptions to 1-2 sentences max. Respond ONLY with this JSON structur
 }
 
 const BASE_ANSWERS = {
-  city: 'miami',
+  city: 'kansas-city',
   startDate: '2025-07-01',
   endDate: '2025-07-04',
   budget: 'mid',
@@ -110,24 +108,26 @@ describe('buildPrompt – day count calculation', () => {
 })
 
 describe('buildPrompt – city resolution', () => {
-  it('resolves "miami" key to "Miami"', () => {
-    const p = buildPrompt({ ...BASE_ANSWERS, city: 'miami' })
-    expect(p).toContain('trip to Miami')
+  it('resolves "kansas-city" to "Kansas City"', () => {
+    const p = buildPrompt({ ...BASE_ANSWERS, city: 'kansas-city' })
+    expect(p).toContain('trip to Kansas City')
+  })
+})
+
+describe('generate-itinerary edge function – KC only', () => {
+  const src = readFileSync(resolve(process.cwd(), 'supabase/functions/generate-itinerary/index.ts'), 'utf8')
+  const block = src.match(/const CITY_LABELS[^=]*=\s*\{([\s\S]*?)\};/)?.[1] ?? ''
+  const keys = [...block.matchAll(/"([a-z-]+)":/g)].map(m => m[1])
+
+  it('only knows kansas-city', () => {
+    expect(keys).toEqual(['kansas-city'])
   })
 
-  it('resolves "nyc" to "New York City"', () => {
-    const p = buildPrompt({ ...BASE_ANSWERS, city: 'nyc' })
-    expect(p).toContain('trip to New York City')
-  })
-
-  it('resolves "las-vegas" to "Las Vegas"', () => {
-    const p = buildPrompt({ ...BASE_ANSWERS, city: 'las-vegas' })
-    expect(p).toContain('trip to Las Vegas')
-  })
-
-  it('falls back to raw city string for unknown key', () => {
-    const p = buildPrompt({ ...BASE_ANSWERS, city: 'phoenix' })
-    expect(p).toContain('trip to phoenix')
+  it('rejects other cities before the rate limit and the AI call', () => {
+    const reject = src.indexOf('if (!CITY_LABELS[answers.city])')
+    expect(reject).toBeGreaterThan(-1)
+    expect(reject).toBeLessThan(src.indexOf('RATE_LIMIT_WINDOW_MS).toISOString()'))
+    expect(reject).toBeLessThan(src.indexOf('api.anthropic.com'))
   })
 })
 
@@ -145,15 +145,15 @@ describe('buildPrompt – extras field', () => {
 
 describe('buildPrompt – experience catalog injection', () => {
   const MOCK_EXPERIENCES = [
-    { id: 'uuid-001', title: 'Miami Food Tour', category: 'Food & Drink', price_per_person: 89, duration_label: '3 hrs' },
-    { id: 'uuid-002', title: 'South Beach Kayak', category: 'Outdoors', price_per_person: 65, duration_label: '2 hrs' },
+    { id: 'uuid-001', title: 'KC BBQ Crawl', category: 'Food & Drink', price_per_person: 89, duration_label: '3 hrs' },
+    { id: 'uuid-002', title: 'Loose Park Kayak', category: 'Outdoors', price_per_person: 65, duration_label: '2 hrs' },
   ]
 
   it('includes catalog section when experiences are provided', () => {
     const p = buildPrompt(BASE_ANSWERS, MOCK_EXPERIENCES)
     expect(p).toContain('Real bookable experiences on Vtopia')
-    expect(p).toContain('[uuid-001] Miami Food Tour | Food & Drink | $89/person | 3 hrs')
-    expect(p).toContain('[uuid-002] South Beach Kayak | Outdoors | $65/person | 2 hrs')
+    expect(p).toContain('[uuid-001] KC BBQ Crawl | Food & Drink | $89/person | 3 hrs')
+    expect(p).toContain('[uuid-002] Loose Park Kayak | Outdoors | $65/person | 2 hrs')
   })
 
   it('omits catalog section when no experiences', () => {

@@ -208,7 +208,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
 
             {/* Stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 mt-4 pt-4 border-t border-blue-brand/8">
-              {[['Saved', savedIds.length],['Booked', bookings.filter(b=>b.status==='confirmed'||b.status==='completed').length],['Cities', new Set(bookings.map(b=>b.experiences?.city)).size],['Reviews', reviewCount]].map(([l,v]) => (
+              {[['Saved', savedIds.length],['Booked', bookings.filter(b=>b.status==='confirmed'||b.status==='completed').length],['Cities', new Set(bookings.map(b=>b.experiences?.city).filter(Boolean)).size],['Reviews', reviewCount]].map(([l,v]) => (
                 <div key={l} className="text-center border-r border-blue-brand/8 last:border-0 py-2">
                   <div className="font-display font-black text-xl text-blue-brand">{v}</div>
                   <div className="text-[11px] text-gray-400 font-medium">{l}</div>
@@ -328,8 +328,8 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
                         <div className="flex items-center gap-3">
                           <div className="text-2xl">{b.experiences?.image_emoji || '🌍'}</div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-sm text-[#0D1B3E] truncate">{b.experiences?.title}</div>
-                            <div className="text-xs text-gray-400">{b.experiences?.city} · {new Date(b.booking_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+                            <div className="font-semibold text-sm text-[#0D1B3E] truncate">{b.experiences?.title || 'Listing no longer available'}</div>
+                            <div className="text-xs text-gray-400">{b.experiences?.city ? `${b.experiences.city} · ` : ''}{new Date(b.booking_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
                           </div>
                           <div className="text-right flex-shrink-0">
                             <div className="font-bold text-sm text-blue-brand">${b.total_amount?.toFixed(2)}</div>

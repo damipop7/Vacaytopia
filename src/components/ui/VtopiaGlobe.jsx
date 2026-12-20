@@ -3,62 +3,9 @@ import { Link } from 'react-router-dom'
 
 const GlobeLazy = lazy(() => import('react-globe.gl'))
 
+// Vtopia serves Kansas City only. (The home page's 3D KC map replaces this
+// globe in a follow-up; until then it shows the single KC pin.)
 const CITIES = [
-  {
-    id: 'new-york-city',
-    name: 'New York City',
-    emoji: '🗽',
-    lat: 40.7128,
-    lng: -74.0060,
-    color: '#F5A623',
-    tag: 'Most Popular',
-    experiences: 620,
-    description: 'Art, food, sport and culture at every corner.',
-  },
-  {
-    id: 'miami',
-    name: 'Miami',
-    emoji: '🌊',
-    lat: 25.7617,
-    lng: -80.1918,
-    color: '#0ea5e9',
-    tag: 'Trending',
-    experiences: 380,
-    description: 'Sun, Cuban food, art deco, and electric nightlife.',
-  },
-  {
-    id: 'orlando',
-    name: 'Orlando',
-    emoji: '🎢',
-    lat: 28.5383,
-    lng: -81.3792,
-    color: '#F5A623',
-    tag: 'Family Fave',
-    experiences: 410,
-    description: 'Theme parks, family adventures, and hidden gems.',
-  },
-  {
-    id: 'las-vegas',
-    name: 'Las Vegas',
-    emoji: '🎰',
-    lat: 36.1699,
-    lng: -115.1398,
-    color: '#a855f7',
-    tag: 'Top Rated',
-    experiences: 490,
-    description: 'Shows, world-class dining, and the Strip.',
-  },
-  {
-    id: 'new-orleans',
-    name: 'New Orleans',
-    emoji: '🎷',
-    lat: 29.9511,
-    lng: -90.0715,
-    color: '#10b981',
-    tag: 'Hidden Gem',
-    experiences: 290,
-    description: 'Jazz, Creole food, and the most unique culture in America.',
-  },
   {
     id: 'kansas-city',
     name: 'Kansas City',
@@ -67,32 +14,13 @@ const CITIES = [
     lng: -94.5786,
     color: '#ef4444',
     tag: 'BBQ Capital',
-    experiences: 180,
+    experiences: 1300,
     description: 'World-famous BBQ, jazz history, and a thriving arts scene.',
-  },
-  {
-    id: 'austin',
-    name: 'Austin',
-    emoji: '🎸',
-    lat: 30.2672,
-    lng: -97.7431,
-    color: '#F5A623',
-    tag: 'Keep It Weird',
-    experiences: 220,
-    description: 'Live music capital of the world, tech hub, and incredible food.',
   },
 ]
 
-const ARCS = [
-  { startLat: 40.7128, startLng: -74.0060, endLat: 25.7617, endLng: -80.1918, color: '#F5A623' },
-  { startLat: 25.7617, startLng: -80.1918, endLat: 28.5383, endLng: -81.3792, color: '#0ea5e9' },
-  { startLat: 28.5383, startLng: -81.3792, endLat: 36.1699, endLng: -115.1398, color: '#a855f7' },
-  { startLat: 36.1699, startLng: -115.1398, endLat: 29.9511, endLng: -90.0715, color: '#10b981' },
-  { startLat: 29.9511, startLng: -90.0715, endLat: 40.7128, endLng: -74.0060, color: '#F5A623' },
-  { startLat: 29.9511, startLng: -90.0715, endLat: 39.0997, endLng: -94.5786, color: '#ef4444' },
-  { startLat: 39.0997, startLng: -94.5786, endLat: 30.2672, endLng: -97.7431, color: '#F5A623' },
-  { startLat: 30.2672, startLng: -97.7431, endLat: 36.1699, endLng: -115.1398, color: '#a855f7' },
-]
+// No inter-city arcs with a single city
+const ARCS = []
 
 // How long the fly-to animation takes (ms) — keep in sync with pointOfView call below
 const FLY_DURATION = 1200

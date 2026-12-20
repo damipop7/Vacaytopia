@@ -1,11 +1,13 @@
+// Vtopia serves Kansas City only. Keep in sync with the edge function copy in
+// supabase/functions/generate-itinerary/index.ts.
 export const CITY_LABELS = {
   'kansas-city': 'Kansas City',
-  nyc:           'New York City',
-  miami:         'Miami',
-  orlando:       'Orlando',
-  'las-vegas':   'Las Vegas',
-  'new-orleans': 'New Orleans',
-  austin:        'Austin',
+}
+
+// Display label for a stored city key. Falls back to the raw value so trips
+// saved before Vtopia went KC-only still render a readable name.
+export function cityLabel(key) {
+  return CITY_LABELS[key] || key || ''
 }
 
 export const BUDGET_LABELS = {
@@ -13,8 +15,3 @@ export const BUDGET_LABELS = {
   mid:     '$200-350/day',
   premium: '$350-500/day',
 }
-
-export const ACTIVE_CITIES = (import.meta.env?.VITE_ACTIVE_CITIES || '')
-  .split(',')
-  .map(s => s.trim())
-  .filter(Boolean)

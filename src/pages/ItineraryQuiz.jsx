@@ -1,19 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { isCityActive } from "../lib/cityConfig";
+import { HOME_CITY, HOME_CITY_SLUG } from "../lib/cityConfig";
 
-const ALL_CITIES = [
-  { id: "kansas-city", name: "Kansas City", emoji: "🥩", vibe: "BBQ & World Cup 2026", featured: true },
-  { id: "nyc",         name: "New York City", emoji: "🗽", vibe: "Culture & Energy" },
-  { id: "miami",       name: "Miami",         emoji: "🌴", vibe: "Beach & Nightlife" },
-  { id: "orlando",     name: "Orlando",       emoji: "🎢", vibe: "Theme Parks & Fun" },
-  { id: "las-vegas",   name: "Las Vegas",     emoji: "🎰", vibe: "Entertainment & Shows" },
-  { id: "new-orleans", name: "New Orleans",   emoji: "🎷", vibe: "Food & Music" },
-  { id: "austin",      name: "Austin",        emoji: "🎸", vibe: "Music & Outdoors" },
+// Vtopia plans Kansas City trips only, so the city is preset and the
+// "Where are you headed?" step is skipped.
+const CITIES = [
+  { id: HOME_CITY_SLUG, name: HOME_CITY, emoji: "🥩", vibe: "BBQ, jazz & fountains", featured: true },
 ];
-
-const CITY_NAME_MAP = { "kansas-city": "Kansas City", nyc: "New York City", miami: "Miami", orlando: "Orlando", "las-vegas": "Las Vegas", "new-orleans": "New Orleans", austin: "Austin" };
-const CITIES = ALL_CITIES.filter(c => isCityActive(CITY_NAME_MAP[c.id] ?? c.name));
 
 const INTERESTS = [
   { id: "food", label: "Food & Drinks", emoji: "🍜" },
@@ -67,13 +60,13 @@ const DIETARY_OPTIONS = [
   'Vegetarian', 'Vegan', 'Gluten-free', 'Halal', 'Kosher', 'Nut allergy', 'Seafood-free',
 ]
 
-const STEPS = ["city", "dates", "budget", "vibe", "helpNeeded", "travelerGroup", "tripDetails", "extras"];
+const STEPS = ["dates", "budget", "vibe", "helpNeeded", "travelerGroup", "tripDetails", "extras"];
 
 export default function ItineraryQuiz() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({
-    city: null,
+    city: HOME_CITY_SLUG,
     startDate: "",
     endDate: "",
     budget: null,
@@ -118,7 +111,6 @@ export default function ItineraryQuiz() {
 
   function validate() {
     const e = {};
-    if (currentStep === "city" && !answers.city) e.city = "Pick a city";
     if (currentStep === "dates") {
       if (!answers.startDate) e.startDate = "Choose a start date";
       if (!answers.endDate) e.endDate = "Choose an end date";
@@ -193,33 +185,6 @@ export default function ItineraryQuiz() {
       {/* Quiz content */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
         <div className="w-full max-w-2xl">
-
-          {/* STEP: City */}
-          {currentStep === "city" && (
-            <div className="animate-fadeIn">
-              <p className="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-3">Step {step + 1}</p>
-              <h2 className="text-3xl md:text-4xl font-bold mb-2">Where are you headed?</h2>
-              <p className="text-white/50 mb-8">We'll find real places and build your day-by-day plan.</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {CITIES.map((city) => (
-                  <button
-                    key={city.id}
-                    onClick={() => setAnswers((p) => ({ ...p, city: city.id }))}
-                    className={`p-4 rounded-xl border text-left transition-all duration-200 ${
-                      answers.city === city.id
-                        ? "border-blue-500 bg-blue-600/20 shadow-lg shadow-blue-600/20"
-                        : "border-white/10 bg-white/5 hover:border-white/30 hover:bg-white/10"
-                    }`}
-                  >
-                    <div className="text-2xl mb-2">{city.emoji}</div>
-                    <div className="font-semibold text-sm">{city.name}</div>
-                    <div className="text-white/40 text-xs mt-0.5">{city.vibe}</div>
-                  </button>
-                ))}
-              </div>
-              {errors.city && <p className="text-red-400 text-sm mt-3">{errors.city}</p>}
-            </div>
-          )}
 
           {/* STEP: Dates */}
           {currentStep === "dates" && (

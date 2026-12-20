@@ -1,5 +1,5 @@
 /** Shared interest quiz — keys must match `scoreExperience` in useRecommendations.js */
-import { isCityActive } from './cityConfig'
+import { HOME_CITY } from './cityConfig'
 
 export const QUIZ_INTERESTS = [
   { id: 'food', label: 'Food & drink', emoji: '🍽️' },
@@ -27,17 +27,10 @@ export const QUIZ_GROUP_TYPES = [
   { id: 'colleagues', label: 'Work / colleagues' },
 ]
 
-const ALL_QUIZ_CITIES = [
-  { value: 'Kansas City',   label: '🥩 Kansas City',   featured: true },
-  { value: 'all',           label: "I'm flexible — surprise me" },
-  { value: 'Miami',         label: 'Miami' },
-  { value: 'New York City', label: 'New York City' },
-  { value: 'Orlando',       label: 'Orlando' },
-  { value: 'Las Vegas',     label: 'Las Vegas' },
-  { value: 'New Orleans',   label: 'New Orleans' },
+// Vtopia serves Kansas City only.
+export const QUIZ_CITIES = [
+  { value: HOME_CITY, label: `🥩 ${HOME_CITY}`, featured: true },
 ]
-
-export const QUIZ_CITIES = ALL_QUIZ_CITIES.filter(c => c.value === 'all' || isCityActive(c.value))
 
 export function labelInterests(ids) {
   if (!ids?.length) return 'Not set'

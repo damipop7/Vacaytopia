@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { supabase } from '../lib/supabase'
+import { HOME_CITY } from '../lib/cityConfig'
 
 // ── Tabs ────────────────────────────────────────────────────────────
 const TABS = [
@@ -21,7 +22,9 @@ const SUBMISSION_STATUS_STYLES = {
   rejected: 'bg-red-50   text-red-600   border-red-200',
 }
 
-const CITIES = ['All Cities', 'New York City', 'Miami', 'Orlando', 'Las Vegas', 'New Orleans']
+// Admin filter keeps 'All Cities' so hidden non-KC rows (inactive, migration 031)
+// can still be inspected. New/edited listings can only be Kansas City.
+const CITIES = ['All Cities', HOME_CITY]
 const CATEGORIES = ['All', 'Food & Drink', 'Outdoors', 'Nightlife', 'Sports', 'Arts & Culture', 'Wellness']
 const BOOKING_STATUSES = ['all', 'pending', 'confirmed', 'completed', 'cancelled', 'refunded']
 
@@ -121,7 +124,7 @@ function ExperienceModal({ exp, onClose, onSaved }) {
   const isNew = !exp?.id
   const [form, setForm] = useState(
     isNew
-      ? { title: '', description: '', city: 'New York City', category: 'Food & Drink',
+      ? { title: '', description: '', city: HOME_CITY, category: 'Food & Drink',
           price_per_person: '', duration_label: '', max_guests: 8,
           image_emoji: '', is_active: true, is_featured: false, is_sponsored: false }
       : { ...exp }

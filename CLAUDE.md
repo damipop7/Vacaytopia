@@ -48,7 +48,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 
 ## Key conventions
 
-**City gating:** `VITE_ACTIVE_CITIES=Kansas City` in env enables KC-only mode. All city checks go through `isCityActive()` and `SINGLE_CITY_MODE` from `src/lib/cityConfig.js` — never hardcode city names in conditionals.
+**City gating:** Vtopia serves Kansas City only. `HOME_CITY` / `HOME_CITY_SLUG` / `isCityActive()` in `src/lib/cityConfig.js` are the single source of truth — never hardcode city names in conditionals. Non-KC listings stay in the DB but are `is_active = false` (migration 031); `src/tests/kcOnly.test.js` fails if a former city name reappears in `src/`, the sitemap, or edge functions.
 
 **Feature flags:** `VITE_FEATURE_WORLD_CUP=true` gates the `/world-cup` route and nav link. Checked as `import.meta.env.VITE_FEATURE_WORLD_CUP === 'true'`.
 

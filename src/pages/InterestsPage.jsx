@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLatestQuiz, useSaveQuiz } from '../hooks/useQuiz'
+import { HOME_CITY } from '../lib/cityConfig'
 import { ONBOARD_INTERESTS_KEY } from '../lib/appUrl'
 import { getStoredPersona } from '../components/ui/OnboardingQuiz'
 import {
@@ -36,7 +37,7 @@ export default function InterestsPage() {
   const [step, setStep] = useState(0)
   const [interests, setInterests] = useState([])
   const [budget, setBudget] = useState(250)
-  const [destination, setDestination] = useState('all')
+  const destination = HOME_CITY // KC-only
   const [arriveDate, setArriveDate] = useState('')
   const [departDate, setDepartDate] = useState('')
   const [travelStyle, setTravelStyle] = useState('')
@@ -55,7 +56,6 @@ export default function InterestsPage() {
       // Prefill from saved quiz_results (editing mode)
       setInterests([...(existing.interests || [])])
       setBudget(existing.budget ?? 250)
-      setDestination(existing.destination_city || 'all')
       setArriveDate(existing.arrive_date?.slice(0, 10) || '')
       setDepartDate(existing.depart_date?.slice(0, 10) || '')
       setTravelStyle(existing.travel_style || '')
@@ -234,20 +234,6 @@ export default function InterestsPage() {
               <p className="text-xs text-gray-400 mb-4">
                 Optional trip window helps us weight cities (you can skip dates).
               </p>
-              <label className="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wide">
-                City focus
-              </label>
-              <select
-                value={destination}
-                onChange={e => setDestination(e.target.value)}
-                className="input-field text-sm mb-4"
-              >
-                {QUIZ_CITIES.map(c => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wide">
@@ -348,7 +334,7 @@ export default function InterestsPage() {
                 </li>
                 <li>
                   <strong className="text-[#0D1B3E]">City:</strong>{' '}
-                  {destination === 'all' ? 'Flexible' : destination}
+                  {destination}
                 </li>
                 <li>
                   <strong className="text-[#0D1B3E]">Style:</strong> {labelStyle(travelStyle)}

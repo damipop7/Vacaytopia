@@ -17,15 +17,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// City bounding boxes for Overpass API queries
+// City bounding box for Overpass API queries — Vtopia serves Kansas City only
 const CITY_BOUNDS: Record<string, { south: number; west: number; north: number; east: number; name: string }> = {
-  'New York City': { south: 40.4774, west: -74.2591, north: 40.9176, east: -73.7004, name: 'New York City' },
-  'Miami':         { south: 25.6091, west: -80.3788, north: 25.8576, east: -80.1189, name: 'Miami' },
-  'Orlando':       { south: 28.3556, west: -81.5789, north: 28.6425, east: -81.1241, name: 'Orlando' },
-  'Las Vegas':     { south: 36.0877, west: -115.3814, north: 36.3419, east: -114.9633, name: 'Las Vegas' },
-  'New Orleans':   { south: 29.8640, west: -90.1401, north: 30.0710, east: -89.9060, name: 'New Orleans' },
   'Kansas City':   { south: 38.8472, west: -94.7604, north: 39.3394, east: -94.3604, name: 'Kansas City' },
-  'Austin':        { south: 30.0986, west: -97.9383, north: 30.5170, east: -97.5683, name: 'Austin' },
 }
 
 // OSM tags mapped to vtopia categories
