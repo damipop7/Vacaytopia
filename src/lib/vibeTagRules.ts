@@ -64,9 +64,9 @@ const PLACE_RULES: Array<[keyof PlaceSignals, string[]]> = [
   ['servesCocktails',       ['cocktails', 'drinks']],
   ['servesWine',            ['wine', 'drinks']],
   ['servesBeer',            ['drinks']],
-  ['servesCoffee',          ['coffee']],
+  // servesCoffee / servesDessert are true for nearly every restaurant, so they
+  // don't distinguish anything; #coffee / #sweet-treats come from cuisine tags.
   ['servesBrunch',          ['brunch']],
-  ['servesDessert',         ['sweet-treats']],
   ['servesVegetarianFood',  ['vegetarian-friendly']],
   ['outdoorSeating',        ['outdoor-seating']],
   ['liveMusic',             ['live-music']],
@@ -131,8 +131,21 @@ export function tagsFromListing(listing: ListingSignals): string[] {
  * Final tag order: the AI's tags first (it orders them most-defining first),
  * then rule-derived facts it didn't mention. Capped so cards stay readable.
  */
+/** Rule tags true of most listings: shown after the distinctive ones. */
+const LOW_SIGNAL = ['drinks', 'family-friendly', 'group-friendly', 'reservations', 'walk-in', 'takeout', 'accessible']
+
+/** Distinctive rule tags first (#bbq, #free, #live-music), generic ones last; otherwise stable. */
+export function rankRuleTags(tags: unknown): string[] {
+  const list = normalizeVibeTags(tags)
+  const weight = (t: string) => {
+    const i = LOW_SIGNAL.indexOf(t)
+    return i < 0 ? -1 : i
+  }
+  return list.map((t, i) => ({ t, i })).sort((a, b) => weight(a.t) - weight(b.t) || a.i - b.i).map(x => x.t)
+}
+
 export function mergeVibeTags(aiTags: unknown, ruleTags: unknown, max = 12): string[] {
-  const merged = normalizeVibeTags([...normalizeVibeTags(aiTags), ...normalizeVibeTags(ruleTags)])
+  const merged = normalizeVibeTags([...normalizeVibeTags(aiTags), ...rankRuleTags(ruleTags)])
   return merged.slice(0, max)
 }
 
@@ -174,6 +187,44 @@ export function sanitizeAiResult(ai: AiTagResult | null | undefined, reviewCount
     highlights: cleanPhrases(ai?.highlights, 3, 60),
     watchouts: cleanPhrases(ai?.watchouts, 2, 60),
   }
+}
+
+/**
+ * A listing packaged for tagging inside a Claude Code session (the free AI path).
+ * Keeps only what tagging needs: review rating + text. Reviewer names, photos
+ * and profile links from Google are dropped here. The file is temporary and
+ * deleted on import.
+ */
+export function buildExportRecord(
+  listing: { id: string; title: string; category?: string | null; description?: string | null; google_rating?: number | null },
+  place: { editorialSummary?: { text?: string }; reviews?: Array<{ rating?: number; text?: { text?: string } }> } | null,
+  ruleTags: string[],
+) {
+  return {
+    id: listing.id,
+    title: listing.title,
+    category: listing.category ?? null,
+    description: listing.description ? listing.description.slice(0, 600) : null,
+    google_summary: place?.editorialSummary?.text ?? null,
+    google_rating: listing.google_rating ?? null,
+    rule_tags: ruleTags,
+    reviews: (place?.reviews ?? [])
+      .map(r => ({ rating: r.rating ?? null, text: (r.text?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 1200) }))
+      .filter(r => r.text),
+  }
+}
+
+/** Validate a results file written back by the session-tagging step. */
+export function parseImportResults(raw: unknown): Array<{ id: string; reviewCount: number; ai: ReturnType<typeof sanitizeAiResult> }> {
+  if (!Array.isArray(raw)) throw new Error('results file must be a JSON array')
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  return raw.map((r, i) => {
+    if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !uuid.test(r.id)) {
+      throw new Error(`result ${i}: missing or invalid id`)
+    }
+    const reviewCount = Number.isInteger(r.review_count) && r.review_count >= 0 ? r.review_count : 0
+    return { id: r.id, reviewCount, ai: sanitizeAiResult(r, reviewCount) }
+  })
 }
 
 /** Columns the tagging script may write. Nothing else reaches the database. */

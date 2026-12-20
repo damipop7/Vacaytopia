@@ -11,8 +11,8 @@ import {
   hasAllVibeTags, popularVibeTags, vibeTagHashtag, vibeTagLabel,
 } from '../lib/vibeTags'
 import {
-  tagsFromPlace, tagsFromListing, closesLate, mergeVibeTags,
-  sanitizeAiResult, buildTagRow, TAG_ROW_COLUMNS,
+  tagsFromPlace, tagsFromListing, closesLate, mergeVibeTags, rankRuleTags,
+  sanitizeAiResult, buildTagRow, TAG_ROW_COLUMNS, buildExportRecord, parseImportResults,
 } from '../lib/vibeTagRules'
 
 describe('vocabulary', () => {
@@ -107,10 +107,20 @@ describe('rules from listing data', () => {
 
 describe('merging', () => {
   it('AI tags first (most defining), then rule facts, deduped and capped', () => {
-    expect(mergeVibeTags(['date-night', 'cocktails'], ['cocktails', 'reservations', 'drinks'])).toEqual(
-      ['date-night', 'cocktails', 'reservations', 'drinks'])
+    expect(mergeVibeTags(['date-night', 'cocktails'], ['cocktails', 'drinks', 'reservations'])).toEqual(
+      ['date-night', 'cocktails', 'drinks', 'reservations'])
     const many = VIBE_TAG_SLUGS.slice(0, 20)
     expect(mergeVibeTags(many, [])).toHaveLength(12)
+  })
+})
+
+describe('rankRuleTags', () => {
+  it('puts distinctive tags before generic ones, stable otherwise', () => {
+    expect(rankRuleTags(['reservations', 'bbq', 'family-friendly', 'outdoor-seating', 'drinks']))
+      .toEqual(['bbq', 'outdoor-seating', 'drinks', 'family-friendly', 'reservations'])
+  })
+  it('coffee/dessert booleans no longer tag every restaurant', () => {
+    expect(tagsFromPlace({ servesCoffee: true, servesDessert: true })).toEqual([])
   })
 })
 
@@ -142,6 +152,25 @@ describe('sanitizeAiResult', () => {
   })
 })
 
+describe('parseImportResults', () => {
+  const id = '53edd177-6408-4a6b-b960-25b89e6a0fdc'
+  it('validates ids and sanitizes each result', () => {
+    const [r] = parseImportResults([{ id, review_count: 5, tags: ['date-night', 'nope'], sentiment_score: 0.8, sentiment_label: 'positive', summary: 'Cozy.' }])
+    expect(r.id).toBe(id)
+    expect(r.reviewCount).toBe(5)
+    expect(r.ai.tags).toEqual(['date-night'])
+  })
+  it('rejects bad input', () => {
+    expect(() => parseImportResults({})).toThrow(/array/)
+    expect(() => parseImportResults([{ id: 'not-a-uuid' }])).toThrow(/invalid id/)
+  })
+  it('missing review_count means no sentiment', () => {
+    const [r] = parseImportResults([{ id, sentiment_label: 'positive', sentiment_score: 1 }])
+    expect(r.ai.sentiment_label).toBe('unknown')
+    expect(r.ai.sentiment_score).toBeNull()
+  })
+})
+
 describe('privacy: only derived fields reach the database', () => {
   it('buildTagRow writes exactly the whitelisted columns', () => {
     const ai = sanitizeAiResult({ tags: ['bbq'], sentiment_score: 0.8, sentiment_label: 'positive', summary: 'Smoky KC staple.' }, 5)
@@ -155,7 +184,8 @@ describe('privacy: only derived fields reach the database', () => {
   it('the tagging script writes only buildTagRow() output and never stores or logs review text', () => {
     const src = readFileSync(resolve(process.cwd(), 'scripts/tagExperiences.ts'), 'utf8')
     const updates = [...src.matchAll(/\.update\(([^)]*)\)/g)].map(m => m[1].trim())
-    expect(updates).toEqual(['row'])
+    expect(updates.length).toBeGreaterThan(0)
+    expect(updates.every(u => u === 'row')).toBe(true)
     expect(src).toMatch(/const row = buildTagRow\(/)
     // review text only flows into the prompt, never into console output
     expect(src).not.toMatch(/console\.(log|warn|error)\([^)]*reviews/)
@@ -166,6 +196,33 @@ describe('privacy: only derived fields reach the database', () => {
     const src = readFileSync(resolve(process.cwd(), 'scripts/tagExperiences.ts'), 'utf8')
     expect(src).toMatch(/if \(!ALL && !LIMIT && !IDS\) fail\(/)
     expect(src).toMatch(/const WRITE\s+= flag\('write'\)/)
+  })
+
+  it('stays inside Google free monthly allowance unless --allow-paid', () => {
+    const src = readFileSync(resolve(process.cwd(), 'scripts/tagExperiences.ts'), 'utf8')
+    expect(src).toMatch(/GOOGLE_FREE_MONTHLY = 1000/)
+    expect(src).toMatch(/googleCalls > GOOGLE_FREE_MONTHLY && !ALLOW_PAID/)
+    // free AI path is the default
+    expect(src).toMatch(/opt\('ai'\) \?\? 'none'/)
+  })
+
+  it('export records drop reviewer names/photos and keep only rating + text', () => {
+    const rec = buildExportRecord(
+      { id: 'x', title: 'Spot', category: 'Nightlife', description: 'd'.repeat(900), google_rating: 4.6 },
+      { reviews: [
+        { rating: 5, text: { text: '  Great   cocktails ' }, authorAttribution: { displayName: 'Jane Doe', photoUri: 'p' }, originalText: { text: 'x' } },
+        { rating: 3, text: { text: '' } },
+      ] },
+      ['drinks'],
+    )
+    expect(rec.reviews).toEqual([{ rating: 5, text: 'Great cocktails' }])
+    expect(JSON.stringify(rec)).not.toMatch(/Jane Doe|authorAttribution|photoUri/)
+    expect(rec.description).toHaveLength(600)
+  })
+
+  it('.tagging/ batch files are git-ignored', () => {
+    const gi = readFileSync(resolve(process.cwd(), '.gitignore'), 'utf8')
+    expect(gi).toMatch(/^\.tagging\/$/m)
   })
 
   it('migration 032 stores no review text columns', () => {

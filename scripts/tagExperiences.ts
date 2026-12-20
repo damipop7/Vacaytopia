@@ -1,35 +1,37 @@
 /**
  * Vibe tags + sentiment for every active Kansas City experience.
  *
- * For each listing:
- *   1. Google Places (New) Place Details → up to 5 public reviews, editorial
- *      summary, and structured attributes (servesCocktails, outdoorSeating…)
+ * Free by default. For each listing:
+ *   1. Google Places (New) Place Details → structured attributes (servesCocktails,
+ *      outdoorSeating…) + up to 5 public reviews. One call per listing; Google's
+ *      free monthly allowance for this SKU is 1,000 calls, and the script refuses
+ *      to plan more than that in one run unless you pass --allow-paid.
  *   2. Rule tags from those attributes + the listing's own data (src/lib/vibeTagRules.ts)
- *   3. Claude Haiku 5.5 reads reviews + listing → subjective tags from the fixed
- *      vocabulary (src/lib/vibeTags.ts), sentiment, a one-line summary, highlights
+ *   3. Opinion tags (#date-night, #hidden-gem), sentiment and a summary, via --ai:
+ *        none    rule tags only (default)
+ *        export  also writes the reviews to .tagging/batch-NNN.json so they can be
+ *                tagged inside a Claude Code session (no API bill); bring the
+ *                answers back with --import. Batch files are deleted on import.
+ *        api     Claude Haiku 5.5 through the API (needs ANTHROPIC_API_KEY or
+ *                `ant auth login`; billed to that Console account)
  *   4. Writes ONLY derived fields to `experiences` (migration 032). Review text and
- *      reviewer names stay in memory and are never stored or logged.
+ *      reviewer names are never stored in the database or printed.
  *
- * Usage (credentials: .env for Supabase/Google; Anthropic via `ant auth login`
- * or ANTHROPIC_API_KEY):
- *   npx tsx --env-file=.env scripts/tagExperiences.ts --limit 10            # preview 10, no writes
- *   npx tsx --env-file=.env scripts/tagExperiences.ts --limit 10 --write    # tag 10 and save
- *   npx tsx --env-file=.env scripts/tagExperiences.ts --all --write         # everything untagged
- *   npx tsx --env-file=.env scripts/tagExperiences.ts --ids <uuid>,<uuid> --write
- *   add --refresh to re-tag listings that already have tags
- *
- * Cost: one Places Details call per listing (reviews/atmosphere fields are
- * Google's highest Places SKU) + one small Haiku call. Prints a running estimate.
+ * Usage:
+ *   npx tsx --env-file=.env scripts/tagExperiences.ts --limit 10                       # preview, nothing saved
+ *   npx tsx --env-file=.env scripts/tagExperiences.ts --limit 1000 --ai export --write
+ *   npx tsx --env-file=.env scripts/tagExperiences.ts --all --no-google --write        # $0: listing data only
+ *   npx tsx --env-file=.env scripts/tagExperiences.ts --import .tagging/result-001.json --write
+ *   --ids a,b   specific listings · --refresh   redo listings already processed
  */
 
 import { createClient } from '@supabase/supabase-js'
-import Anthropic from '@anthropic-ai/sdk'
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
-import * as z from 'zod/v4'
+import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { VIBE_TAGS, VIBE_TAG_SLUGS } from '../src/lib/vibeTags'
 import {
-  tagsFromPlace, tagsFromListing, sanitizeAiResult, buildTagRow,
-  type PlaceSignals,
+  tagsFromPlace, tagsFromListing, sanitizeAiResult, buildTagRow, mergeVibeTags,
+  buildExportRecord, parseImportResults, type PlaceSignals,
 } from '../src/lib/vibeTagRules'
 
 // ── Config ──────────────────────────────────────────────────────────────────
@@ -40,9 +42,11 @@ const HOME_CITY    = 'Kansas City'
 const MODEL        = 'claude-haiku-5-5'
 const CONCURRENCY  = 4
 const PLACES_MIN_GAP_MS = 150
+const GOOGLE_FREE_MONTHLY = 1000   // Place Details Enterprise + Atmosphere free cap
+const EXPORT_DIR   = '.tagging'    // git-ignored
+const EXPORT_BATCH = 25
 
-// Rough list-price estimates, for the running cost readout only
-const EST_PLACES_DETAILS_USD = 0.025      // Places Details with reviews/atmosphere fields
+const EST_PLACES_DETAILS_USD = 0.025
 const HAIKU_IN_PER_TOKEN  = 0.10 / 1_000_000
 const HAIKU_OUT_PER_TOKEN = 0.50 / 1_000_000
 
@@ -61,11 +65,15 @@ const opt  = (name: string) => {
   const i = argv.indexOf(`--${name}`)
   return i >= 0 ? argv[i + 1] : undefined
 }
-const WRITE   = flag('write')
-const REFRESH = flag('refresh')
-const ALL     = flag('all')
-const LIMIT   = opt('limit') ? Number(opt('limit')) : undefined
-const IDS     = opt('ids')?.split(',').map(s => s.trim()).filter(Boolean)
+const WRITE      = flag('write')
+const REFRESH    = flag('refresh')
+const ALL        = flag('all')
+const NO_GOOGLE  = flag('no-google')
+const ALLOW_PAID = flag('allow-paid')
+const AI         = (opt('ai') ?? 'none') as 'none' | 'export' | 'api'
+const IMPORT     = opt('import')
+const LIMIT      = opt('limit') ? Number(opt('limit')) : undefined
+const IDS        = opt('ids')?.split(',').map(s => s.trim()).filter(Boolean)
 
 function fail(msg: string): never {
   console.error(`✗ ${msg}`)
@@ -73,12 +81,15 @@ function fail(msg: string): never {
 }
 
 if (!SUPABASE_URL || !SERVICE_KEY) fail('VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required (run with --env-file=.env)')
-if (!GOOGLE_KEY) fail('VITE_GOOGLE_MAPS_API_KEY is required')
-if (!ALL && !LIMIT && !IDS) fail('Pass --limit N, --ids a,b or --all (guards against an accidental full paid run)')
-if (LIMIT !== undefined && (!Number.isInteger(LIMIT) || LIMIT <= 0)) fail('--limit must be a positive integer')
+if (!['none', 'export', 'api'].includes(AI)) fail('--ai must be none, export or api')
+if (!IMPORT) {
+  if (!NO_GOOGLE && !GOOGLE_KEY) fail('VITE_GOOGLE_MAPS_API_KEY is required (or pass --no-google)')
+  if (!ALL && !LIMIT && !IDS) fail('Pass --limit N, --ids a,b or --all (guards against an accidental paid run)')
+  if (LIMIT !== undefined && (!Number.isInteger(LIMIT) || LIMIT <= 0)) fail('--limit must be a positive integer')
+  if (NO_GOOGLE && AI !== 'none') fail('--no-google has no reviews to analyze; use it with --ai none')
+}
 
-const supabase  = createClient(SUPABASE_URL, SERVICE_KEY)
-const anthropic = new Anthropic() // ANTHROPIC_API_KEY or an `ant auth login` profile
+const supabase = createClient(SUPABASE_URL, SERVICE_KEY)
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 // ── Types ───────────────────────────────────────────────────────────────────
@@ -107,9 +118,13 @@ async function loadListings(): Promise<Listing[]> {
     let q = supabase.from('experiences').select(cols)
       .eq('city', HOME_CITY).eq('is_active', true)
       .order('google_review_count', { ascending: false, nullsFirst: false })
+      .order('id')
       .range(from, from + 999)
     if (IDS) q = q.in('id', IDS)
-    if (!REFRESH && !IDS) q = q.is('tags_updated_at', null)
+    else if (!REFRESH) {
+      // Skip listings this run would add nothing to
+      q = NO_GOOGLE ? q.is('tags_updated_at', null) : q.not('tag_sources', 'cs', '{google_attributes}')
+    }
     const { data, error } = await q
     if (error) fail(`Supabase: ${error.message}`)
     rows.push(...(data as Listing[]))
@@ -134,16 +149,7 @@ async function fetchPlace(placeId: string): Promise<PlaceDetails | null> {
   return await res.json() as PlaceDetails
 }
 
-// ── AI ──────────────────────────────────────────────────────────────────────
-const TagSchema = z.object({
-  tags: z.array(z.enum(VIBE_TAG_SLUGS)).describe('3-8 tags from the vocabulary, most defining first'),
-  sentiment_score: z.number().nullable().describe('-1 (very negative) to 1 (very positive); null if no reviews'),
-  sentiment_label: z.enum(['positive', 'mixed', 'negative', 'unknown']),
-  summary: z.string().describe('One sentence, max 160 characters, in your own words'),
-  highlights: z.array(z.string()).describe('Up to 3 things people love, 2-6 words each'),
-  watchouts: z.array(z.string()).describe('Up to 2 common complaints or tips, 2-6 words each'),
-})
-
+// ── AI via API (optional, paid) ─────────────────────────────────────────────
 const VOCAB = VIBE_TAGS.map(t => `- ${t.slug}: ${t.meaning}`).join('\n')
 
 const SYSTEM = `You tag Kansas City places for Vtopia, a local discovery app, so people can find spots by vibe.
@@ -158,73 +164,142 @@ Summary: one sentence in your own words describing the place's appeal. Do not qu
 Highlights / watchouts: short phrases in your own words (e.g. "smoky burnt ends", "long weekend lines"). Use empty lists when the reviews don't support any.`
 
 function buildUserMessage(l: Listing, place: PlaceDetails | null, ruleTags: string[]): string {
-  const reviews = (place?.reviews ?? [])
-    .map(r => ({ rating: r.rating, text: (r.text?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 1200) }))
-    .filter(r => r.text)
+  const rec = buildExportRecord(l, place, ruleTags)
   const lines = [
-    `Name: ${l.title}`,
-    `Category: ${l.category ?? 'unknown'}`,
+    `Name: ${rec.title}`,
+    `Category: ${rec.category ?? 'unknown'}`,
     l.experience_type ? `Type: ${l.experience_type}` : '',
-    l.description ? `Listing description: ${l.description.slice(0, 600)}` : '',
-    place?.editorialSummary?.text ? `Google summary: ${place.editorialSummary.text}` : '',
+    rec.description ? `Listing description: ${rec.description}` : '',
+    rec.google_summary ? `Google summary: ${rec.google_summary}` : '',
     l.google_rating ? `Google rating: ${l.google_rating} (${l.google_review_count ?? 0} reviews)` : '',
     ruleTags.length ? `Known facts (already tagged): ${ruleTags.join(', ')}` : '',
     '',
-    reviews.length ? '<reviews>' : 'No reviews available.',
-    ...reviews.map((r, i) => `Review ${i + 1} (${r.rating ?? '?'}★): ${r.text}`),
-    reviews.length ? '</reviews>' : '',
+    rec.reviews.length ? '<reviews>' : 'No reviews available.',
+    ...rec.reviews.map((r, i) => `Review ${i + 1} (${r.rating ?? '?'}★): ${r.text}`),
+    rec.reviews.length ? '</reviews>' : '',
   ]
   return lines.filter(s => s !== '').join('\n')
 }
 
-async function tagWithClaude(l: Listing, place: PlaceDetails | null, ruleTags: string[]) {
-  const response = await anthropic.messages.parse({
-    model: MODEL,
-    max_tokens: 3000,
-    system: SYSTEM,
-    messages: [{ role: 'user', content: buildUserMessage(l, place, ruleTags) }],
-    output_config: { effort: 'low', format: zodOutputFormat(TagSchema) },
+let tagWithApi: ((l: Listing, place: PlaceDetails | null, ruleTags: string[]) => Promise<unknown>) | null = null
+async function setupApi() {
+  const { default: Anthropic } = await import('@anthropic-ai/sdk')
+  const { zodOutputFormat } = await import('@anthropic-ai/sdk/helpers/zod')
+  const z = await import('zod/v4')
+  const TagSchema = z.object({
+    tags: z.array(z.enum(VIBE_TAG_SLUGS)).describe('3-8 tags from the vocabulary, most defining first'),
+    sentiment_score: z.number().nullable().describe('-1 (very negative) to 1 (very positive); null if no reviews'),
+    sentiment_label: z.enum(['positive', 'mixed', 'negative', 'unknown']),
+    summary: z.string().describe('One sentence, max 160 characters, in your own words'),
+    highlights: z.array(z.string()).describe('Up to 3 things people love, 2-6 words each'),
+    watchouts: z.array(z.string()).describe('Up to 2 common complaints or tips, 2-6 words each'),
   })
-  stats.inTokens  += response.usage.input_tokens
-  stats.outTokens += response.usage.output_tokens
-  if (response.stop_reason === 'refusal') throw new Error('model declined (refusal)')
-  if (response.stop_reason === 'max_tokens') throw new Error('hit max_tokens before finishing')
-  if (!response.parsed_output) throw new Error('no parsable output')
-  return response.parsed_output
+  const anthropic = new Anthropic() // ANTHROPIC_API_KEY or an `ant auth login` profile
+  tagWithApi = async (l, place, ruleTags) => {
+    const response = await anthropic.messages.parse({
+      model: MODEL,
+      max_tokens: 3000,
+      system: SYSTEM,
+      messages: [{ role: 'user', content: buildUserMessage(l, place, ruleTags) }],
+      output_config: { effort: 'low', format: zodOutputFormat(TagSchema) },
+    })
+    stats.inTokens  += response.usage.input_tokens
+    stats.outTokens += response.usage.output_tokens
+    if (response.stop_reason === 'refusal') throw new Error('model declined (refusal)')
+    if (response.stop_reason === 'max_tokens') throw new Error('hit max_tokens before finishing')
+    if (!response.parsed_output) throw new Error('no parsable output')
+    return response.parsed_output
+  }
 }
 
 // ── Run ─────────────────────────────────────────────────────────────────────
-const stats = { done: 0, failed: 0, placesCalls: 0, inTokens: 0, outTokens: 0 }
+const stats = { done: 0, failed: 0, placesCalls: 0, inTokens: 0, outTokens: 0, exported: 0 }
 const estCost = () =>
-  stats.placesCalls * EST_PLACES_DETAILS_USD +
+  Math.max(0, stats.placesCalls - GOOGLE_FREE_MONTHLY) * EST_PLACES_DETAILS_USD +
   stats.inTokens * HAIKU_IN_PER_TOKEN + stats.outTokens * HAIKU_OUT_PER_TOKEN
+
+const exportQueue: ReturnType<typeof buildExportRecord>[] = []
 
 async function processListing(l: Listing) {
   const sources = ['listing']
   let place: PlaceDetails | null = null
-  if (l.google_place_id) {
+  if (!NO_GOOGLE && l.google_place_id) {
     place = await fetchPlace(l.google_place_id)
     sources.push('google_attributes')
   }
   const reviewCount = (place?.reviews ?? []).filter(r => r.text?.text).length
-  if (reviewCount) sources.push('google_reviews')
 
   const ruleTags = [...tagsFromListing(l), ...tagsFromPlace(place, l)]
-  const ai = sanitizeAiResult(await tagWithClaude(l, place, ruleTags), reviewCount)
-  sources.push('claude')
+  let ai: ReturnType<typeof sanitizeAiResult> | null = null
+  if (AI === 'api' && tagWithApi) {
+    ai = sanitizeAiResult(await tagWithApi(l, place, ruleTags) as object, reviewCount)
+    if (reviewCount) sources.push('google_reviews')
+    sources.push('claude')
+  }
+  if (AI === 'export' && reviewCount) exportQueue.push(buildExportRecord(l, place, ruleTags))
 
-  const row = buildTagRow({ ai, ruleTags, reviewCount, sources })
+  const row = buildTagRow({ ai, ruleTags, reviewCount: ai ? reviewCount : 0, sources })
   if (WRITE) {
     const { error } = await supabase.from('experiences').update(row).eq('id', l.id)
     if (error) throw new Error(`Supabase update: ${error.message}`)
   }
-  const sent = row.sentiment_score === null ? 'n/a' : row.sentiment_score
-  console.log(`✓ ${l.title}\n    #${(row.vibe_tags as string[]).join(' #')}\n    sentiment ${row.sentiment_label} (${sent}) · ${reviewCount} reviews\n    ${row.vibe_summary ?? ''}`)
+  const tags = row.vibe_tags as string[]
+  console.log(`✓ ${l.title}  ${tags.length ? '#' + tags.join(' #') : '(no tags)'}${ai ? `\n    ${row.sentiment_label} · ${row.vibe_summary ?? ''}` : ''}`)
+}
+
+function flushExports() {
+  if (!exportQueue.length) return
+  mkdirSync(EXPORT_DIR, { recursive: true })
+  let n = 1
+  for (let i = 0; i < exportQueue.length; i += EXPORT_BATCH) {
+    while (existsSync(join(EXPORT_DIR, `batch-${String(n).padStart(3, '0')}.json`))) n++
+    const file = join(EXPORT_DIR, `batch-${String(n).padStart(3, '0')}.json`)
+    writeFileSync(file, JSON.stringify(exportQueue.slice(i, i + EXPORT_BATCH), null, 2))
+    stats.exported++
+  }
+  console.log(`\nExported ${exportQueue.length} listing(s) with reviews to ${stats.exported} batch file(s) in ${EXPORT_DIR}/ (temporary — deleted on import)`)
+}
+
+async function runImport(file: string) {
+  const results = parseImportResults(JSON.parse(readFileSync(file, 'utf8')))
+  const { data, error } = await supabase.from('experiences')
+    .select('id,title,vibe_tags,tag_sources').in('id', results.map(r => r.id))
+  if (error) fail(`Supabase: ${error.message}`)
+  const current = new Map((data ?? []).map(r => [r.id, r]))
+  console.log(`${WRITE ? 'WRITE' : 'PREVIEW (no writes — add --write to save)'} · importing ${results.length} result(s) from ${file}\n`)
+  for (const { id, reviewCount, ai } of results) {
+    const existing = current.get(id)
+    if (!existing) { stats.failed++; console.warn(`✗ ${id}: not found`); continue }
+    const sources = [...(existing.tag_sources ?? []), ...(reviewCount ? ['google_reviews'] : []), 'claude']
+    const row = buildTagRow({ ai, aiTags: ai.tags, ruleTags: existing.vibe_tags, reviewCount, sources })
+    if (WRITE) {
+      const { error: upErr } = await supabase.from('experiences').update(row).eq('id', id)
+      if (upErr) { stats.failed++; console.warn(`✗ ${existing.title}: ${upErr.message}`); continue }
+    }
+    stats.done++
+    console.log(`✓ ${existing.title}  #${mergeVibeTags(ai.tags, existing.vibe_tags).join(' #')}\n    ${ai.sentiment_label} · ${ai.summary}`)
+  }
+  console.log(`\nDone: ${stats.done} imported, ${stats.failed} failed${WRITE ? '' : ' (preview — nothing saved)'}`)
+  if (WRITE && stats.failed === 0) {
+    // Remove the matching batch file: it held review text and is no longer needed
+    const batch = file.replace(/result-(\d+)\.json$/, 'batch-$1.json')
+    if (batch !== file && existsSync(batch)) { rmSync(batch); console.log(`Deleted ${batch}`) }
+    rmSync(file)
+    console.log(`Deleted ${file}`)
+  }
 }
 
 async function main() {
+  if (IMPORT) return runImport(IMPORT)
+
   const listings = await loadListings()
-  console.log(`${WRITE ? 'WRITE' : 'PREVIEW (no writes — add --write to save)'} · ${listings.length} listing(s) · model ${MODEL}\n`)
+  const googleCalls = NO_GOOGLE ? 0 : listings.filter(l => l.google_place_id).length
+  if (googleCalls > GOOGLE_FREE_MONTHLY && !ALLOW_PAID) {
+    fail(`This run would make ${googleCalls} Google Places calls; the free monthly allowance is ${GOOGLE_FREE_MONTHLY}. Use --limit ${GOOGLE_FREE_MONTHLY}, or --allow-paid to go over.`)
+  }
+  if (AI === 'api') await setupApi()
+
+  console.log(`${WRITE ? 'WRITE' : 'PREVIEW (no writes — add --write to save)'} · ${listings.length} listing(s) · Google calls: ${googleCalls} · AI: ${AI}\n`)
   if (!listings.length) return
 
   let next = 0
@@ -238,16 +313,18 @@ async function main() {
         stats.failed++
         console.warn(`✗ ${l.title}: ${(err as Error).message}`)
       }
-      if ((stats.done + stats.failed) % 25 === 0) {
-        console.log(`  … ${stats.done + stats.failed}/${listings.length} · est. $${estCost().toFixed(2)}`)
+      if ((stats.done + stats.failed) % 50 === 0) {
+        console.log(`  … ${stats.done + stats.failed}/${listings.length}`)
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, listings.length) }, worker))
+  flushExports()
 
   console.log(`\nDone: ${stats.done} tagged, ${stats.failed} failed${WRITE ? '' : ' (preview — nothing saved)'}`)
-  console.log(`Google Places calls: ${stats.placesCalls} · Claude tokens: ${stats.inTokens} in / ${stats.outTokens} out`)
-  console.log(`Estimated cost: $${estCost().toFixed(2)} (list prices; Google's monthly free usage may cover part of it)`)
+  console.log(`Google Places calls this run: ${stats.placesCalls} (free up to ${GOOGLE_FREE_MONTHLY}/month across ALL scripts using this key)`)
+  if (AI === 'api') console.log(`Claude tokens: ${stats.inTokens} in / ${stats.outTokens} out`)
+  console.log(`Estimated cost of this run: $${estCost().toFixed(2)}`)
 }
 
 main().catch(err => fail((err as Error).message))
