@@ -1,28 +1,25 @@
 /**
- * Active city configuration — single source of truth for city gating.
+ * City configuration — single source of truth for city gating.
  *
- * World Cup mode (current):  VITE_ACTIVE_CITIES=Kansas City
- * Multi-city (post-WC):      clear VITE_ACTIVE_CITIES in Vercel env vars
+ * Vtopia is a Kansas City product. KC is the only city the app serves:
+ * every city list, map, quiz, weather lookup and /browse/:city route reads
+ * from here. Listings for other cities stay in the database but are marked
+ * inactive (migration 031), so they never reach the front end.
  *
- * That one env change re-enables all cities everywhere in the app
- * simultaneously — BrowsePage, ItineraryQuiz, travelQuiz, and the
- * /browse/:city redirect all read from isCityActive() or SINGLE_CITY_MODE.
- *
- * To add a second live city without going fully multi-city:
- *   VITE_ACTIVE_CITIES=Kansas City,Miami
+ * Never hardcode a city name in a conditional — compare against HOME_CITY
+ * or call isCityActive().
  */
 
-const raw = import.meta.env.VITE_ACTIVE_CITIES || ''
+export const HOME_CITY      = 'Kansas City'
+export const HOME_CITY_SLUG = 'kansas-city'
 
-export const ACTIVE_CITIES = raw
-  .split(',')
-  .map(c => c.trim())
-  .filter(Boolean)
+// Kept as an array so callers that iterate cities keep working.
+export const ACTIVE_CITIES = [HOME_CITY]
 
-// True when exactly one city is active (KC-only mode during World Cup)
-export const SINGLE_CITY_MODE = ACTIVE_CITIES.length === 1
+export const SINGLE_CITY_MODE = true
 
 export function isCityActive(cityName) {
-  if (ACTIVE_CITIES.length === 0) return true  // no filter → show all cities
-  return ACTIVE_CITIES.some(c => c.toLowerCase() === cityName.toLowerCase())
+  if (!cityName) return false
+  const normalized = String(cityName).trim().toLowerCase()
+  return normalized === HOME_CITY.toLowerCase() || normalized === HOME_CITY_SLUG
 }

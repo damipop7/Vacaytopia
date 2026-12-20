@@ -1,61 +1,67 @@
 /**
- * DIAGNOSTIC: City configuration / active city filter
+ * City configuration — Vtopia serves Kansas City only.
  *
- * Tests that isCityActive() correctly gates cities based on VITE_ACTIVE_CITIES.
- * Failures here mean the wrong cities appear in the quiz or browse page.
+ * Failures here mean another city could leak into the quiz, Browse page,
+ * itinerary planner, map or weather.
  */
 import { describe, it, expect } from 'vitest'
+import {
+  HOME_CITY, HOME_CITY_SLUG, ACTIVE_CITIES, SINGLE_CITY_MODE, isCityActive,
+} from '../lib/cityConfig'
+import { CITY_LABELS, BUDGET_LABELS, cityLabel } from '../lib/cities'
+import { QUIZ_CITIES } from '../lib/travelQuiz'
 
-const KNOWN_CITIES = [
-  'Kansas City',
-  'Miami',
-  'New York City',
-  'Orlando',
-  'Las Vegas',
-  'New Orleans',
-  'Austin',
-]
+const FORMER_CITIES = ['Miami', 'New York City', 'Orlando', 'Las Vegas', 'New Orleans', 'Austin']
 
-describe('isCityActive — no filter (ACTIVE_CITIES empty)', () => {
-  it('returns true for every known city when no filter is set', async () => {
-    // Default: import.meta.env.VITE_ACTIVE_CITIES is undefined → all cities active
-    const { isCityActive } = await import('../lib/cityConfig')
-    for (const city of KNOWN_CITIES) {
-      expect(isCityActive(city), `${city} should be active`).toBe(true)
+describe('cityConfig — KC only', () => {
+  it('Kansas City is the only active city', () => {
+    expect(HOME_CITY).toBe('Kansas City')
+    expect(HOME_CITY_SLUG).toBe('kansas-city')
+    expect(ACTIVE_CITIES).toEqual(['Kansas City'])
+    expect(SINGLE_CITY_MODE).toBe(true)
+  })
+
+  it('isCityActive accepts KC by name or slug, any casing', () => {
+    expect(isCityActive('Kansas City')).toBe(true)
+    expect(isCityActive('kansas city')).toBe(true)
+    expect(isCityActive('kansas-city')).toBe(true)
+  })
+
+  it('isCityActive rejects every former city and empty input', () => {
+    for (const city of FORMER_CITIES) {
+      expect(isCityActive(city), `${city} should be inactive`).toBe(false)
     }
+    expect(isCityActive('')).toBe(false)
+    expect(isCityActive(undefined)).toBe(false)
   })
 })
 
-describe('CITY_LABELS — edge function / frontend consistency', () => {
-  it('CITY_LABELS from frontend lib contains all expected keys', async () => {
-    const { CITY_LABELS } = await import('../lib/cities')
-    const expectedKeys = ['nyc', 'miami', 'orlando', 'las-vegas', 'new-orleans', 'austin', 'kansas-city']
-    for (const key of expectedKeys) {
-      expect(CITY_LABELS[key], `Key "${key}" missing from CITY_LABELS`).toBeDefined()
-      expect(typeof CITY_LABELS[key]).toBe('string')
-      expect(CITY_LABELS[key].trim()).not.toBe('')
-    }
+describe('CITY_LABELS', () => {
+  it('only contains Kansas City', () => {
+    expect(CITY_LABELS).toEqual({ 'kansas-city': 'Kansas City' })
   })
 
-  it('every CITY_LABELS value is a proper city name (not a key)', async () => {
-    const { CITY_LABELS } = await import('../lib/cities')
-    for (const [key, name] of Object.entries(CITY_LABELS)) {
-      // The displayed name should not equal the lookup key
-      expect(name, `CITY_LABELS["${key}"] should be a display name, not a slug`).not.toBe(key)
-    }
+  it('cityLabel falls back to the raw key for trips saved before KC-only', () => {
+    expect(cityLabel('kansas-city')).toBe('Kansas City')
+    expect(cityLabel('miami')).toBe('miami')
+    expect(cityLabel(undefined)).toBe('')
+  })
+})
+
+describe('QUIZ_CITIES', () => {
+  it('offers Kansas City only (no "flexible" / other cities)', () => {
+    expect(QUIZ_CITIES.map(c => c.value)).toEqual(['Kansas City'])
   })
 })
 
 describe('BUDGET_LABELS — frontend lib', () => {
-  it('has entries for all three tiers', async () => {
-    const { BUDGET_LABELS } = await import('../lib/cities')
+  it('has entries for all three tiers', () => {
     expect(BUDGET_LABELS['budget']).toBeDefined()
     expect(BUDGET_LABELS['mid']).toBeDefined()
     expect(BUDGET_LABELS['premium']).toBeDefined()
   })
 
-  it('each label contains a dollar sign and /day', async () => {
-    const { BUDGET_LABELS } = await import('../lib/cities')
+  it('each label contains a dollar sign and /day', () => {
     for (const [tier, label] of Object.entries(BUDGET_LABELS)) {
       expect(label, `Budget tier "${tier}" label should contain "$"`).toContain('$')
       expect(label, `Budget tier "${tier}" label should contain "/day"`).toContain('/day')

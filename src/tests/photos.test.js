@@ -13,17 +13,11 @@ import {
   getPhotoUrl,
 } from '../components/cards/ExperienceCard'
 
-const KNOWN_CITIES = ['Miami', 'New York City', 'Orlando', 'Las Vegas', 'New Orleans', 'Austin', 'Kansas City']
+const KNOWN_CITIES = ['Kansas City'] // Vtopia is KC-only
 const KNOWN_CATEGORIES = ['Food & Drink', 'Outdoors', 'Nightlife', 'Sports', 'Arts & Culture', 'Wellness']
 
 // City keys the quiz/edge function uses → what the DB stores
 const CITY_KEY_TO_NAME = {
-  miami: 'Miami',
-  nyc: 'New York City',
-  orlando: 'Orlando',
-  'las-vegas': 'Las Vegas',
-  'new-orleans': 'New Orleans',
-  austin: 'Austin',
   'kansas-city': 'Kansas City',
 }
 
@@ -85,10 +79,10 @@ describe('getPhotoUrl – URL format', () => {
     expect(url).toContain('photo-1476514525535-07fb3b4ae5f1')
   })
 
-  it('returns a different URL when city differs (not stuck on fallback)', () => {
-    const miamiUrl = getPhotoUrl('Outdoors', 'Miami')
-    const nycUrl   = getPhotoUrl('Outdoors', 'New York City')
-    expect(miamiUrl).not.toBe(nycUrl)
+  it('uses the KC-specific photo rather than the generic fallback', () => {
+    const kcUrl       = getPhotoUrl('Food & Drink', 'Kansas City')
+    const fallbackUrl = getPhotoUrl('Food & Drink', 'Somewhere Else')
+    expect(kcUrl).not.toBe(fallbackUrl)
   })
 })
 

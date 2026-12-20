@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
-import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
@@ -9,27 +9,12 @@ import { useWeather } from '../hooks/useWeather'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
 import CollapsibleSection from '../components/ui/CollapsibleSection'
-import { isCityActive, SINGLE_CITY_MODE } from '../lib/cityConfig'
+import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
 import { Clock, SlidersHorizontal, X, Navigation } from 'lucide-react'
 
 const BrowseMap = lazy(() => import('../components/browse/BrowseMap'))
-
-const ALL_CITIES = [
-  { value: 'all',           label: '🌍 All Cities' },
-  { value: 'Kansas City',   label: '🥩 Kansas City' },
-  { value: 'Miami',         label: '🌊 Miami' },
-  { value: 'New York City', label: '🗽 New York City' },
-  { value: 'Orlando',       label: '🎢 Orlando' },
-  { value: 'Las Vegas',     label: '🎰 Las Vegas' },
-  { value: 'New Orleans',   label: '🎷 New Orleans' },
-  { value: 'Austin',        label: '🎸 Austin' },
-]
-
-const CITIES = ALL_CITIES.filter(c =>
-  c.value === 'all' || isCityActive(c.value)
-)
 
 const CATEGORIES = [
   { value: 'all',           label: 'All'          },
@@ -50,36 +35,15 @@ const RADIUS_OPTIONS = [
   { label: 'Any',         value: null },
 ]
 
-const LIVE_CITIES = new Set(['Kansas City'])
-
-// Globe, marketing URLs, and itinerary quiz keys → display city names stored in DB
-const BROWSE_CITY_SLUGS = {
-  'new-york-city': 'New York City',
-  nyc:             'New York City',
-  miami:           'Miami',
-  orlando:         'Orlando',
-  'las-vegas':     'Las Vegas',
-  'new-orleans':   'New Orleans',
-  'kansas-city':   'Kansas City',
-  austin:          'Austin',
-}
-
-function resolveBrowseCityParam(param) {
-  if (!param) return null
-  return BROWSE_CITY_SLUGS[param] || null
-}
-
 export default function BrowsePage() {
   const { city: cityParam } = useParams()
-  const [searchParams]      = useSearchParams()
 
-  const resolvedCityParam = resolveBrowseCityParam(cityParam)
-  const shouldRedirect = !!(resolvedCityParam && !isCityActive(resolvedCityParam) && SINGLE_CITY_MODE)
+  // Vtopia is KC-only: any other /browse/:city slug (old links, the sitemap,
+  // bookmarks) redirects to /browse/kansas-city.
+  const shouldRedirect = !!cityParam && cityParam.toLowerCase() !== HOME_CITY_SLUG
+  const city = HOME_CITY
 
   // All hooks must be called before any early return (Rules of Hooks)
-  const [city,     setCity]     = useState(
-    () => resolveBrowseCityParam(cityParam) || resolveBrowseCityParam(searchParams.get('city')) || 'all'
-  )
   const [category, setCategory] = useState('all')
   const [budget,   setBudget]   = useState(500)
   const [sort,     setSort]     = useState('Recommended')
@@ -110,13 +74,6 @@ export default function BrowsePage() {
   }
 
   useEffect(() => {
-    if (!cityParam) return
-    const resolved = resolveBrowseCityParam(cityParam)
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- keep filter in sync when /browse/:city changes
-    if (resolved) setCity(resolved)
-  }, [cityParam])
-
-  useEffect(() => {
     if (activePillRef.current && pillBarRef.current) {
       activePillRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
     }
@@ -126,7 +83,7 @@ export default function BrowsePage() {
   const { data: quizData } = useLatestQuiz()
 
   const { data: experiences = [], isLoading, error } = useRecommendations({
-    city:      city !== 'all' ? city : undefined,
+    city,
     category:  category !== 'all' ? category : undefined,
     maxBudget: budget,
     limit:     viewMode === 'map' ? 500 : 40,
@@ -189,19 +146,11 @@ export default function BrowsePage() {
     experiences.filter(e => interestCats.has(e.category)).slice(0, 6).forEach(e => personalizedIds.add(e.id))
   }
 
-  const cityName    = CITIES.find(c => c.value === city)?.label.split(' ').slice(1).join(' ') || 'All Cities'
-  const isComingSoon = city !== 'all' && !LIVE_CITIES.has(city)
+  const cityName  = city
+  const pageTitle = `Things to Do in ${cityName} | Vtopia`
+  const pageDesc  = `Discover the best things to do in ${cityName} — BBQ, live music, nightlife, arts, outdoors and local favorites, personalized for you.`
 
-  const pageTitle = city !== 'all'
-    ? `Things to Do in ${cityName} | Vtopia — World Cup 2026`
-    : 'Explore Experiences | Vtopia — US City Travel Guide'
-  const pageDesc = city === 'Kansas City'
-    ? `Discover the best things to do in Kansas City for FIFA World Cup 2026. BBQ trails, live music, arts, and local experiences — handpicked for World Cup visitors.`
-    : city !== 'all'
-    ? `Explore handpicked experiences in ${cityName} — food, outdoors, nightlife, arts, and more. Book local adventures with Vtopia.`
-    : 'Discover the best local experiences across US cities. Personalized travel recommendations for food, outdoors, nightlife, arts, and wellness.'
-
-  if (shouldRedirect) return <Navigate to="/browse/kansas-city" replace />
+  if (shouldRedirect) return <Navigate to={`/browse/${HOME_CITY_SLUG}`} replace />
 
   return (
     <>
@@ -210,46 +159,12 @@ export default function BrowsePage() {
       <meta name="description" content={pageDesc} />
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={pageDesc} />
-      <link rel="canonical" href={`https://www.vtopia.world${city !== 'all' ? `/browse/${city.toLowerCase().replace(/ /g, '-')}` : '/browse'}`} />
+      <link rel="canonical" href={`https://www.vtopia.world/browse/${HOME_CITY_SLUG}`} />
     </Helmet>
     <div className="flex min-h-[calc(100vh-64px)]" style={{ background: 'var(--bg)' }}>
 
       {/* ── Sidebar ── */}
       <aside className="hidden lg:flex flex-col w-60 bg-white border-r border-blue-brand/10 p-5 gap-6 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto flex-shrink-0">
-
-        {/* City */}
-        <div>
-          <div className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-2">Destination</div>
-          <div className="flex flex-col gap-1">
-            {CITIES.map(c => {
-              const isLive = c.value === 'all' || LIVE_CITIES.has(c.value)
-              const isSelected = city === c.value
-              return (
-                <button
-                  key={c.value}
-                  onClick={() => setCity(c.value)}
-                  className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[9px] text-sm font-medium text-left transition-all ${
-                    isSelected
-                      ? 'bg-blue-brand text-white shadow-sm'
-                      : 'text-gray-600 hover:bg-blue-tint hover:text-blue-brand border border-transparent hover:border-blue-brand/15'
-                  }`}
-                >
-                  <span className="flex-1">{c.label}</span>
-                  {!isLive && (
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700'
-                    }`}>
-                      Soon
-                    </span>
-                  )}
-                  {isSelected && (
-                    <span className="text-white text-xs font-bold flex-shrink-0">✓</span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
 
         {/* Budget */}
         <div>
@@ -319,34 +234,6 @@ export default function BrowsePage() {
               <button onClick={() => setMobileFilters(false)} className="w-8 h-8 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400 hover:text-blue-brand">
                 <X size={16} />
               </button>
-            </div>
-
-            {/* Destination — mobile filter (bug fix: was missing entirely) */}
-            <div className="mb-5">
-              <div className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-2">Destination</div>
-              <div className="flex flex-wrap gap-2">
-                {CITIES.map(c => {
-                  const isLive = c.value === 'all' || LIVE_CITIES.has(c.value)
-                  return (
-                    <button
-                      key={c.value}
-                      onClick={() => { setCity(c.value); setMobileFilters(false) }}
-                      className={`min-h-[44px] px-4 py-2 rounded-[9px] text-sm font-medium transition-all flex items-center gap-1.5 ${
-                        city === c.value ? 'bg-blue-brand text-white' : 'border border-blue-brand/15 text-gray-500'
-                      }`}
-                    >
-                      {c.label}
-                      {!isLive && (
-                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-                          city === c.value ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700'
-                        }`}>
-                          Soon
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
             </div>
 
             <div className="mb-5">
@@ -448,34 +335,13 @@ export default function BrowsePage() {
             </button>
           </div>
 
-          {/* Mobile city pill — shows selected city with clear button */}
-          {city !== 'all' && (
-            <div className="flex items-center gap-2 mt-1">
-              <span className="flex items-center gap-1.5 bg-blue-tint border border-blue-brand/20 text-blue-brand text-xs font-semibold px-3 py-1.5 rounded-pill">
-                {CITIES.find(c2 => c2.value === city)?.label || city}
-                <button
-                  type="button"
-                  aria-label="Clear city filter"
-                  onClick={() => setCity('all')}
-                  className="ml-0.5 text-blue-brand/60 hover:text-blue-brand transition-colors leading-none"
-                >
-                  ×
-                </button>
-              </span>
-              {!isLoading && (
-                <span className="text-xs text-gray-400 font-medium">
-                  {filtered.length} experience{filtered.length !== 1 ? 's' : ''}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Header */}
         <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
           <div>
             <h1 className="font-display font-bold text-xl text-[#0D1B3E]">
-              Experiences{city !== 'all' ? ` in ${cityName}` : ''}
+              Experiences in {cityName}
             </h1>
             <p className="text-sm text-gray-400 mt-0.5">
               {isLoading ? 'Finding the best matches...' : `${filtered.length} experience${filtered.length !== 1 ? 's' : ''}`}
@@ -643,7 +509,7 @@ export default function BrowsePage() {
         })()}
 
         {/* Sponsored — pulled out of the results grid into its own collapsible section */}
-        {!isLoading && !isComingSoon && filtered.length > 0 && (
+        {!isLoading && filtered.length > 0 && (
           <CollapsibleSection
             title="Sponsored"
             badge={
@@ -713,22 +579,8 @@ export default function BrowsePage() {
           </CollapsibleSection>
         )}
 
-        {/* Coming soon state */}
-        {!isLoading && isComingSoon && (
-          <div className="text-center py-20">
-            <div className="text-5xl mb-4">🚧</div>
-            <div className="font-display font-bold text-xl text-[#0D1B3E] mb-2">{cityName} is coming soon</div>
-            <div className="text-gray-400 text-sm mb-6 max-w-sm mx-auto">
-              We're curating handpicked experiences in {cityName}. Check back soon — or explore what's live now in Kansas City.
-            </div>
-            <button onClick={() => setCity('Kansas City')} className="btn-primary text-sm">
-              Explore Kansas City
-            </button>
-          </div>
-        )}
-
         {/* Empty state */}
-        {!isLoading && filtered.length === 0 && !error && !isComingSoon && (
+        {!isLoading && filtered.length === 0 && !error && (
           <div className="text-center py-20">
             <div className="text-5xl mb-4">{nearMeActive ? '📍' : '🗺️'}</div>
             <div className="font-display font-bold text-xl text-[#0D1B3E] mb-2">

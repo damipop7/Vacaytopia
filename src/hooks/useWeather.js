@@ -8,18 +8,9 @@ import { useState, useEffect } from 'react'
 const API_KEY  = import.meta.env.VITE_OPENWEATHER_API_KEY
 const CACHE_MS = 1000 * 60 * 60 // 1 hour
 
-// Kansas City coordinates
-const KC_COORDS = { lat: 39.0997, lon: -94.5786 }
-
+// Vtopia serves Kansas City only
 const CITY_COORDS = {
   'kansas-city':   { lat: 39.0997, lon: -94.5786 },
-  'miami':         { lat: 25.7617, lon: -80.1918 },
-  'new-york-city': { lat: 40.7128, lon: -74.0060 },
-  'nyc':           { lat: 40.7128, lon: -74.0060 },
-  'orlando':       { lat: 28.5384, lon: -81.3789 },
-  'las-vegas':     { lat: 36.1699, lon: -115.1398 },
-  'new-orleans':   { lat: 29.9511, lon: -90.0715 },
-  'austin':        { lat: 30.2672, lon: -97.7431 },
 }
 
 function cacheKey(lat, lon) { return `vtopia_weather_${lat}_${lon}` }
@@ -45,10 +36,11 @@ export function useWeather(citySlug) {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!API_KEY || !citySlug) return
+    // Unknown slugs get no weather rather than silently showing Kansas City's
+    const coords = CITY_COORDS[citySlug]
+    if (!API_KEY || !coords) return
 
     let cancelled = false
-    const coords = CITY_COORDS[citySlug] || KC_COORDS
 
     async function load() {
       const cached = readCache(coords.lat, coords.lon)

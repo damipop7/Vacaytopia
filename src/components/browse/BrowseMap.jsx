@@ -15,17 +15,13 @@ const userLocationIcon = L.divIcon({
   iconAnchor: [9, 9],
 })
 
+// Vtopia serves Kansas City only
 const CITY_CENTERS = {
-  'New York City': [40.7128, -74.006],
-  Miami:           [25.7617, -80.1918],
-  Orlando:         [28.5383, -81.3792],
-  'Las Vegas':     [36.1699, -115.1398],
-  'New Orleans':   [29.9511, -90.0715],
   'Kansas City':   [39.0997, -94.5786],
-  'Austin':        [30.2672, -97.7431],
 }
 
-const US_CENTER = [39.5, -98.35]
+// Fallback map center when a listing has no coordinates
+const US_CENTER = CITY_CENTERS['Kansas City']
 
 // Individual experience pin
 const pinIcon = L.divIcon({

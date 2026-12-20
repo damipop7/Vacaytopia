@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { supabase } from '../lib/supabase'
+import { HOME_CITY } from '../lib/cityConfig'
 
 // ── Tabs ────────────────────────────────────────────────────────────
 const TABS = [
@@ -21,7 +22,9 @@ const SUBMISSION_STATUS_STYLES = {
   rejected: 'bg-red-50   text-red-600   border-red-200',
 }
 
-const CITIES = ['All Cities', 'New York City', 'Miami', 'Orlando', 'Las Vegas', 'New Orleans']
+// Admin filter keeps 'All Cities' so hidden non-KC rows (inactive, migration 031)
+// can still be inspected. New/edited listings can only be Kansas City.
+const CITIES = ['All Cities', HOME_CITY]
 const CATEGORIES = ['All', 'Food & Drink', 'Outdoors', 'Nightlife', 'Sports', 'Arts & Culture', 'Wellness']
 const BOOKING_STATUSES = ['all', 'pending', 'confirmed', 'completed', 'cancelled', 'refunded']
 
@@ -100,14 +103,15 @@ function Table({ cols, rows, empty = 'No records found.' }) {
 }
 
 // ── Toggle Switch ────────────────────────────────────────────────────
-function Toggle({ value, onChange, loading }) {
+function Toggle({ value, onChange, loading, disabled = false, title }) {
   return (
     <button
       onClick={onChange}
-      disabled={loading}
+      disabled={loading || disabled}
+      title={title}
       className={`relative w-10 h-5 rounded-full transition-colors duration-200 focus:outline-none ${
         value ? 'bg-blue-brand' : 'bg-gray-200'
-      } ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      } ${loading || disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${
         value ? 'translate-x-5' : 'translate-x-0'
@@ -121,7 +125,7 @@ function ExperienceModal({ exp, onClose, onSaved }) {
   const isNew = !exp?.id
   const [form, setForm] = useState(
     isNew
-      ? { title: '', description: '', city: 'New York City', category: 'Food & Drink',
+      ? { title: '', description: '', city: HOME_CITY, category: 'Food & Drink',
           price_per_person: '', duration_label: '', max_guests: 8,
           image_emoji: '', is_active: true, is_featured: false, is_sponsored: false }
       : { ...exp }
@@ -342,6 +346,8 @@ function ExperiencesTab() {
   useEffect(() => { load() }, [load])
 
   async function toggleActive(exp) {
+    // KC-only: hidden non-KC listings can't be made public again (DB trigger enforces this too)
+    if (!exp.is_active && exp.city !== HOME_CITY) return
     setToggling(t => ({ ...t, [exp.id]: true }))
     await supabase.from('experiences').update({ is_active: !exp.is_active }).eq('id', exp.id)
     setRows(r => r.map(x => x.id === exp.id ? { ...x, is_active: !x.is_active } : x))
@@ -376,7 +382,9 @@ function ExperiencesTab() {
         </div>
       )
     },
-    { key: 'active',   label: 'Active',      render: r => <Toggle value={r.is_active} onChange={() => toggleActive(r)} loading={toggling[r.id]} /> },
+    { key: 'active',   label: 'Active',      render: r => <Toggle value={r.is_active} onChange={() => toggleActive(r)} loading={toggling[r.id]}
+        disabled={!r.is_active && r.city !== HOME_CITY}
+        title={!r.is_active && r.city !== HOME_CITY ? 'Vtopia is Kansas City only — this listing stays hidden' : undefined} /> },
     { key: 'actions',  label: '',            render: r => (
         <div className="flex gap-2">
           <button onClick={() => setModal(r)} className="text-xs text-blue-brand hover:underline font-semibold">Edit</button>

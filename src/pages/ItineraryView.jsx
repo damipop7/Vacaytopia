@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabase";
 import ExperienceCard from "../components/cards/ExperienceCard";
-import { CITY_LABELS } from "../lib/cities";
+import { CITY_LABELS, cityLabel } from "../lib/cities";
 
 const BUDGET_LABELS = {
   budget: "$100-200/day",
@@ -214,7 +214,7 @@ export default function ItineraryView() {
   );
 
   const itinerary = record.itinerary_data;
-  const cityLabel = CITY_LABELS[record.city] || record.city;
+  const cityDisplay = cityLabel(record.city);
   const nights = record.start_date && record.end_date
     ? Math.round((new Date(record.end_date) - new Date(record.start_date)) / (1000 * 60 * 60 * 24))
     : null;
@@ -222,7 +222,7 @@ export default function ItineraryView() {
   const shareTitle = `${itinerary.headline} | Vtopia`
   const shareDesc  = itinerary.overview
     ? itinerary.overview.slice(0, 155) + (itinerary.overview.length > 155 ? '…' : '')
-    : `A ${nights ? `${nights}-night ` : ''}AI-planned trip to ${cityLabel} — built with Vtopia.`
+    : `A ${nights ? `${nights}-night ` : ''}AI-planned trip to ${cityDisplay} — built with Vtopia.`
   const shareUrl   = `https://www.vtopia.world/itinerary/${record.id}`
 
   return (
@@ -269,7 +269,7 @@ export default function ItineraryView() {
             <div className="flex flex-col gap-2 text-sm flex-shrink-0">
               <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl">
                 <div className="text-white/40">Destination</div>
-                <div className="font-semibold">{cityLabel}</div>
+                <div className="font-semibold">{cityDisplay}</div>
               </div>
               {nights !== null && (
                 <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl">
@@ -329,7 +329,7 @@ export default function ItineraryView() {
         {activeTab === "hotels" && (
           <div>
             <h2 className="text-xl font-bold mb-2">Recommended Places to Stay</h2>
-            <p className="text-white/50 text-sm mb-6">Curated for this budget in {cityLabel}.</p>
+            <p className="text-white/50 text-sm mb-6">Curated for this budget in {cityDisplay}.</p>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {itinerary.hotelRecommendations?.map((hotel, i) => (
                 <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition">
@@ -338,7 +338,7 @@ export default function ItineraryView() {
                     <span className="text-amber-400 font-mono text-sm">{hotel.priceRange}</span>
                   </div>
                   <p className="text-white/60 text-sm">{hotel.reason}</p>
-                  <a href={"https://www.booking.com/search.html?ss=" + encodeURIComponent(hotel.name + " " + cityLabel)}
+                  <a href={"https://www.booking.com/search.html?ss=" + encodeURIComponent(hotel.name + " " + cityDisplay)}
                     target="_blank" rel="noopener noreferrer"
                     className="mt-4 flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition">
                     Check availability →
@@ -369,7 +369,7 @@ export default function ItineraryView() {
         {activeTab === "packing" && (
           <div>
             <h2 className="text-xl font-bold mb-2">Packing Tips</h2>
-            <p className="text-white/50 text-sm mb-6">What to bring for your {cityLabel} trip.</p>
+            <p className="text-white/50 text-sm mb-6">What to bring for your {cityDisplay} trip.</p>
             <div className="flex flex-col gap-3">
               {itinerary.packingTips?.map((tip, i) => (
                 <div key={i} className="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10">

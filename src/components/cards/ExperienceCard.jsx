@@ -23,55 +23,8 @@ const CATEGORY_STYLES = {
   'Wellness':      'bg-[#b5e8d4] text-[#085041]',
 }
 
+// Category stock photos used when a listing has no real image (KC only)
 const PHOTOS = {
-  'Miami': {
-    'Food & Drink':  'photo-1414235077428-338989a2e8c0',
-    'Outdoors':      'photo-1507525428034-b723cf961d3e',
-    'Nightlife':     'photo-1516450360452-9312f5e86fc7',
-    'Sports':        'photo-1571019613454-1cb2f99b2d8b',
-    'Arts & Culture':'photo-1545987796-200677ee1011',
-    'Wellness':      'photo-1540555700478-4be289fbecef',
-  },
-  'New York City': {
-    'Food & Drink':  'photo-1555396273-367ea4eb4db5',
-    'Outdoors':      'photo-1534430480872-3498386e7856',
-    'Nightlife':     'photo-1496196614460-48988a57fccf',
-    'Sports':        'photo-1461896836934-ffe607ba8211',
-    'Arts & Culture':'photo-1549388604-817d15aa0110',
-    'Wellness':      'photo-1544161515-4ab6ce6db874',
-  },
-  'Orlando': {
-    'Food & Drink':  'photo-1565299624946-b28f40a0ae38',
-    'Outdoors':      'photo-1500534314209-a25ddb2bd429',
-    'Nightlife':     'photo-1470229722913-7c0e2dbbafd3',
-    'Sports':        'photo-1579952363873-27f3bade9f55',
-    'Arts & Culture':'photo-1513364776144-60967b0f800f',
-    'Wellness':      'photo-1600334089648-b0d9d3028eb2',
-  },
-  'Las Vegas': {
-    'Food & Drink':  'photo-1504674900247-0877df9cc836',
-    'Outdoors':      'photo-1581833971358-2c8b550f87b3',
-    'Nightlife':     'photo-1514525253161-7a46d19cd819',
-    'Sports':        'photo-1579952363873-27f3bade9f55',
-    'Arts & Culture':'photo-1541417904950-b855846fe074',
-    'Wellness':      'photo-1515377905703-c4788e51af15',
-  },
-  'New Orleans': {
-    'Food & Drink':  'photo-1466978913421-dad2ebd01d17',
-    'Outdoors':      'photo-1531366936337-7c912a4589a7',
-    'Nightlife':     'photo-1504196606672-aef5c9cefc92',
-    'Sports':        'photo-1517649763962-0c623066013b',
-    'Arts & Culture':'photo-1572116469696-31de0f17cc34',
-    'Wellness':      'photo-1519824145371-296894a0daa9',
-  },
-  'Austin': {
-    'Food & Drink':  'photo-1558618666-fcd25c85cd64',
-    'Outdoors':      'photo-1531366936337-7c912a4589a7',
-    'Nightlife':     'photo-1493225457124-a3eb161ffa5f',
-    'Sports':        'photo-1517649763962-0c623066013b',
-    'Arts & Culture':'photo-1545987796-200677ee1011',
-    'Wellness':      'photo-1506126613408-eca07ce68773',
-  },
   'Kansas City': {
     'Food & Drink':  'photo-1504674900247-0877df9cc836',
     'Outdoors':      'photo-1507525428034-b723cf961d3e',
@@ -107,8 +60,7 @@ function getCategoryFallbackUrl(category) {
 const GENERIC_PLAIN_TAGS = new Set([
   'food', 'drink', 'food & drink', 'outdoors', 'outdoor', 'nightlife',
   'sports', 'sport', 'arts', 'arts & culture', 'wellness', 'culture',
-  'kansas city', 'miami', 'new york city', 'orlando', 'las vegas',
-  'new orleans', 'austin', 'kc', 'restaurant', 'bar', 'cafe', 'park',
+  'kansas city', 'kc', 'restaurant', 'bar', 'cafe', 'park',
   'free', 'paid', 'indoor', 'attraction',
 ])
 
