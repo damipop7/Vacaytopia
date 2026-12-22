@@ -88,6 +88,7 @@ export default function AppLayout() {
 
         <div className="hidden md:flex items-center gap-1 flex-1">
           <NavLink to="/browse"    label="Browse"        active={location.pathname.startsWith('/browse')} />
+          <NavLink to="/feed"      label="For You"       active={location.pathname === '/feed'} />
           <NavLink to="/explore"   label="3D Map"        active={location.pathname === '/explore'} />
           <NavLink to="/itinerary" label="AI Itinerary"  active={location.pathname.startsWith('/itinerary')} icon={<Sparkles size={14} aria-hidden="true" />} />
           {user && (

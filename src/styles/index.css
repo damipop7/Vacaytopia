@@ -138,3 +138,47 @@ h1, h2, h3, h4 {
   .vt-handoff, .vt-handoff.is-open { clip-path: none; transition: opacity 0.3s ease; }
   .vt-handoff__inner { transition: none; opacity: 1; transform: none; }
 }
+
+/* For-you feed (src/pages/FeedPage.jsx) */
+.feed-photo { transform: scale(1.04); transition: transform 0.6s ease; }
+.feed-photo.is-active { animation: feed-drift 14s ease-in-out infinite alternate; }
+@keyframes feed-drift {
+  from { transform: scale(1.04) translate(0, 0); }
+  to   { transform: scale(1.16) translate(-2%, -1.5%); }
+}
+.feed-heart-burst {
+  position: absolute; left: 50%; top: 45%; pointer-events: none;
+  animation: feed-heart 0.8s ease-out forwards; filter: drop-shadow(0 4px 16px rgba(0,0,0,.35));
+}
+@keyframes feed-heart {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  25%  { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  60%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -80%) scale(0.9); opacity: 0; }
+}
+.feed-rail-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: #fff; font-size: 10px; font-weight: 700; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5));
+}
+.feed-rail-btn > svg { width: 44px; height: 44px; padding: 10px; border-radius: 9999px; background: rgba(0,0,0,.28); backdrop-filter: blur(6px); }
+.feed-rail-btn:hover > svg { background: rgba(0,0,0,.45); }
+/* No-photo "atmosphere" card */
+.feed-atmo {
+  background:
+    radial-gradient(60% 45% at 30% 30%, color-mix(in srgb, var(--tint) 85%, white 15%) 0%, transparent 70%),
+    radial-gradient(55% 50% at 75% 65%, color-mix(in srgb, var(--tint) 70%, #F5A623 30%) 0%, transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tint) 55%, #0D1B3E 45%) 0%, #0D1B3E 85%);
+  background-size: 140% 140%, 150% 150%, 100% 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.feed-atmo.is-active { animation: feed-atmo 12s ease-in-out infinite alternate; }
+@keyframes feed-atmo {
+  from { background-position: 0% 0%, 100% 100%, 0 0; }
+  to   { background-position: 60% 40%, 30% 60%, 0 0; }
+}
+.feed-atmo-mark { font-size: 120px; opacity: 0.22; transform: translateY(-12%); filter: saturate(0.6); }
+@media (prefers-reduced-motion: reduce) {
+  .feed-atmo.is-active { animation: none; }
+  .feed-photo.is-active { animation: none; }
+  .feed-heart-burst { animation-duration: 0.01s; }
+}
