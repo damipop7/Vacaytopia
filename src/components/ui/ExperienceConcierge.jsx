@@ -98,8 +98,10 @@ export default function ExperienceConcierge({ exp }) {
       {/* Chat panel */}
       {open && (
         <div
-          className="fixed bottom-[90px] right-4 z-40 md:bottom-20 w-[calc(100vw-32px)] max-w-sm bg-white rounded-card shadow-2xl border border-blue-brand/10 flex flex-col overflow-hidden"
-          style={{ maxHeight: '70vh' }}
+          // Opens above the round button (phone: bottom-20 + h-14 = 136px; desktop: bottom-6 + h-14 = 80px)
+          // so the button, now "Close", stays tappable. It used to overlap the panel's Send button.
+          className="fixed bottom-[148px] right-4 z-40 md:bottom-[92px] w-[calc(100vw-32px)] max-w-sm bg-white rounded-card shadow-2xl border border-blue-brand/10 flex flex-col overflow-hidden"
+          style={{ maxHeight: 'min(70vh, calc(100dvh - 240px))' }}
         >
           {/* Header */}
           <div className="bg-blue-brand px-4 py-3 flex-shrink-0">

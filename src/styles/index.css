@@ -182,3 +182,14 @@ h1, h2, h3, h4 {
   .feed-photo.is-active { animation: none; }
   .feed-heart-burst { animation-duration: 0.01s; }
 }
+
+/* 3D map (CityExplorer3D): keep MapLibre's own controls clear of our overlays.
+   Phone: the attribution sat under the district carousel (120px tall).
+   Desktop: zoom/compass/locate sat under the details panel (360px + 16px gap). */
+@media (max-width: 767px) {
+  .vt-explorer .maplibregl-ctrl-bottom-right,
+  .vt-explorer .maplibregl-ctrl-bottom-left { bottom: 120px; }
+}
+@media (min-width: 768px) {
+  .vt-explorer[data-panel] .maplibregl-ctrl-top-right { right: 376px; }
+}

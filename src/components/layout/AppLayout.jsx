@@ -171,9 +171,11 @@ export default function AppLayout() {
               </button>
               <button
                 onClick={() => navigate('/auth')}
-                className="btn-primary text-sm px-4 py-2"
+                className="btn-primary text-sm px-4 py-2 whitespace-nowrap"
               >
-                Get Started Free
+                {/* short on phones: the long label wrapped to 3 lines and made the header ~100px tall */}
+                <span className="sm:hidden">Join free</span>
+                <span className="hidden sm:inline">Get Started Free</span>
               </button>
             </>
           )}
