@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useRecommendations } from '../hooks/useRecommendations'
@@ -12,13 +12,8 @@ import CollapsibleSection from '../components/ui/CollapsibleSection'
 import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
-import { hasWebGL } from '../lib/webgl'
-import { Clock, SlidersHorizontal, X, Navigation, Box, LayoutGrid, Maximize2 } from 'lucide-react'
+import { Clock, SlidersHorizontal, X, Navigation, Box } from 'lucide-react'
 
-// The map view is the 3D explorer fed with Browse's filtered results; the flat
-// Leaflet map is only the fallback for browsers without WebGL.
-const CityExplorer3D = lazy(() => import('../components/explore/CityExplorer3D'))
-const BrowseMap = lazy(() => import('../components/browse/BrowseMap'))
 
 const CATEGORIES = [
   { value: 'all',           label: 'All'          },
@@ -52,8 +47,6 @@ export default function BrowsePage() {
   const [budget,   setBudget]   = useState(500)
   const [sort,     setSort]     = useState('Recommended')
   const [search,   setSearch]   = useState('')
-  const [viewMode,      setViewMode]      = useState('grid') // 'grid' | 'map'
-  const [webgl] = useState(hasWebGL)
   const [openNow,       setOpenNow]       = useState(false)
   const [mobileFilters, setMobileFilters] = useState(false)
   const [radius,        setRadius]        = useState(null)  // miles, null = any
@@ -74,7 +67,6 @@ export default function BrowsePage() {
       setRadius(null)
     } else {
       requestNear()
-      setViewMode('map')
     }
   }
 
@@ -91,7 +83,7 @@ export default function BrowsePage() {
     city,
     category:  category !== 'all' ? category : undefined,
     maxBudget: budget,
-    limit:     viewMode === 'map' ? 500 : 40,
+    limit:     40,
   })
 
   // "Open now" check using hours JSONB field (populated by enrichment pipeline)
@@ -430,25 +422,13 @@ export default function BrowsePage() {
               </button>
             )}
 
-            <div className="flex rounded-pill border border-blue-brand/15 p-0.5 bg-white">
-              {['grid', 'map'].map(m => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setViewMode(m)}
-                  aria-pressed={viewMode === m}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-pill text-xs font-semibold transition-all ${
-                    viewMode === m
-                      ? 'bg-blue-brand text-white'
-                      : 'text-gray-500 hover:text-blue-brand'
-                  }`}
-                >
-                  {m === 'grid'
-                    ? <><LayoutGrid size={13} aria-hidden="true" /> Grid</>
-                    : <><Box size={13} aria-hidden="true" /> {webgl ? '3D Map' : 'Map'}</>}
-                </button>
-              ))}
-            </div>
+            {/* Maps live on the 3D map page */}
+            <Link
+              to="/explore"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-pill text-xs font-semibold bg-blue-brand text-white hover:bg-blue-brand/90 transition-colors"
+            >
+              <Box size={13} aria-hidden="true" /> 3D Map
+            </Link>
             <div className="relative">
               <input
                 type="text"
@@ -566,33 +546,11 @@ export default function BrowsePage() {
             title="All Experiences"
             badge={<span className="text-xs text-gray-400 font-normal">{filtered.length}</span>}
           >
-            {viewMode === 'map' ? (
-              // Map (lazy — keeps leaflet off initial bundle)
-              <Suspense
-                fallback={
-                  <div className="rounded-card border border-blue-brand/10 h-[min(70vh,560px)] bg-blue-tint animate-pulse flex items-center justify-center text-sm text-gray-400">
-                    Loading map…
-                  </div>
-                }
-              >
-                {webgl ? (
-                  <div className="relative rounded-card overflow-hidden border border-blue-brand/10 h-[min(78vh,680px)]" data-testid="browse-3d-map">
-                    <CityExplorer3D experiences={filtered} userCoords={nearMeActive ? nearCoords : null} />
-                    <Link to="/explore" className="explore-chip absolute top-3 left-1/2 -translate-x-1/2 z-30 hidden md:flex">
-                      <Maximize2 size={13} aria-hidden="true" /> Full screen
-                    </Link>
-                  </div>
-                ) : (
-                  <BrowseMap experiences={filtered} userCoords={nearCoords} />
-                )}
-              </Suspense>
-            ) : (
-              <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-                {filtered.filter(e => !personalizedIds.has(e.id)).map(exp => (
-                  <ExperienceCard key={exp.id} experience={exp} showForYou distanceMi={exp._distMi} />
-                ))}
-              </div>
-            )}
+            <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+              {filtered.filter(e => !personalizedIds.has(e.id)).map(exp => (
+                <ExperienceCard key={exp.id} experience={exp} showForYou distanceMi={exp._distMi} />
+              ))}
+            </div>
           </CollapsibleSection>
         )}
 

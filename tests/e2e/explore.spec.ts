@@ -29,18 +29,10 @@ test('3D explorer: pick a district, open a spot, see what is close by', async ({
     .toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1/)
 })
 
-test('Browse: the map view is the 3D map, filtered by Browse', async ({ page }) => {
+test('Browse: the 3D Map button opens the 3D map page (no in-page map)', async ({ page }) => {
   await page.goto('/browse')
   await page.getByText('Browse without an account').click({ timeout: 5_000 }).catch(() => {})
-  const toggle = page.getByRole('button', { name: /^(3D Map|Map)$/ })
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  if ((await toggle.textContent())?.includes('3D')) {
-    const map = page.getByTestId('browse-3d-map')
-    await expect(map).toBeVisible({ timeout: 30_000 })
-    await expect(map.getByRole('listbox', { name: 'Kansas City districts' }).getByRole('option')).toHaveCount(14)
-    await expect(map.getByRole('link', { name: /Full screen/ })).toHaveAttribute('href', '/explore')
-  } else {
-    await expect(page.locator('.leaflet-container')).toBeVisible({ timeout: 30_000 })
-  }
+  await expect(page.locator('.leaflet-container')).toHaveCount(0)
+  await page.getByRole('link', { name: '3D Map' }).last().click()
+  await expect(page).toHaveURL(/\/explore$/)
 })
