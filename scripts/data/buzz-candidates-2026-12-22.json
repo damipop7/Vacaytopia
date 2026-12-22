@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Coffee and Hangout",
+    "category": "Food & Drink",
+    "experience_type": "food_walkup",
+    "why": "2 mention(s): IN Kansas City (reviewed 2026-12-22)"
+  },
+  {
+    "name": "Frost Frozen Bar",
+    "category": "Nightlife",
+    "experience_type": "nightlife_walkin",
+    "why": "2 mention(s): Kansas City Magazine, IN Kansas City (reviewed 2026-12-22)"
+  },
+  {
+    "name": "Jinkies",
+    "category": "Food & Drink",
+    "experience_type": "food_walkup",
+    "why": "2 mention(s): IN Kansas City (reviewed 2026-12-22); same place as \"Coffee and Hangout\" (Jinkies! Coffee and Hangout)"
+  },
+  {
+    "name": "Croissant Couture",
+    "category": "Food & Drink",
+    "experience_type": "food_walkup",
+    "why": "1 mention(s): Kansas City Magazine (reviewed 2026-12-22)"
+  },
+  {
+    "name": "Point & Flat BBQ",
+    "category": "Food & Drink",
+    "experience_type": "food_walkup",
+    "why": "1 mention(s): KCUR Food & Drink (reviewed 2026-12-22); new Lenexa restaurant has <10 Google reviews, re-run later"
+  }
+]
