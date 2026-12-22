@@ -133,7 +133,7 @@ const NOT_PLACES = new Set([
   'instagram', 'tiktok', 'facebook', 'google', 'yelp', 'christmas', 'thanksgiving', 'new year', 'new year’s eve',
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
   'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
-  'chiefs', 'royals', 'sporting kc', 'kc current', 'world cup', 'fifa', 'hy-vee', 'price chopper',
+  'chiefs', 'royals', 'sporting kc', 'kc current', 'hy-vee', 'price chopper',
   // recurring column / section names in the feeds
   'kc sipps', 'eat this now', 'mise en place', 'top stories', 'food & drink', 'food and drink', 'this weekend',
   'things to do', 'best of kc', 'photo', 'categories', 'tags',
