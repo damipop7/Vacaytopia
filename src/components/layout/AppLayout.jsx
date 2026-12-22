@@ -187,8 +187,8 @@ export default function AppLayout() {
           <div className="absolute top-0 left-0 bottom-0 w-72 bg-white flex flex-col shadow-2xl">
             <div className="flex items-center justify-between px-5 py-4 border-b border-blue-brand/10">
               <VtopiaLogo size="sm" variant="dark" />
-              <button onClick={() => setMobileNav(false)} className="w-9 h-9 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400">
-                <X size={18} />
+              <button onClick={() => setMobileNav(false)} aria-label="Close navigation" className="w-9 h-9 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400">
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
             <nav className="flex flex-col p-4 gap-1 flex-1 overflow-y-auto">
