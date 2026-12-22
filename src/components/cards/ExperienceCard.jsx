@@ -200,7 +200,7 @@ export function PriceTier({ tier, className = '' }) {
 export { PHOTOS, FALLBACK_PHOTOS, GRADIENTS, CATEGORY_STYLES, getPhotoUrl, getCategoryFallbackUrl }
 
 export default function ExperienceCard({ experience, showForYou = false, distanceMi: distMi = null }) {
-  const { isSaved, toggleSave, isSaving } = useWishlist()
+  const { isSaved, toggleSave, isSaving, saveError } = useWishlist()
 
   if (!experience) return null
 
@@ -289,6 +289,11 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
             fill={saved ? 'currentColor' : 'none'}
           />
         </button>
+        {saveError && (
+          <div role="alert" className="absolute top-11 right-2 z-10 max-w-[70%] bg-white/95 text-red-600 text-[11px] font-medium px-2 py-1 rounded-[9px] border border-red-200 shadow-sm">
+            {saveError}
+          </div>
+        )}
       </div>
 
       <div className="p-4">
