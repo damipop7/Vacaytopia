@@ -4,12 +4,27 @@
  * filters out chains and duplicates, then inserts new records into Supabase.
  *
  * Usage:
- *   npx tsx --env-file=.env scripts/discoverExperiences.ts
+ *   npx tsx --env-file=.env scripts/discoverExperiences.ts            # all broad searches
+ *   npx tsx --env-file=.env scripts/discoverExperiences.ts --list scripts/data/buzz-places-2026-12.json --dry-run
+ *   npx tsx --env-file=.env scripts/discoverExperiences.ts --list scripts/data/buzz-places-2026-12.json
+ *
+ * --list     targeted mode: add specific named places (e.g. ones local press and
+ *            creators talk about that the broad searches missed). One Text Search
+ *            per entry; a place is only inserted if its name matches (placeMatch.ts).
+ * --dry-run  print what would be inserted, write nothing.
  *
  * Safe to re-run — skips any place already in the DB (by google_place_id).
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { readFileSync } from 'node:fs'
+import { pickPlace, MIN_REVIEWS } from '../src/lib/placeMatch'
+
+const args = process.argv.slice(2)
+const LIST_PATH = args.includes('--list') ? args[args.indexOf('--list') + 1] : null
+const DRY_RUN = args.includes('--dry-run')
+
+interface ListEntry { name: string; query?: string; category: string; experience_type: string; why?: string }
 
 const SUPABASE_URL          = process.env.VITE_SUPABASE_URL          || ''
 const SUPABASE_SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY   || ''
@@ -221,6 +236,7 @@ async function searchPlaces(query: string): Promise<Array<Record<string, unknown
         'places.location',
         'places.editorialSummary',
         'places.primaryType',
+        'places.businessStatus',
       ].join(','),
     },
     body: JSON.stringify({
@@ -236,16 +252,90 @@ async function searchPlaces(query: string): Promise<Array<Record<string, unknown
   return data.places || []
 }
 
-async function run() {
-  if (!GOOGLE_KEY) { console.error('VITE_GOOGLE_MAPS_API_KEY not set'); process.exit(1) }
+function buildRecord(place: Record<string, unknown>, search: { category: string; experience_type: string }) {
+  const placeId     = place.id as string
+  const name        = (place.displayName as { text: string })?.text || ''
+  const reviewCount = (place.userRatingCount as number) || 0
+  // NOTE: price_per_person is NOT NULL, so "Google has no price level" is stored
+  // as 0 with price_tier null. Readers should treat tier null + price 0 as unknown.
+  const priceStr    = place.priceLevel as string | undefined
+  const price       = priceStr ? (PRICE_LEVEL_TO_PRICE[priceStr] ?? 0) : 0
+  const priceTier   = priceStr ? (PRICE_LEVEL_TO_TIER[priceStr] ?? null) : null
+  const location    = place.location as { latitude: number; longitude: number } | undefined
+  const summary     = (place.editorialSummary as { text: string } | undefined)?.text || null
+  const hours       = (place.regularOpeningHours as { weekdayDescriptions?: string[] })?.weekdayDescriptions
+    ? parseHours((place.regularOpeningHours as { weekdayDescriptions: string[] }).weekdayDescriptions)
+    : null
 
-  // Load existing google_place_ids to skip duplicates
-  const { data: existing } = await supabase
+  return {
+    title:             name,
+    description:       summary,
+    city:              'Kansas City',
+    category:          search.category,
+    experience_type:   search.experience_type,
+    price_per_person:  price,
+    price_tier:        priceTier,
+    external_url:      (place.websiteUri as string) || null,
+    requires_booking:  ['reservable', 'restaurant_reserve', 'ticketed'].includes(search.experience_type),
+    is_active:         true,
+    tags:              [search.category],
+    google_place_id:   placeId,
+    google_rating:     (place.rating as number) || null,
+    google_review_count: reviewCount || null,
+    google_price_level:  priceTier,
+    place_website:     (place.websiteUri as string) || null,
+    hours:             hours,
+    lat:               location?.latitude || null,
+    lng:               location?.longitude || null,
+    data_freshness:    new Date().toISOString(),
+    quality_score:     summary && hours ? 80 : hours || summary ? 70 : 60,
+  }
+}
+
+async function loadExistingIds() {
+  const { data: existing, error } = await supabase
     .from('experiences')
     .select('google_place_id')
     .not('google_place_id', 'is', null)
+  if (error) throw error
+  return new Set((existing || []).map((r: { google_place_id: string }) => r.google_place_id))
+}
 
-  const existingIds = new Set((existing || []).map((r: { google_place_id: string }) => r.google_place_id))
+async function runList(path: string) {
+  const entries = JSON.parse(readFileSync(path, 'utf8')) as ListEntry[]
+  const existingIds = await loadExistingIds()
+  console.log(`Targeted discovery: ${entries.length} places from ${path}${DRY_RUN ? ' (dry run, nothing is written)' : ''}`)
+
+  const added: string[] = [], skipped: string[] = []
+  for (const entry of entries) {
+    const places = await searchPlaces(entry.query ?? `${entry.name} Kansas City`)
+    const { place, reason } = pickPlace(places as unknown as Parameters<typeof pickPlace>[0], entry.name)
+    await sleep(500)
+    if (!place) { skipped.push(`${entry.name}: ${reason}`); continue }
+    const raw = place as unknown as Record<string, unknown>
+    if (existingIds.has(raw.id as string)) { skipped.push(`${entry.name}: already in DB`); continue }
+
+    const record = buildRecord(raw, entry)
+    const line = `${record.title} (${entry.category}, rating ${record.google_rating ?? '?'}, ${record.google_review_count} reviews)`
+    if (DRY_RUN) { added.push(line); continue }
+    const { error } = await supabase.from('experiences').insert(record)
+    if (error) skipped.push(`${entry.name}: insert failed: ${error.message}`)
+    else { added.push(line); existingIds.add(record.google_place_id) }
+  }
+
+  console.log(`\n${DRY_RUN ? 'Would add' : 'Added'} ${added.length}:`)
+  added.forEach(a => console.log(`  + ${a}`))
+  console.log(`Skipped ${skipped.length}:`)
+  skipped.forEach(x => console.log(`  - ${x}`))
+}
+
+async function run() {
+  if (!GOOGLE_KEY) { console.error('VITE_GOOGLE_MAPS_API_KEY not set'); process.exit(1) }
+  if (LIST_PATH) return runList(LIST_PATH)
+  if (DRY_RUN) { console.error('--dry-run is only supported with --list'); process.exit(1) }
+
+  // Load existing google_place_ids to skip duplicates
+  const existingIds = await loadExistingIds()
   console.log(`Existing experiences with place ID: ${existingIds.size}`)
 
   let totalInserted = 0
@@ -272,40 +362,9 @@ async function run() {
 
       // Skip low-credibility entries (fewer than 10 reviews)
       const reviewCount = (place.userRatingCount as number) || 0
-      if (reviewCount < 10) { totalSkipped++; continue }
+      if (reviewCount < MIN_REVIEWS) { totalSkipped++; continue }
 
-      const priceStr    = place.priceLevel as string | undefined
-      const price       = priceStr ? (PRICE_LEVEL_TO_PRICE[priceStr] ?? 0) : 0
-      const priceTier   = priceStr ? (PRICE_LEVEL_TO_TIER[priceStr] ?? null) : null
-      const location    = place.location as { latitude: number; longitude: number } | undefined
-      const summary     = (place.editorialSummary as { text: string } | undefined)?.text || null
-      const hours       = (place.regularOpeningHours as { weekdayDescriptions?: string[] })?.weekdayDescriptions
-        ? parseHours((place.regularOpeningHours as { weekdayDescriptions: string[] }).weekdayDescriptions)
-        : null
-
-      const record = {
-        title:             name,
-        description:       summary,
-        city:              'Kansas City',
-        category:          search.category,
-        experience_type:   search.experience_type,
-        price_per_person:  price,
-        price_tier:        priceTier,
-        external_url:      (place.websiteUri as string) || null,
-        requires_booking:  ['reservable', 'restaurant_reserve', 'ticketed'].includes(search.experience_type),
-        is_active:         true,
-        tags:              [search.category],
-        google_place_id:   placeId,
-        google_rating:     (place.rating as number) || null,
-        google_review_count: reviewCount || null,
-        google_price_level:  priceTier,
-        place_website:     (place.websiteUri as string) || null,
-        hours:             hours,
-        lat:               location?.latitude || null,
-        lng:               location?.longitude || null,
-        data_freshness:    new Date().toISOString(),
-        quality_score:     summary && hours ? 80 : hours || summary ? 70 : 60,
-      }
+      const record = buildRecord(place, search)
 
       const { error } = await supabase.from('experiences').insert(record)
 
