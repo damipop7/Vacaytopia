@@ -18,6 +18,7 @@ export default defineConfig({
           if (id.includes('@stripe/'))      return 'vendor-stripe'
           if (id.includes('leaflet') || id.includes('react-leaflet')) return 'vendor-map'
           if (id.includes('react-globe'))   return 'vendor-globe'
+          if (id.includes('maplibre-gl'))   return 'vendor-maplibre'
           if (id.includes('@sentry/'))      return 'vendor-sentry'
           if (id.includes('@supabase/'))    return 'vendor-supabase'
           if (id.includes('@tanstack/'))    return 'vendor-query'

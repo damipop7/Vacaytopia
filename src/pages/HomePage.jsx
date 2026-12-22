@@ -283,13 +283,8 @@ export default function HomePage() {
             <VtopiaGlobe
               immersion={immersion}
               onCameraAltitudeChange={onGlobeAltitude}
-              onCitySelect={city => {
-                setSelectedCity(city)
-                // Scroll exactly when the fly-to animation lands (1200ms)
-                setTimeout(() => {
-                  document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' })
-                }, 1200)
-              }}
+              // The globe flies in and opens the 3D explorer (/explore) itself
+              onCitySelect={setSelectedCity}
             />
           </Suspense>
         </div>

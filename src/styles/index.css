@@ -35,6 +35,18 @@ h1, h2, h3, h4 {
 
 /* ── Reusable component classes ── */
 @layer components {
+  /* 3D explorer overlay controls */
+  .explore-chip {
+    @apply flex items-center gap-1.5 bg-white/95 backdrop-blur text-[#0D1B3E] text-xs font-semibold
+           px-3 py-2 rounded-pill border border-blue-brand/15 shadow-sm hover:border-blue-brand
+           aria-pressed:bg-blue-brand aria-pressed:text-white aria-pressed:border-blue-brand;
+  }
+  .explore-round {
+    @apply items-center justify-center w-9 h-9 rounded-full bg-white border border-blue-brand/15 text-blue-brand shadow-sm hover:border-blue-brand flex-shrink-0;
+  }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
   .btn-primary {
     @apply bg-gold-brand hover:bg-gold-dark text-white font-semibold
            rounded-pill px-6 py-3 transition-all duration-200
