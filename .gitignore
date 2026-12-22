@@ -35,3 +35,6 @@ test-results/
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary vibe-tagging batches (hold Google review text; deleted on import)
+.tagging/

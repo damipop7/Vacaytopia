@@ -10,6 +10,7 @@ import { MapPin, Clock, Users, Heart, Share2, ShieldCheck } from 'lucide-react'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceConcierge from '../components/ui/ExperienceConcierge'
 import { usePersonalizedBlurb } from '../hooks/usePersonalizedBlurb'
+import VibeTagChips from '../components/ui/VibeTagChips'
 
 // Only these types go through the Vtopia internal booking flow
 const BOOKABLE_VIA_VTOPIA = new Set(['reservable'])
@@ -718,6 +719,39 @@ function ExperiencePageInner({ id }) {
                     )}
                   </>
                 )}
+              </div>
+            )}
+
+            {/* Vibe — tags + review sentiment (scripts/tagExperiences.ts) */}
+            {exp.vibe_tags?.length > 0 && (
+              <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4" data-testid="vibe-section">
+                <div className="flex items-center gap-2 mb-3">
+                  <h2 className="font-display font-bold text-lg text-[#0D1B3E]">The vibe</h2>
+                  {exp.sentiment_label === 'positive' && exp.vibe_review_count > 0 && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100">
+                      Loved in reviews
+                    </span>
+                  )}
+                </div>
+                {exp.vibe_summary && <p className="text-gray-700 text-sm leading-relaxed mb-3">{exp.vibe_summary}</p>}
+                <VibeTagChips tags={exp.vibe_tags} size="md" className="mb-3" />
+                {(exp.vibe_highlights?.length > 0 || exp.vibe_watchouts?.length > 0) && (
+                  <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                    {exp.vibe_highlights?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">People love</p>
+                        <ul className="text-gray-600 space-y-0.5">{exp.vibe_highlights.map(h => <li key={h}>+ {h}</li>)}</ul>
+                      </div>
+                    )}
+                    {exp.vibe_watchouts?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Good to know</p>
+                        <ul className="text-gray-600 space-y-0.5">{exp.vibe_watchouts.map(w => <li key={w}>• {w}</li>)}</ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <p className="text-[11px] text-gray-400 mt-3">Summarized by Vtopia from public reviews and listing details.</p>
               </div>
             )}
 

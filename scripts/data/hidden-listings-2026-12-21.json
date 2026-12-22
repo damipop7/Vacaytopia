@@ -1,0 +1,544 @@
+{
+  "date": "2026-12-21",
+  "action": "set is_active=false",
+  "undo": "set is_active=true for these ids",
+  "listings": [
+    {
+      "id": "ee5ad95f-db2e-4f62-bb1d-d060c8f6f812",
+      "title": "Kansas City Weightlifting Club",
+      "kept_id": "00899856-ceaf-4fa9-b41d-550a9276408b",
+      "kept_title": "Champion Weightlifting",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "30bb0a23-ba92-4791-9a6f-4a75300d1ecc",
+      "title": "Classic Blends Cigar & Coffee Lounge",
+      "kept_id": "045b75e1-ded4-4d24-b190-8b24a335f9ef",
+      "kept_title": "Classic Blends Cigar & Coffee Lounge",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "130d72f0-7b5a-414a-b867-407a7565088e",
+      "title": "Pinot's Palette",
+      "kept_id": "06a57f84-fe22-4988-a3cf-0ae28f3ef988",
+      "kept_title": "Pinot's Palette",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "4dc22003-416f-45ff-b84c-3d7a4cdff30f",
+      "title": "Pinot's Palette",
+      "kept_id": "06a57f84-fe22-4988-a3cf-0ae28f3ef988",
+      "kept_title": "Pinot's Palette",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "f331d871-410d-4295-babd-d5befeafe2c4",
+      "title": "Pinot's Palette",
+      "kept_id": "06a57f84-fe22-4988-a3cf-0ae28f3ef988",
+      "kept_title": "Pinot's Palette",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "0aa77986-d455-4012-a870-ce0cc6b401b7",
+      "title": "Church's Texas Chicken",
+      "kept_id": "a7d82a09-a597-40c6-b616-f41385fedcdc",
+      "kept_title": "Church's Chicken",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "77157fae-162e-4355-962d-1c599dc036d3",
+      "title": "Aoyama Ramen Shawnee",
+      "kept_id": "0c767e65-3380-468f-a0ff-275f603fbffd",
+      "kept_title": "Aoyama Ramen",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "0de72b6d-6ba8-4621-b4f5-844b3dcb0e9f",
+      "title": "Heritage Center",
+      "kept_id": "79fe21ae-4391-40db-b20d-4a2402a38c1e",
+      "kept_title": "Johnson County Arts And Heritage Center",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e7a2f1a5-683b-4f14-a17c-f5d33b29f77d",
+      "title": "Village Meeple Board Game Cafe",
+      "kept_id": "0e6b272b-8f5e-4f7c-81a5-ea13a3af5995",
+      "kept_title": "Cardboard Corner Cafe",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "639d0c0b-3b2e-407f-a78f-4de94e82978f",
+      "title": "J. Rieger & Co. — Hey! Hey! Club",
+      "kept_id": "30bf616f-bda4-4ba2-99a6-6275cb5bd11f",
+      "kept_title": "The Hey! Hey! Club",
+      "reason": "duplicate of the Hey! Hey! Club listing",
+      "trip_items_repointed": [
+        "26c9b5c2-58c9-4c36-a2a7-510794117c2e",
+        "b0a18105-263b-48de-a2bd-aae986b1beee",
+        "597ea402-7f8e-4b4e-b65e-a16ff1537a8d",
+        "bf984de9-5b77-403c-8eab-e9e24faa3fdf"
+      ]
+    },
+    {
+      "id": "9d2fb87f-3790-465b-9165-b15764912594",
+      "title": "The JEM",
+      "kept_id": "20913c20-c4b6-4735-a4a5-06edcdef2822",
+      "kept_title": "Gem Theater",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "2146bc39-4cdb-40e6-8c53-e9678000d1c7",
+      "title": "Belger Arts - Crane Yard Studios and Gallery",
+      "kept_id": "c439d8a3-be7f-4e3a-b80c-1802ce3ffe20",
+      "kept_title": "Belger Arts Center",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "7eb7b907-d805-4677-90aa-80748a0a712e",
+      "title": "Longview Lake County Park",
+      "kept_id": "23f644fa-3e39-4cc2-9f1b-b423d9c23ad3",
+      "kept_title": "Longview Lake County Park",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "7c516c09-fa59-485e-bc15-39d18cb82cd5",
+      "title": "RoKC",
+      "kept_id": "2c7660eb-5894-436d-8b6d-60dbde52d814",
+      "kept_title": "RoKC",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "2d7435bd-9971-4003-90d5-ee812ca8cf92",
+      "title": "Life Spring Yoga",
+      "kept_id": "443cbb52-1f57-4723-8fd5-5daf6afaed12",
+      "kept_title": "Power Life Yoga Barre Fitness - South Plaza",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "3590c84c-6b50-4c3a-9b96-b851acb3fb69",
+      "title": "Outlaw Cigar & Brewery",
+      "kept_id": "2d9c84ce-39b5-44e8-8d8b-0ce920dbea56",
+      "kept_title": "The Outlaw Cigar Company",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "778fd3ac-acfb-4e94-baa2-38dc7b841a27",
+      "title": "Outlaw Cigar Co",
+      "kept_id": "2d9c84ce-39b5-44e8-8d8b-0ce920dbea56",
+      "kept_title": "The Outlaw Cigar Company",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "2dd39095-6d79-4fab-bbcf-972d89630701",
+      "title": "American Heritage Center",
+      "kept_id": "875ba305-5658-44d3-9d6d-87eb57ce9811",
+      "kept_title": "Heart of America Indian Center d/b/a Kansas City Indian Center",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "35a26c76-6379-4131-92a6-0f2784e7ed4f",
+      "title": "Missouri Botanical Garden",
+      "kept_id": "39993f61-0202-49ee-abd0-5a5f0161a70a",
+      "kept_title": "Powell Gardens, Kansas City's Botanical Garden",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "37a8334e-f46f-439e-b511-15c758128ec5",
+      "title": "Negro Leagues Baseball Museum",
+      "kept_id": "badef3ea-c74b-4d18-a0b0-4e3241e9f58a",
+      "kept_title": "Negro Leagues Baseball Museum",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "53ce76c4-334d-4a1b-a9e6-daecb0a5ce3d",
+      "title": "Sky Zone Trampoline Park",
+      "kept_id": "3f5aebd6-a45c-4a67-be30-7c915a1ff480",
+      "kept_title": "Sky Zone Trampoline Park",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "449b26f5-f065-48aa-b8cb-627bfdcc3030",
+      "title": "Riverfront Park",
+      "kept_id": "4e38fe22-fd45-4bd2-8a7b-178a2c9bb720",
+      "kept_title": "Riverfront Park",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": [
+        "37079b4e-89fe-4863-a39d-2746e3968dbd",
+        "f415ed1d-62c3-406b-b34a-017c0ae40576",
+        "a6e9c5ab-979c-4822-b8f1-a231d477e803",
+        "9df71a6c-a0e3-44fb-b14d-1d48e5f18613"
+      ]
+    },
+    {
+      "id": "a0a4da20-1f29-4951-9a93-5e9e5bf321c3",
+      "title": "Zip KC",
+      "kept_id": "45b2ab58-7f49-44c4-bdb1-7c6ddae6bbec",
+      "kept_title": "Go Ape Zipline and Adventure Park",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "670caed8-fc52-4839-8c1c-5ca558b732d2",
+      "title": "Cosmo Burger XR",
+      "kept_id": "4ccb3dd6-c239-4bac-965d-0428f229ef38",
+      "kept_title": "Cosmo Burger",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "74da7957-97fa-421d-a556-2a9ae0290949",
+      "title": "Fennec Fox",
+      "kept_id": "50329a39-69e7-41d4-a17a-79fa60d49223",
+      "kept_title": "Caracal",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "b8e7942c-b151-48ed-9a8c-929a9d639a03",
+      "title": "Blue Sushi Sake Grill",
+      "kept_id": "521f63f2-cc22-4a6a-892f-6d4155c0e54c",
+      "kept_title": "Blue Sushi Sake Grill",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "5ce217ea-c982-4f35-9b62-1466c0f0c163",
+      "title": "The Rock Course",
+      "kept_id": "55bf2667-9f64-4e40-80e2-47851f26b6f9",
+      "kept_title": "Heart of America Golf Course",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "9a60198c-bb2a-4374-b3d1-551e487a6f0e",
+      "title": "The River Course",
+      "kept_id": "55bf2667-9f64-4e40-80e2-47851f26b6f9",
+      "kept_title": "Heart of America Golf Course",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "dbad1c89-d7bb-4244-9b2d-7c6f7b891ffd",
+      "title": "Paddy O'Quigley's Pub & Grille",
+      "kept_id": "58325246-cc3a-4fa8-91d0-9aaf107328bc",
+      "kept_title": "Kelly's Westport Inn",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "58577064-32f6-42e7-80bb-cf6f58e880a2",
+      "title": "LongHorn Steakhouse",
+      "kept_id": "7db37193-0569-4bb9-b1f9-732bbb3af4b4",
+      "kept_title": "LongHorn Steakhouse",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "5857a7e9-14bf-4348-8bf1-89f38a0fedf2",
+      "title": "The Flying Cow",
+      "kept_id": "7ae3b187-4cf3-47d3-9a65-63f8ba46b20f",
+      "kept_title": "Flying Cow Gelato",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "df1bf0e4-2829-448b-8f03-93c3bd07f7f9",
+      "title": "Greenes deli and ice cream shop",
+      "kept_id": "7ae3b187-4cf3-47d3-9a65-63f8ba46b20f",
+      "kept_title": "Flying Cow Gelato",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e186ce2e-13e4-4011-ab34-e3bbe703aaef",
+      "title": "Flying Cow Gelato",
+      "kept_id": "7ae3b187-4cf3-47d3-9a65-63f8ba46b20f",
+      "kept_title": "Flying Cow Gelato",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "b6ac4c91-62ad-46db-8c43-3749d650f709",
+      "title": "Quality Hill Playhouse",
+      "kept_id": "5893a608-e0d5-4e6f-b46c-e3d33b9cbc1b",
+      "kept_title": "Quality Hill Playhouse",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "59766655-da31-4b3a-896f-6c83ce239d70",
+      "title": "Dive Bar",
+      "kept_id": "a835a626-5fcb-4b75-b7dc-21b40adbaa44",
+      "kept_title": "The Hi-Dive Lounge",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "696950ab-a7e5-47f4-abd7-10301336d5a7",
+      "title": "Pickleman's Gourmet Cafe",
+      "kept_id": "6815d36f-c3a5-4e31-a13c-425ea47f6968",
+      "kept_title": "Pickleman's Gourmet Cafe",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "8971da32-64dc-450f-afae-003b14a3421e",
+      "title": "FLOAT SPA KANSAS",
+      "kept_id": "6ea24fb2-2e58-42d0-8bcc-4b3a39cea92b",
+      "kept_title": "Floating KC",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "75308ce9-70d8-44e8-bc51-8fe45efd5c52",
+      "title": "PBR Big Sky",
+      "kept_id": "c76af62d-818d-49af-806d-884d01c3e0a3",
+      "kept_title": "PBR Big Sky: A Coors Banquet Bar",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": [
+        "c19f03bb-f549-467f-a8e9-8b7b1a968ea3",
+        "b9d81076-6d6e-489f-b175-1a10db2d85d0"
+      ]
+    },
+    {
+      "id": "fe9e88ac-4a49-4959-8931-dd80cc94e033",
+      "title": "Bay Boy Specialty Sandwiches",
+      "kept_id": "78b67aa2-4f45-4bf7-8cd1-f86fc75aeebb",
+      "kept_title": "Bay Boy Specialty Sandwiches",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "808dc743-a04d-41d9-bef9-9a3f7eb03c03",
+      "title": "Café Corazón",
+      "kept_id": "78f45884-8451-4654-9976-9f94f42c4005",
+      "kept_title": "Café Corazón",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "bdcd1810-d4ff-4c61-8c62-39fbdfbe7b66",
+      "title": "Urban Air Trampoline and Adventure Park",
+      "kept_id": "7bcf2ca5-c35c-468f-93d9-a7dff92b312e",
+      "kept_title": "Urban Air Trampoline and Adventure Park",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "7c395ee1-c1b6-4d50-b1bc-669f6ba2443f",
+      "title": "The Monarch Bar",
+      "kept_id": "d00a733c-32a1-46b0-a2e5-e4f3718ecf3b",
+      "kept_title": "The Monarch Bar",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "8023ac90-32d7-4f58-92a8-2b27265ac277",
+      "title": "Minsky's Pizza",
+      "kept_id": "95593a4d-7cfb-4536-ad71-9a03971cb173",
+      "kept_title": "Minsky's Pizza",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "f3b890b4-d845-47af-8d9a-65f7059f5b30",
+      "title": "Fairway Creamery",
+      "kept_id": "8048b060-651f-44e8-a2e9-3fb8c5f69add",
+      "kept_title": "Fairway Creamery",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "89670f5f-5677-4b49-8fe1-2dca381eb835",
+      "title": "MidWest Barbery",
+      "kept_id": "ed32c18b-794f-4cc8-8f32-baf4db322d0d",
+      "kept_title": "MidWest Barbery",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "898f230d-9f60-464d-9740-c802754fe38a",
+      "title": "The Drum Room",
+      "kept_id": "d83be277-ccec-41cd-8773-f7a2d296649a",
+      "kept_title": "Drum Room",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e350cfb1-fc53-405b-86a2-4fdd37270229",
+      "title": "Tiffany Hills Sports Complex",
+      "kept_id": "8a217e84-b022-45f8-acc4-ccd4512790a2",
+      "kept_title": "Tiffany Hills Sports Complex",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e8f1e39e-1570-489f-a125-6364a70dfef5",
+      "title": "Go Chicken Go",
+      "kept_id": "90618915-8723-419d-ade0-22f361e61c3e",
+      "kept_title": "Go Chicken Go",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "ffc3b88e-6178-4aef-b6be-44f06a9d6591",
+      "title": "Vine District",
+      "kept_id": "908c126a-6420-4f88-a015-7585a94098dc",
+      "kept_title": "Jazz District",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "b1beae17-3cee-474a-a22d-2aa66c1c80da",
+      "title": "Divine Spine At KC Salt Mine",
+      "kept_id": "b9f7e6bf-652e-4556-9ca5-2a66c9c64296",
+      "kept_title": "The Zen Salt Den",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "c079eeab-7f10-4472-b0cf-fdebcbebe067",
+      "title": "PeachTree Cafe'Teria",
+      "kept_id": "b7530995-bf55-4887-9335-54c291d0440b",
+      "kept_title": "PeachTree Cafeteria",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "bdb40cd8-0baa-48fd-89d5-acdf60b50baf",
+      "title": "Joe's KC BBQ",
+      "kept_id": "b9c68967-3429-4a3f-9439-25e5298583a2",
+      "kept_title": "Joe's KC BBQ",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": [
+        "827f5076-570b-4569-b0cb-f926c69efc5a"
+      ]
+    },
+    {
+      "id": "ba9bf28a-b1c3-403b-8871-2996bc612bd2",
+      "title": "Arabia Steamboat Museum",
+      "kept_id": "e537d8e8-fb56-4144-b5eb-1deff43c2346",
+      "kept_title": "Arabia Steamboat Museum",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "c7b8d556-cd99-4ff7-b8d3-b002d9bbf608",
+      "title": "The Culinary Center of Kansas City",
+      "kept_id": "c218c0a8-4917-43a5-a913-afb8c434a877",
+      "kept_title": "The Culinary Center of Kansas City",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "f4c3c3cb-3dda-420b-a7c9-b7283b839146",
+      "title": "The Rush Funplex",
+      "kept_id": "d803e1e9-4a22-4455-856c-6027271583b7",
+      "kept_title": "The Rush Funplex",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "f6bf16b1-5c8e-42c0-9818-83f838b56f9e",
+      "title": "Knuckleheads Saloon",
+      "kept_id": "d871f579-d20a-4386-af72-23d9d5aa6796",
+      "kept_title": "Knuckleheads",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "dd0606a2-b3c2-4f4f-b476-bc9babd78c48",
+      "title": "801 Chophouse",
+      "kept_id": "f9cece7c-321e-43b5-ab96-e21ea21399da",
+      "kept_title": "801 Chophouse",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e0e9f38e-1093-4196-8b99-37523edfddce",
+      "title": "National WWI Museum and Memorial",
+      "kept_id": "faa46e55-5fc0-4886-a183-ab5cfbd8bd9c",
+      "kept_title": "National WWI Museum and Memorial",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": [
+        "8cf00bdc-c275-4738-b02e-ac8c3bf8f2de"
+      ]
+    },
+    {
+      "id": "f2421e05-242a-44fe-8cfd-758803dbf835",
+      "title": "Nature Trail",
+      "kept_id": "ec21af8e-7ba8-4576-a43c-88e7785a11fd",
+      "kept_title": "Rozarks Nature Trail",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "fc79a6f3-affb-49dc-b33e-48984c67663e",
+      "title": "American Jazz Museum",
+      "kept_id": "f1ce7f5b-c080-4f2e-9e4e-e7f271c74154",
+      "kept_title": "American Jazz Museum",
+      "reason": "duplicate google_place_id",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "b7f706b2-e0ff-4373-b707-f9b53ac4e9e3",
+      "title": "Bicycle Club Apartments",
+      "kept_id": null,
+      "kept_title": null,
+      "reason": "not a visitor experience",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "157c080e-a633-4417-a373-66db12303fc6",
+      "title": "The Shady Lady",
+      "kept_id": null,
+      "kept_title": null,
+      "reason": "not a visitor experience",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "e95920fe-17af-4d4c-8726-a13641ead6da",
+      "title": "Air Jump Moonwalks KC Bounce House Rental",
+      "kept_id": null,
+      "kept_title": null,
+      "reason": "not a visitor experience",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "80ed8a65-aa9a-49b1-8d44-fce85c7a800f",
+      "title": "Pedestal Mounted Traffic Light",
+      "kept_id": null,
+      "kept_title": null,
+      "reason": "not a visitor experience",
+      "trip_items_repointed": []
+    },
+    {
+      "id": "bc382e15-9c37-4ff3-a561-777c834e566c",
+      "title": "Sunlighten Saunas",
+      "kept_id": null,
+      "kept_title": null,
+      "reason": "not a visitor experience",
+      "trip_items_repointed": []
+    }
+  ]
+}
