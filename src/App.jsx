@@ -6,6 +6,7 @@ import { useAuthStore } from './store/authStore'
 const HomePage         = lazy(() => import('./pages/HomePage'))
 const BrowsePage       = lazy(() => import('./pages/BrowsePage'))
 const ExplorePage      = lazy(() => import('./pages/ExplorePage'))
+const FeedPage         = lazy(() => import('./pages/FeedPage'))
 const ExperiencePage   = lazy(() => import('./pages/ExperiencePage'))
 const BookingPage      = lazy(() => import('./pages/BookingPage'))
 const ProfilePage      = lazy(() => import('./pages/ProfilePage'))
@@ -71,6 +72,7 @@ export default function App() {
                 <Route path="/browse"         element={<BrowsePage />} />
                 <Route path="/browse/:city"   element={<BrowsePage />} />
                 <Route path="/explore"        element={<ExplorePage />} />
+                <Route path="/feed"           element={<FeedPage />} />
                 <Route path="/experience/:id" element={<ExperiencePage />} />
                 <Route path="/guide/:id"      element={<GuidePage />} />
                 <Route path="/privacy"        element={<PrivacyPage />} />

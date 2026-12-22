@@ -1,10 +1,11 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Compass, Map, Sparkles, Heart, User, Box } from 'lucide-react'
+import { Compass, Map, Sparkles, Heart, User, Box, Clapperboard } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlist } from '../../hooks/useWishlist'
 
 const ITEMS = [
   { to: '/',          icon: Compass,   label: 'Home'     },
+  { to: '/feed',      icon: Clapperboard, label: 'For You' },
   { to: '/browse',    icon: Map,       label: 'Explore'  },
   { to: '/explore',   icon: Box,       label: '3D Map'   },
   { to: '/itinerary', icon: Sparkles,  label: 'Plan'     },
@@ -49,7 +50,7 @@ export default function BottomNav() {
               to={to}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-[10px] transition-all ${
+              className={`flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-[10px] transition-all ${
                 isActive
                   ? 'text-blue-brand'
                   : 'text-gray-400 hover:text-blue-brand'

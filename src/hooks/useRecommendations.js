@@ -69,12 +69,13 @@ export function scoreExperience(experience, quizAnswers, savedIds = []) {
   return Math.round(score)
 }
 
-export function useRecommendations(filters = {}) {
+/**
+ * The signed-in user's latest quiz answers + saved ids — the inputs to
+ * scoreExperience. Shared by Browse recommendations and the For-you feed.
+ */
+export function useUserPrefs() {
   const { user } = useAuthStore()
-  const { city, category, maxBudget, limit = 20 } = filters
-
-  // Separate query for user data so it doesn't bust the experiences cache
-  const { data: userData } = useQuery({
+  const { data } = useQuery({
     queryKey: ['user-prefs', user?.id],
     queryFn: async () => {
       if (!user) return { quizAnswers: null, savedIds: [] }
@@ -102,6 +103,13 @@ export function useRecommendations(filters = {}) {
     staleTime: 1000 * 60 * 10, // cache user prefs for 10 min
     placeholderData: { quizAnswers: null, savedIds: [] },
   })
+  return data || { quizAnswers: null, savedIds: [] }
+}
+
+export function useRecommendations(filters = {}) {
+  const { city, category, maxBudget, limit = 20 } = filters
+  // Separate query for user data so it doesn't bust the experiences cache
+  const userData = useUserPrefs()
 
   const experiencesQuery = useQuery({
     queryKey: ['experiences', city, category, maxBudget, limit],
