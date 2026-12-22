@@ -74,7 +74,7 @@ function addVtopiaLayers(map, data) {
     paint: { 'text-color': '#0D1B3E' } })
 }
 
-export default function CityExplorer3D({ experiences, introFromGlobe = false, userCoords = null }) {
+export default function CityExplorer3D({ experiences, introFromGlobe = false }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const carouselRef = useRef(null)
@@ -199,19 +199,6 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false, us
   }, [ready, activeDistrict, is3D])
 
   useEffect(() => { is3DRef.current = is3D }, [is3D])
-
-  // "Near me" from Browse: a blue dot at the visitor's position, and fly there.
-  // Position stays in the browser; it is only drawn on the map.
-  useEffect(() => {
-    if (!ready || !userCoords) return
-    const el = document.createElement('div')
-    el.className = 'vt-me-dot'
-    el.setAttribute('aria-label', 'You are here')
-    const marker = new maplibregl.Marker({ element: el }).setLngLat([userCoords.lng, userCoords.lat]).addTo(mapRef.current)
-    mapRef.current.flyTo({ center: [userCoords.lng, userCoords.lat], zoom: 14.5, pitch: is3DRef.current ? 55 : 0, ...FLY,
-      ...(prefersReducedMotion() ? { duration: 0 } : {}) })
-    return () => marker.remove()
-  }, [ready, userCoords])
 
   // route line
   useEffect(() => {

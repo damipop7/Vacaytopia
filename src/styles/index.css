@@ -138,9 +138,3 @@ h1, h2, h3, h4 {
   .vt-handoff, .vt-handoff.is-open { clip-path: none; transition: opacity 0.3s ease; }
   .vt-handoff__inner { transition: none; opacity: 1; transform: none; }
 }
-
-/* "You are here" dot on the 3D map */
-.vt-me-dot {
-  width: 16px; height: 16px; border-radius: 9999px; background: #1a73e8;
-  border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.25), 0 1px 4px rgba(0, 0, 0, 0.3);
-}
