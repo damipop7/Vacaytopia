@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Play, Pause, Layers, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
-import { KC_DISTRICTS, KC_OVERVIEW_CAMERA, GLOBE_HANDOFF_CAMERA, getDistrict, groupByDistrict, districtFor } from '../../lib/districts'
+import {
+  KC_DISTRICTS, KC_OVERVIEW_CAMERA, GLOBE_HANDOFF_CAMERA, getDistrict, groupByDistrict, districtFor,
+  districtCamera, fractionalIndex, interpolateCamera, easeInOutCubic,
+} from '../../lib/districts'
+import { endHandoff } from '../../lib/handoff'
 import { buildSpatialIndex, nearby, planRoute, googleMapsDirectionsUrl, formatLeg } from '../../lib/proximity'
 import {
   experiencesToGeoJSON, districtsToGeoJSON, routeToGeoJSON, categoryColorExpression, GOLD, BLUE,
@@ -13,6 +17,11 @@ import { formatDistance } from '../../lib/geo'
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 const TOUR_MS = 7000
+// Fly-tos pick their own duration from distance: nearby districts are a short
+// glide, far ones a longer arc. Lower speed = slower, calmer.
+const FLY = { speed: 0.7, curve: 1.45, essential: true }
+const SETTLE_MS = 160       // carousel counts as "stopped" after this long without scrolling
+const WHEEL_STEP_MS = 450   // one district per mouse-wheel notch, at most this often
 const MAX_STOPS = 10
 
 const prefersReducedMotion = () =>
@@ -65,11 +74,12 @@ function addVtopiaLayers(map, data) {
     paint: { 'text-color': '#0D1B3E' } })
 }
 
-export default function CityExplorer3D({ experiences, introFromGlobe = false }) {
+export default function CityExplorer3D({ experiences, introFromGlobe = false, userCoords = null }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const carouselRef = useRef(null)
   const programmaticScroll = useRef(false)
+  const is3DRef = useRef(true)
   const stateRef = useRef({ selectedId: null, nearbyIds: [], activeDistrict: null })
 
   const [ready, setReady] = useState(false)
@@ -123,8 +133,20 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
       }
       // Any direct map gesture stops the guided tour
       for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => setTouring(false))
-      if (introFromGlobe && !prefersReducedMotion()) {
-        map.flyTo({ ...KC_OVERVIEW_CAMERA, duration: 3200, curve: 1.6, essential: true })
+      if (introFromGlobe) {
+        // Wait for the first fully drawn frame (or 1.5 s), then fade the globe's
+        // overlay away while the camera drops from orbit into the tilted city.
+        let started = false
+        const begin = () => {
+          if (started) return
+          started = true
+          endHandoff()
+          if (!prefersReducedMotion()) {
+            map.flyTo({ ...KC_OVERVIEW_CAMERA, duration: 3800, curve: 1.3, easing: easeInOutCubic, essential: true })
+          }
+        }
+        map.once('idle', begin)
+        setTimeout(begin, 1500)
       }
       setReady(true)
     })
@@ -153,7 +175,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
 
     if (selected) {
       map.flyTo({ center: [Number(selected.lng), Number(selected.lat)], zoom: Math.max(map.getZoom(), 16.2),
-        pitch: is3D ? 60 : 0, duration: prefersReducedMotion() ? 0 : 1400, essential: true })
+        pitch: is3D ? 60 : 0, ...FLY, ...(prefersReducedMotion() ? { duration: 0 } : {}) })
     }
   }, [ready, selectedId, selected, selectedNearby, is3D])
 
@@ -167,11 +189,29 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     const d = getDistrict(activeDistrict)
     if (!d) return
     map.setFeatureState({ source: 'vt-districts', id: KC_DISTRICTS.findIndex(x => x.slug === d.slug) }, { active: true })
-    if (!stateRef.current.selectedId) {
-      map.flyTo({ center: d.center, ...d.camera, pitch: is3D ? d.camera.pitch : 0,
-        duration: prefersReducedMotion() ? 0 : 2400, essential: true })
+    // When the carousel was scrubbed, the camera is already there
+    const scrubbed = stateRef.current.scrubbed
+    stateRef.current.scrubbed = false
+    if (!stateRef.current.selectedId && !scrubbed) {
+      map.flyTo({ center: d.center, ...d.camera, pitch: is3D ? d.camera.pitch : 0, ...FLY,
+        ...(prefersReducedMotion() ? { duration: 0 } : {}) })
     }
   }, [ready, activeDistrict, is3D])
+
+  useEffect(() => { is3DRef.current = is3D }, [is3D])
+
+  // "Near me" from Browse: a blue dot at the visitor's position, and fly there.
+  // Position stays in the browser; it is only drawn on the map.
+  useEffect(() => {
+    if (!ready || !userCoords) return
+    const el = document.createElement('div')
+    el.className = 'vt-me-dot'
+    el.setAttribute('aria-label', 'You are here')
+    const marker = new maplibregl.Marker({ element: el }).setLngLat([userCoords.lng, userCoords.lat]).addTo(mapRef.current)
+    mapRef.current.flyTo({ center: [userCoords.lng, userCoords.lat], zoom: 14.5, pitch: is3DRef.current ? 55 : 0, ...FLY,
+      ...(prefersReducedMotion() ? { duration: 0 } : {}) })
+    return () => marker.remove()
+  }, [ready, userCoords])
 
   // route line
   useEffect(() => {
@@ -183,10 +223,14 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   useEffect(() => {
     const el = carouselRef.current?.querySelector(`[data-slug="${activeDistrict}"]`)
     if (!el) return
+    if (stateRef.current.scrubbing) return // the visitor is scrolling it themselves
+    const box = carouselRef.current
     programmaticScroll.current = true
+    const release = () => { programmaticScroll.current = false }
+    box.addEventListener('scrollend', release, { once: true })
+    const t = setTimeout(release, 1200) // browsers without scrollend, or no scroll needed
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
-    const t = setTimeout(() => { programmaticScroll.current = false }, 700)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(t); box.removeEventListener('scrollend', release) }
   }, [activeDistrict])
 
   // guided tour: fly district to district
@@ -202,25 +246,71 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     return () => clearInterval(t)
   }, [touring])
 
-  // swiping/scrolling the carousel selects the card nearest the middle
+  // Scrubbing the carousel drives the camera continuously: halfway between two
+  // cards puts the camera halfway along an arc between those districts. When
+  // scrolling stops (and the card snaps), that district becomes active.
   const scrollTimer = useRef(null)
+  const scrollFrame = useRef(0)
   const onCarouselScroll = useCallback(() => {
     if (programmaticScroll.current) return
+    const box = carouselRef.current
+    const map = mapRef.current
+    if (!box || !map) return
+    stateRef.current.scrubbing = true
+    cancelAnimationFrame(scrollFrame.current)
+    scrollFrame.current = requestAnimationFrame(() => {
+      const centers = [...box.querySelectorAll('[data-slug]')].map(c => c.offsetLeft + c.offsetWidth / 2)
+      const f = fractionalIndex(centers, box.scrollLeft + box.clientWidth / 2)
+      const i = Math.min(Math.floor(f), KC_DISTRICTS.length - 2)
+      const cam = interpolateCamera(districtCamera(KC_DISTRICTS[i]), districtCamera(KC_DISTRICTS[i + 1]), f - i,
+        { arc: !prefersReducedMotion() })
+      if (!is3DRef.current) cam.pitch = 0
+      map.stop()
+      map.jumpTo(cam)
+      stateRef.current.lastFraction = f
+    })
+    if (stateRef.current.selectedId) setSelectedId(null)
+    setTouring(false)
     clearTimeout(scrollTimer.current)
     scrollTimer.current = setTimeout(() => {
-      const box = carouselRef.current
-      if (!box) return
-      const mid = box.getBoundingClientRect().left + box.clientWidth / 2
-      let best = null, bestDx = Infinity
-      for (const card of box.querySelectorAll('[data-slug]')) {
-        const r = card.getBoundingClientRect()
-        const dx = Math.abs(r.left + r.width / 2 - mid)
-        if (dx < bestDx) { bestDx = dx; best = card.dataset.slug }
+      stateRef.current.scrubbing = false
+      const f = stateRef.current.lastFraction ?? 0
+      const d = KC_DISTRICTS[Math.round(f)]
+      if (!d) return
+      // stopped between cards (e.g. no snapping): glide the rest of the way in
+      if (Math.abs(f - Math.round(f)) > 0.01) {
+        map.easeTo({ ...districtCamera(d), pitch: is3DRef.current ? d.camera.pitch : 0, duration: 600, easing: easeInOutCubic })
       }
-      if (best && best !== stateRef.current.activeDistrict) {
-        setTouring(false); setSelectedId(null); setActiveDistrict(best)
+      if (d.slug !== stateRef.current.activeDistrict) {
+        stateRef.current.scrubbed = true
+        setActiveDistrict(d.slug)
+        setPanelOpen(true)
       }
-    }, 140)
+    }, SETTLE_MS)
+  }, [])
+
+  // A vertical mouse wheel over the carousel steps one district per notch
+  // (trackpads and touch scroll it natively and scrub the camera).
+  useEffect(() => {
+    const box = carouselRef.current
+    if (!box) return
+    let last = 0
+    const onWheel = e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+      e.preventDefault()
+      const now = Date.now()
+      if (now - last < WHEEL_STEP_MS) return
+      last = now
+      const dir = e.deltaY > 0 ? 1 : -1
+      setTouring(false)
+      setSelectedId(null)
+      setActiveDistrict(cur => {
+        const i = KC_DISTRICTS.findIndex(d => d.slug === cur)
+        return KC_DISTRICTS[Math.min(KC_DISTRICTS.length - 1, Math.max(0, (i < 0 ? -1 : i) + dir))].slug
+      })
+    }
+    box.addEventListener('wheel', onWheel, { passive: false })
+    return () => box.removeEventListener('wheel', onWheel)
   }, [])
 
   function pickDistrict(slug) {
@@ -240,7 +330,8 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   }
   function overview() {
     setTouring(false); setSelectedId(null); setActiveDistrict(null)
-    mapRef.current?.flyTo({ ...KC_OVERVIEW_CAMERA, pitch: is3D ? KC_OVERVIEW_CAMERA.pitch : 0, duration: prefersReducedMotion() ? 0 : 1800 })
+    mapRef.current?.flyTo({ ...KC_OVERVIEW_CAMERA, pitch: is3D ? KC_OVERVIEW_CAMERA.pitch : 0, ...FLY,
+      ...(prefersReducedMotion() ? { duration: 0 } : {}) })
   }
 
   const district = getDistrict(activeDistrict ?? (selected ? districtFor(Number(selected.lat), Number(selected.lng)) : null))
@@ -406,10 +497,12 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
           <div
             ref={carouselRef}
             onScroll={onCarouselScroll}
-            className="flex-1 flex gap-3 overflow-x-auto snap-x snap-mandatory px-[38%] md:px-[30%] pb-1 scrollbar-none"
+            className="relative flex-1 flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none"
             role="listbox"
             aria-label="Kansas City districts"
           >
+            {/* end spacers let the first and last cards reach the exact centre */}
+            <div aria-hidden="true" className="flex-shrink-0 w-[calc(50%-112px)]" />
             {KC_DISTRICTS.map(d => {
               const active = d.slug === (district?.slug ?? null)
               return (
@@ -429,6 +522,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
                 </button>
               )
             })}
+            <div aria-hidden="true" className="flex-shrink-0 w-[calc(50%-112px)]" />
           </div>
           <button type="button" onClick={() => step(1)} aria-label="Next district" className="hidden md:flex explore-round"><ChevronRight size={18} /></button>
         </div>

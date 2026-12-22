@@ -75,3 +75,42 @@ export function groupByDistrict(experiences) {
   for (const slug of Object.keys(out)) out[slug].sort((a, b) => spotScore(b) - spotScore(a))
   return out
 }
+
+// ── Scroll-driven camera ─────────────────────────────────────────────────────
+
+export const districtCamera = d => ({ center: d.center, ...d.camera })
+
+/**
+ * Where the carousel's middle sits between card centres, as a fractional card
+ * index: 2.0 = centred on card 2, 2.5 = halfway between cards 2 and 3.
+ */
+export function fractionalIndex(centers, mid) {
+  if (!centers.length || mid <= centers[0]) return 0
+  for (let i = 0; i < centers.length - 1; i++) {
+    if (mid <= centers[i + 1]) return i + (mid - centers[i]) / (centers[i + 1] - centers[i])
+  }
+  return centers.length - 1
+}
+
+const lerp = (a, b, t) => a + (b - a) * t
+export const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+/**
+ * Camera partway (t ∈ [0,1]) between two district cameras. With `arc`, the
+ * camera rises and flattens a little mid-way, scaled by how far apart the
+ * districts are — the same "pull back, glide, drop in" shape as a fly-to, so
+ * scrubbing the carousel feels like flying rather than sliding.
+ */
+export function interpolateCamera(a, b, t, { arc = true } = {}) {
+  const k = Math.min(1, Math.max(0, t))
+  const e = easeInOutCubic(k)
+  const lift = Math.sin(Math.PI * k)
+  const mi = distanceMi(a.center[1], a.center[0], b.center[1], b.center[0])
+  const turn = ((b.bearing - a.bearing + 540) % 360) - 180 // shortest way round
+  return {
+    center: [lerp(a.center[0], b.center[0], e), lerp(a.center[1], b.center[1], e)],
+    zoom: lerp(a.zoom, b.zoom, e) - (arc ? Math.min(2.5, Math.log2(1 + mi)) * lift : 0),
+    pitch: lerp(a.pitch, b.pitch, e) - (arc ? 15 * lift : 0),
+    bearing: a.bearing + turn * e,
+  }
+}
