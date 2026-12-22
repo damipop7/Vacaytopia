@@ -45,6 +45,12 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 - `enrichExperiences.ts` — fills in hours, phone, website from Places API
 - ~~`fetchPlacePhotos.ts`~~ removed: it stored Google's expiring `photoUri` in `image_url` (494 of 510 went dead). Listing photos now come from the `place-photo` edge function — see **Photos** below.
 - `validateLinks.ts` — HEAD-checks all external URLs, updates `link_status`
+- `tagExperiences.ts` — vibe tags + sentiment from Google reviews/attributes (free `--ai export` / `--import` path)
+- `listenBuzz.ts` — free social listening: reads KC food/lifestyle RSS feeds, reports which listings are mentioned and which recurring names Vtopia lacks; `--list-out` feeds the next step
+- `discoverExperiences.ts --list <json> [--dry-run]` — add specific named places; only inserts a name match that is open, has 10+ reviews and is within 60 km of KC (`src/lib/placeMatch.ts`)
+- `fetchPlacePhotos.ts --ids a,b` — photos for specific rows only (without it, it processes every photo-less listing)
+
+Buzz → listings flow: `listenBuzz.ts --list-out f.json` → edit categories by hand → `discoverExperiences.ts --list f.json --dry-run` → without `--dry-run` → `fetchPlacePhotos.ts --ids` → `tagExperiences.ts --ids … --ai export --write` → `--import`.
 
 ## Key conventions
 
