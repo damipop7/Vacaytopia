@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { HOME_CITY } from '../lib/cityConfig'
 
 const FEED_COLUMNS = [
-  'id', 'title', 'category', 'city', 'image_url', 'vibe_tags', 'vibe_summary', 'description',
+  'id', 'title', 'category', 'city', 'image_url', 'google_place_id', 'vibe_tags', 'vibe_summary', 'description',
   'rating', 'google_rating', 'google_review_count', 'price_per_person', 'price_tier', 'hours', 'lat', 'lng',
 ].join(',')
 

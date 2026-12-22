@@ -15,6 +15,7 @@ import {
 } from '../../lib/exploreGeo'
 import { vibeTagLabel, topVibeTags } from '../../lib/vibeTags'
 import { formatDistance } from '../../lib/geo'
+import { experiencePhoto } from '../../lib/photos'
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 const TOUR_MS = 7000
@@ -389,8 +390,8 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
           <div className="p-4 space-y-4" inert={!panelOpen} aria-hidden={!panelOpen || undefined}>
             {selected ? (
               <section>
-                {selected.image_url && (
-                  <img src={selected.image_url} alt="" className="w-full h-32 object-cover rounded-[10px] mb-3" loading="lazy"
+                {experiencePhoto(selected) && (
+                  <img src={experiencePhoto(selected)} alt="" className="w-full h-32 object-cover rounded-[10px] mb-3" loading="lazy"
                     onError={e => { e.currentTarget.style.display = 'none' }} />
                 )}
                 <h2 className="font-display font-bold text-lg text-[#0D1B3E] leading-tight">{selected.title}</h2>

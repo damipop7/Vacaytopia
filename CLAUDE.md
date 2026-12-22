@@ -43,7 +43,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 **Data pipeline scripts** in `scripts/` (TypeScript, run with `npx tsx scripts/<name>.ts`):
 - `discoverExperiences.ts` — Google Places API → inserts new KC experiences (84 search queries)
 - `enrichExperiences.ts` — fills in hours, phone, website from Places API
-- `fetchPlacePhotos.ts` — fetches CDN photo URLs into `image_url`
+- ~~`fetchPlacePhotos.ts`~~ removed: it stored Google's expiring `photoUri` in `image_url` (494 of 510 went dead). Listing photos now come from the `place-photo` edge function — see **Photos** below.
 - `validateLinks.ts` — HEAD-checks all external URLs, updates `link_status`
 
 ## Key conventions
@@ -70,6 +70,10 @@ New user routing:
 - Existing user → redirects to `location.state.from` or `/browse`
 
 `ONBOARD_INTERESTS_KEY = 'vtopia_onboarding_interests'` is the sessionStorage key that prevents `AuthPage`'s `useEffect` from redirecting away mid-onboarding.
+
+## Photos
+
+Google listing photos are served by the `place-photo` edge function (`supabase/functions/place-photo`, core in `_shared/placePhoto.ts`): `<img src={experiencePhoto(exp)}>` (`src/lib/photos.js`) → 302 to a fresh Google link, or 404 so the page shows its fallback. Never store a Google `photoUri` — it expires. The function caches links in `place_photo_cache` (re-verified with a free HEAD before reuse) and reserves every paid Google call against a daily cap (`take_photo_budget`, `PHOTO_DAILY_CAP`, default 300). Non-Google `image_url`s (stock/own) are used as stored. Deploy: `supabase functions deploy place-photo --no-verify-jwt` (it's an image URL, so no auth header) with secret `GOOGLE_PLACES_API_KEY`.
 
 ## Map
 

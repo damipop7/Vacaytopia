@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { HOME_CITY } from '../lib/cityConfig'
 
-const EXPLORE_COLUMNS = 'id,title,category,lat,lng,image_url,vibe_tags,vibe_summary,google_rating,google_review_count,rating,price_tier'
+const EXPLORE_COLUMNS = 'id,title,category,lat,lng,image_url,google_place_id,vibe_tags,vibe_summary,google_rating,google_review_count,rating,price_tier'
 
 /** Every active KC listing that has coordinates — only the columns the 3D map needs. */
 export async function fetchExploreExperiences(client = supabase) {
