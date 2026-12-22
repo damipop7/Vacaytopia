@@ -12,8 +12,12 @@ import CollapsibleSection from '../components/ui/CollapsibleSection'
 import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
-import { Clock, SlidersHorizontal, X, Navigation } from 'lucide-react'
+import { hasWebGL } from '../lib/webgl'
+import { Clock, SlidersHorizontal, X, Navigation, Box, LayoutGrid, Maximize2 } from 'lucide-react'
 
+// The map view is the 3D explorer fed with Browse's filtered results; the flat
+// Leaflet map is only the fallback for browsers without WebGL.
+const CityExplorer3D = lazy(() => import('../components/explore/CityExplorer3D'))
 const BrowseMap = lazy(() => import('../components/browse/BrowseMap'))
 
 const CATEGORIES = [
@@ -49,6 +53,7 @@ export default function BrowsePage() {
   const [sort,     setSort]     = useState('Recommended')
   const [search,   setSearch]   = useState('')
   const [viewMode,      setViewMode]      = useState('grid') // 'grid' | 'map'
+  const [webgl] = useState(hasWebGL)
   const [openNow,       setOpenNow]       = useState(false)
   const [mobileFilters, setMobileFilters] = useState(false)
   const [radius,        setRadius]        = useState(null)  // miles, null = any
@@ -431,13 +436,16 @@ export default function BrowsePage() {
                   key={m}
                   type="button"
                   onClick={() => setViewMode(m)}
-                  className={`px-3 py-1.5 rounded-pill text-xs font-semibold transition-all ${
+                  aria-pressed={viewMode === m}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-pill text-xs font-semibold transition-all ${
                     viewMode === m
                       ? 'bg-blue-brand text-white'
                       : 'text-gray-500 hover:text-blue-brand'
                   }`}
                 >
-                  {m === 'grid' ? 'Grid' : 'Map'}
+                  {m === 'grid'
+                    ? <><LayoutGrid size={13} aria-hidden="true" /> Grid</>
+                    : <><Box size={13} aria-hidden="true" /> {webgl ? '3D Map' : 'Map'}</>}
                 </button>
               ))}
             </div>
@@ -567,7 +575,16 @@ export default function BrowsePage() {
                   </div>
                 }
               >
-                <BrowseMap experiences={filtered} userCoords={nearCoords} />
+                {webgl ? (
+                  <div className="relative rounded-card overflow-hidden border border-blue-brand/10 h-[min(78vh,680px)]" data-testid="browse-3d-map">
+                    <CityExplorer3D experiences={filtered} userCoords={nearMeActive ? nearCoords : null} />
+                    <Link to="/explore" className="explore-chip absolute top-3 left-1/2 -translate-x-1/2 z-30 hidden md:flex">
+                      <Maximize2 size={13} aria-hidden="true" /> Full screen
+                    </Link>
+                  </div>
+                ) : (
+                  <BrowseMap experiences={filtered} userCoords={nearCoords} />
+                )}
               </Suspense>
             ) : (
               <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">

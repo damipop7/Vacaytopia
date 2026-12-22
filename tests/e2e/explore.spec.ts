@@ -28,3 +28,19 @@ test('3D explorer: pick a district, open a spot, see what is close by', async ({
   await expect(page.getByRole('link', { name: /Directions in Google Maps/ }))
     .toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1/)
 })
+
+test('Browse: the map view is the 3D map, filtered by Browse', async ({ page }) => {
+  await page.goto('/browse')
+  await page.getByText('Browse without an account').click({ timeout: 5_000 }).catch(() => {})
+  const toggle = page.getByRole('button', { name: /^(3D Map|Map)$/ })
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  if ((await toggle.textContent())?.includes('3D')) {
+    const map = page.getByTestId('browse-3d-map')
+    await expect(map).toBeVisible({ timeout: 30_000 })
+    await expect(map.getByRole('listbox', { name: 'Kansas City districts' }).getByRole('option')).toHaveCount(14)
+    await expect(map.getByRole('link', { name: /Full screen/ })).toHaveAttribute('href', '/explore')
+  } else {
+    await expect(page.locator('.leaflet-container')).toBeVisible({ timeout: 30_000 })
+  }
+})

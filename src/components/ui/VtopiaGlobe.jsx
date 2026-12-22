@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { prefetchExplore } from '../../hooks/useExploreExperiences'
+import { startHandoff } from '../../lib/handoff'
 
 const GlobeLazy = lazy(() => import('react-globe.gl'))
 
@@ -26,6 +29,8 @@ const ARCS = []
 const FLY_DURATION = 1200
 // Dive toward the city after the fly-to, then open the 3D explorer
 export const DIVE_DURATION = 900
+// The circular reveal starts this long before navigating, so it covers the route change
+export const REVEAL_LEAD = 650
 export const EXPLORE_PATH = '/explore'
 
 const reducedMotion = () =>
@@ -35,7 +40,15 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
   const globeRef      = useRef()
   const containerRef  = useRef()
   const navigate      = useNavigate()
+  const queryClient   = useQueryClient()
   const exploreTimer  = useRef(null)
+  const revealTimer   = useRef(null)
+  const prefetched    = useRef(false)
+  const prefetch = useCallback(() => {
+    if (prefetched.current) return
+    prefetched.current = true
+    prefetchExplore(queryClient)
+  }, [queryClient])
   const altitudeCbRef = useRef(onCameraAltitudeChange)
   // Tracks the auto-dismiss timer so we can cancel it if user clicks another city
   const dismissTimer  = useRef(null)
@@ -77,6 +90,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
   useEffect(() => () => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current)
     if (exploreTimer.current) clearTimeout(exploreTimer.current)
+    if (revealTimer.current) clearTimeout(revealTimer.current)
   }, [])
 
   // ── Globe ready ────────────────────────────────────────────────────
@@ -120,8 +134,11 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
 
     onCitySelect?.(city)
 
-    // Fly to the city, dive in, then open the 3D explorer, which continues the zoom
+    // Fly to the city, dive in, then open the 3D explorer, which continues the zoom.
+    // Its code and listings download during the flight.
+    prefetch()
     const fast = reducedMotion()
+    const total = fast ? 0 : FLY_DURATION + DIVE_DURATION
     if (globeRef.current) {
       globeRef.current.controls().autoRotate = false
       globeRef.current.pointOfView({ lat: city.lat, lng: city.lng, altitude: 1.4 }, fast ? 0 : FLY_DURATION)
@@ -131,12 +148,16 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
         }, FLY_DURATION)
       }
     }
+    // Circular reveal from the pin's on-screen position covers the page swap
+    if (revealTimer.current) clearTimeout(revealTimer.current)
+    revealTimer.current = setTimeout(() => {
+      const pt = globeRef.current?.getScreenCoords?.(city.lat, city.lng)
+      const box = containerRef.current?.getBoundingClientRect()
+      startHandoff({ x: pt && box ? box.left + pt.x : undefined, y: pt && box ? box.top + pt.y : undefined, label: city.name })
+    }, Math.max(0, total - REVEAL_LEAD))
     if (exploreTimer.current) clearTimeout(exploreTimer.current)
-    exploreTimer.current = setTimeout(
-      () => navigate(EXPLORE_PATH, { state: { fromGlobe: true } }),
-      fast ? 0 : FLY_DURATION + DIVE_DURATION,
-    )
-  }, [onCitySelect, navigate])
+    exploreTimer.current = setTimeout(() => navigate(EXPLORE_PATH, { state: { fromGlobe: true } }), total)
+  }, [onCitySelect, navigate, prefetch])
 
   // ── Point label (hover tooltip) ───────────────────────────────────
   const pointLabel = useCallback((point) => `
@@ -193,7 +214,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
           pointRadius={p => p.id === active ? 0.65 : 0.52}
           pointLabel={pointLabel}
           onPointClick={handleCityClick}
-          onPointHover={p => setHovered(p?.id || null)}
+          onPointHover={p => { setHovered(p?.id || null); if (p) prefetch() }}
 
           arcsData={ARCS}
           arcStartLat="startLat"

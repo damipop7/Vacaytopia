@@ -1,24 +1,30 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useExploreExperiences } from '../hooks/useExploreExperiences'
+import { endHandoff } from '../lib/handoff'
+import { hasWebGL } from '../lib/webgl'
 
 // MapLibre (~800 KB) loads only on this page
 const CityExplorer3D = lazy(() => import('../components/explore/CityExplorer3D'))
 
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
+
+function LoadingNote({ hidden, children }) {
+  return (
+    <div className="h-full flex items-center justify-center text-sm text-gray-400 animate-pulse">
+      {hidden ? null : children}
+    </div>
+  )
 }
 
 export default function ExplorePage() {
   const [webgl] = useState(hasWebGL)
   const fromGlobe = !!useLocation().state?.fromGlobe
   const { data: experiences = [], isLoading, error } = useExploreExperiences()
+
+  // The 3D map clears the globe's transition overlay itself once it renders;
+  // if there is no map to render, clear it here.
+  useEffect(() => { if (!webgl || error) endHandoff() }, [webgl, error])
 
   return (
     <>
@@ -40,9 +46,11 @@ export default function ExplorePage() {
             Couldn’t load Kansas City spots. Check your connection and try again.
           </div>
         ) : (
-          <Suspense fallback={<div className="h-full flex items-center justify-center text-sm text-gray-400 animate-pulse">Loading 3D Kansas City…</div>}>
+          // Arriving from the globe, its overlay is still covering the page: show
+          // nothing underneath rather than a loading message that flashes through
+          <Suspense fallback={<LoadingNote hidden={fromGlobe}>Loading 3D Kansas City…</LoadingNote>}>
             {isLoading
-              ? <div className="h-full flex items-center justify-center text-sm text-gray-400 animate-pulse">Loading Kansas City spots…</div>
+              ? <LoadingNote hidden={fromGlobe}>Loading Kansas City spots…</LoadingNote>
               : <CityExplorer3D experiences={experiences} introFromGlobe={fromGlobe} />}
           </Suspense>
         )}

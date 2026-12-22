@@ -18,10 +18,22 @@ export async function fetchExploreExperiences(client = supabase) {
   return data ?? []
 }
 
+export const EXPLORE_QUERY_KEY = ['explore-experiences']
+const STALE_MS = 1000 * 60 * 10
+
+/**
+ * Start downloading the 3D map code and its listings before navigating, e.g.
+ * while the home globe is still flying in, so /explore is ready on arrival.
+ */
+export function prefetchExplore(queryClient) {
+  import('../components/explore/CityExplorer3D').catch(() => {})
+  queryClient?.prefetchQuery({ queryKey: EXPLORE_QUERY_KEY, queryFn: () => fetchExploreExperiences(), staleTime: STALE_MS })
+}
+
 export function useExploreExperiences() {
   return useQuery({
-    queryKey: ['explore-experiences'],
+    queryKey: EXPLORE_QUERY_KEY,
     queryFn: () => fetchExploreExperiences(),
-    staleTime: 1000 * 60 * 10,
+    staleTime: STALE_MS,
   })
 }
