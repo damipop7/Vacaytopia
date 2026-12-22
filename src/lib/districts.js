@@ -37,6 +37,10 @@ export const KC_DISTRICTS = [
     center: [-94.6705, 38.9822], radiusMi: 0.6, camera: { zoom: 15.7, pitch: 55, bearing: -20 } },
 ]
 
+// Camera the map starts at when arriving from the home-page globe: high above
+// KC, looking straight down, so the 3D fly-in continues the globe's dive.
+export const GLOBE_HANDOFF_CAMERA = { center: [-94.5786, 39.0997], zoom: 5.2, pitch: 0, bearing: 0 }
+
 export const KC_OVERVIEW_CAMERA = { center: [-94.5860, 39.0750], zoom: 11.6, pitch: 45, bearing: -10 }
 
 const BY_SLUG = new Map(KC_DISTRICTS.map(d => [d.slug, d]))

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Play, Pause, Layers, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
-import { KC_DISTRICTS, KC_OVERVIEW_CAMERA, getDistrict, groupByDistrict, districtFor } from '../../lib/districts'
+import { KC_DISTRICTS, KC_OVERVIEW_CAMERA, GLOBE_HANDOFF_CAMERA, getDistrict, groupByDistrict, districtFor } from '../../lib/districts'
 import { buildSpatialIndex, nearby, planRoute, googleMapsDirectionsUrl, formatLeg } from '../../lib/proximity'
 import {
   experiencesToGeoJSON, districtsToGeoJSON, routeToGeoJSON, categoryColorExpression, GOLD, BLUE,
@@ -65,7 +65,7 @@ function addVtopiaLayers(map, data) {
     paint: { 'text-color': '#0D1B3E' } })
 }
 
-export default function CityExplorer3D({ experiences }) {
+export default function CityExplorer3D({ experiences, introFromGlobe = false }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const carouselRef = useRef(null)
@@ -94,7 +94,7 @@ export default function CityExplorer3D({ experiences }) {
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: STYLE_URL,
-      ...KC_OVERVIEW_CAMERA,
+      ...(introFromGlobe && !prefersReducedMotion() ? GLOBE_HANDOFF_CAMERA : KC_OVERVIEW_CAMERA),
       maxPitch: 70,
       attributionControl: { compact: true },
     })
@@ -123,9 +123,14 @@ export default function CityExplorer3D({ experiences }) {
       }
       // Any direct map gesture stops the guided tour
       for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => setTouring(false))
+      if (introFromGlobe && !prefersReducedMotion()) {
+        map.flyTo({ ...KC_OVERVIEW_CAMERA, duration: 3200, curve: 1.6, essential: true })
+      }
       setReady(true)
     })
     return () => { map.remove(); mapRef.current = null }
+    // introFromGlobe only matters for the first camera; the map is created once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // points data

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const GlobeLazy = lazy(() => import('react-globe.gl'))
 
-// Vtopia serves Kansas City only. (The home page's 3D KC map replaces this
-// globe in a follow-up; until then it shows the single KC pin.)
+// Vtopia serves Kansas City only. Clicking the KC pin dives the globe in and
+// hands off to the 3D city explorer at /explore.
 const CITIES = [
   {
     id: 'kansas-city',
@@ -24,10 +24,18 @@ const ARCS = []
 
 // How long the fly-to animation takes (ms) — keep in sync with pointOfView call below
 const FLY_DURATION = 1200
+// Dive toward the city after the fly-to, then open the 3D explorer
+export const DIVE_DURATION = 900
+export const EXPLORE_PATH = '/explore'
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, immersion = 0 }) {
   const globeRef      = useRef()
   const containerRef  = useRef()
+  const navigate      = useNavigate()
+  const exploreTimer  = useRef(null)
   const altitudeCbRef = useRef(onCameraAltitudeChange)
   // Tracks the auto-dismiss timer so we can cancel it if user clicks another city
   const dismissTimer  = useRef(null)
@@ -65,15 +73,10 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
     setTimeout(() => setActive(null), 280)
   }, [])
 
-  const scheduleAutoDismiss = useCallback(() => {
-    if (dismissTimer.current) clearTimeout(dismissTimer.current)
-    // Auto-dismiss 2.8 s after the fly animation finishes
-    dismissTimer.current = setTimeout(dismissCard, FLY_DURATION + 2800)
-  }, [dismissCard])
-
   // Clean up timer on unmount
   useEffect(() => () => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current)
+    if (exploreTimer.current) clearTimeout(exploreTimer.current)
   }, [])
 
   // ── Globe ready ────────────────────────────────────────────────────
@@ -117,19 +120,23 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
 
     onCitySelect?.(city)
 
+    // Fly to the city, dive in, then open the 3D explorer, which continues the zoom
+    const fast = reducedMotion()
     if (globeRef.current) {
       globeRef.current.controls().autoRotate = false
-      globeRef.current.pointOfView(
-        { lat: city.lat, lng: city.lng, altitude: 1.4 },
-        FLY_DURATION
-      )
-      setTimeout(() => {
-        globeRef.current?.controls() && (globeRef.current.controls().autoRotate = true)
-      }, 4000)
+      globeRef.current.pointOfView({ lat: city.lat, lng: city.lng, altitude: 1.4 }, fast ? 0 : FLY_DURATION)
+      if (!fast) {
+        setTimeout(() => {
+          globeRef.current?.pointOfView({ lat: city.lat, lng: city.lng, altitude: 0.25 }, DIVE_DURATION)
+        }, FLY_DURATION)
+      }
     }
-
-    scheduleAutoDismiss()
-  }, [onCitySelect, scheduleAutoDismiss])
+    if (exploreTimer.current) clearTimeout(exploreTimer.current)
+    exploreTimer.current = setTimeout(
+      () => navigate(EXPLORE_PATH, { state: { fromGlobe: true } }),
+      fast ? 0 : FLY_DURATION + DIVE_DURATION,
+    )
+  }, [onCitySelect, navigate])
 
   // ── Point label (hover tooltip) ───────────────────────────────────
   const pointLabel = useCallback((point) => `
@@ -255,10 +262,11 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
             <p className="text-xs text-gray-500 mb-3 leading-relaxed">{activeCity.description}</p>
 
             <Link
-              to={`/browse/${activeCity.id}`}
+              to={EXPLORE_PATH}
+              state={{ fromGlobe: true }}
               className="block w-full text-center py-2 bg-gold-brand hover:bg-gold-dark text-white text-sm font-bold rounded-pill transition-colors"
             >
-              Explore {activeCity.name} →
+              Opening {activeCity.name} in 3D…
             </Link>
           </div>
         </div>
@@ -268,7 +276,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
       {!active && ready && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center pointer-events-none max-w-[90vw]">
           <span className="text-xs text-blue-brand/60 font-medium bg-white/60 backdrop-blur px-3 py-1.5 rounded-full inline-block leading-snug">
-            Drag to rotate · Scroll to zoom · Click a city pin
+            Drag to rotate · Click Kansas City to explore it in 3D
           </span>
         </div>
       )}

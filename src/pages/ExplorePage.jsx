@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useExploreExperiences } from '../hooks/useExploreExperiences'
 
@@ -17,6 +17,7 @@ function hasWebGL() {
 
 export default function ExplorePage() {
   const [webgl] = useState(hasWebGL)
+  const fromGlobe = !!useLocation().state?.fromGlobe
   const { data: experiences = [], isLoading, error } = useExploreExperiences()
 
   return (
@@ -42,7 +43,7 @@ export default function ExplorePage() {
           <Suspense fallback={<div className="h-full flex items-center justify-center text-sm text-gray-400 animate-pulse">Loading 3D Kansas City…</div>}>
             {isLoading
               ? <div className="h-full flex items-center justify-center text-sm text-gray-400 animate-pulse">Loading Kansas City spots…</div>
-              : <CityExplorer3D experiences={experiences} />}
+              : <CityExplorer3D experiences={experiences} introFromGlobe={fromGlobe} />}
           </Suspense>
         )}
       </div>
