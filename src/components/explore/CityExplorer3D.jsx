@@ -1,0 +1,433 @@
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { Link } from 'react-router-dom'
+import maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { Play, Pause, Layers, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
+import { KC_DISTRICTS, KC_OVERVIEW_CAMERA, getDistrict, groupByDistrict, districtFor } from '../../lib/districts'
+import { buildSpatialIndex, nearby, planRoute, googleMapsDirectionsUrl, formatLeg } from '../../lib/proximity'
+import {
+  experiencesToGeoJSON, districtsToGeoJSON, routeToGeoJSON, categoryColorExpression, GOLD, BLUE,
+} from '../../lib/exploreGeo'
+import { vibeTagLabel, topVibeTags } from '../../lib/vibeTags'
+import { formatDistance } from '../../lib/geo'
+
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
+const TOUR_MS = 7000
+const MAX_STOPS = 10
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+function addVtopiaLayers(map, data) {
+  const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id
+
+  // 3D buildings, tinted by height in Vtopia blue
+  if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none')
+  map.addLayer({
+    id: 'vt-buildings', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
+    paint: {
+      'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5],
+        0, '#E8EEF7', 30, '#B7C8E2', 90, '#5F82BA', 180, BLUE],
+      'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 5],
+      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+      'fill-extrusion-opacity': 0.88,
+    },
+  }, firstSymbol)
+
+  map.addSource('vt-districts', { type: 'geojson', data: data.districts, generateId: true })
+  map.addLayer({ id: 'vt-district-fill', type: 'fill', source: 'vt-districts',
+    paint: { 'fill-color': GOLD, 'fill-opacity': ['case', ['boolean', ['feature-state', 'active'], false], 0.14, 0.04] } }, firstSymbol)
+  map.addLayer({ id: 'vt-district-line', type: 'line', source: 'vt-districts',
+    paint: { 'line-color': GOLD, 'line-width': ['case', ['boolean', ['feature-state', 'active'], false], 2.5, 1], 'line-dasharray': [2, 2] } }, firstSymbol)
+
+  map.addSource('vt-route', { type: 'geojson', data: data.route })
+  map.addLayer({ id: 'vt-route-line', type: 'line', source: 'vt-route', filter: ['==', ['get', 'kind'], 'line'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': GOLD, 'line-width': 4, 'line-dasharray': [1.5, 1.2] } })
+
+  map.addSource('vt-points', { type: 'geojson', data: data.points, promoteId: 'id' })
+  map.addLayer({ id: 'vt-points', type: 'circle', source: 'vt-points',
+    paint: {
+      'circle-color': categoryColorExpression(),
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 5, 17, 9],
+      'circle-stroke-color': ['case',
+        ['boolean', ['feature-state', 'selected'], false], GOLD,
+        ['boolean', ['feature-state', 'nearby'], false], BLUE, '#ffffff'],
+      'circle-stroke-width': ['case',
+        ['boolean', ['feature-state', 'selected'], false], 4,
+        ['boolean', ['feature-state', 'nearby'], false], 3, 1.2],
+    } })
+
+  map.addLayer({ id: 'vt-route-stops', type: 'circle', source: 'vt-route', filter: ['==', ['get', 'kind'], 'stop'],
+    paint: { 'circle-color': GOLD, 'circle-radius': 11, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } })
+  map.addLayer({ id: 'vt-route-numbers', type: 'symbol', source: 'vt-route', filter: ['==', ['get', 'kind'], 'stop'],
+    layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+    paint: { 'text-color': '#0D1B3E' } })
+}
+
+export default function CityExplorer3D({ experiences }) {
+  const containerRef = useRef(null)
+  const mapRef = useRef(null)
+  const carouselRef = useRef(null)
+  const programmaticScroll = useRef(false)
+  const stateRef = useRef({ selectedId: null, nearbyIds: [], activeDistrict: null })
+
+  const [ready, setReady] = useState(false)
+  const [activeDistrict, setActiveDistrict] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
+  const [stops, setStops] = useState([]) // experience ids in the route
+  const [touring, setTouring] = useState(false)
+  const [is3D, setIs3D] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(true)
+
+  const byId = useMemo(() => new Map(experiences.map(e => [e.id, e])), [experiences])
+  const index = useMemo(() => buildSpatialIndex(experiences), [experiences])
+  const grouped = useMemo(() => groupByDistrict(experiences), [experiences])
+  const selected = selectedId ? byId.get(selectedId) : null
+  const selectedNearby = useMemo(() => (selected ? nearby(index, selected, { maxStreetMi: 0.75, k: 6 }) : []), [index, selected])
+  const route = useMemo(() => planRoute(stops.map(id => byId.get(id)).filter(Boolean)), [stops, byId])
+  const routeMode = route.legs.some(l => l.mode === 'drive') ? 'driving' : 'walking'
+
+  // ── map setup ────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!containerRef.current) return
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: STYLE_URL,
+      ...KC_OVERVIEW_CAMERA,
+      maxPitch: 70,
+      attributionControl: { compact: true },
+    })
+    mapRef.current = map
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
+    map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false, showAccuracyCircle: false }), 'top-right')
+
+    map.on('load', () => {
+      addVtopiaLayers(map, {
+        districts: districtsToGeoJSON(),
+        points: experiencesToGeoJSON([]),
+        route: routeToGeoJSON([]),
+      })
+      map.on('click', 'vt-points', e => {
+        const id = e.features?.[0]?.properties?.id
+        if (id) { setTouring(false); setSelectedId(id); setPanelOpen(true) }
+      })
+      map.on('click', 'vt-district-fill', e => {
+        if (map.queryRenderedFeatures(e.point, { layers: ['vt-points'] }).length) return
+        const slug = e.features?.[0]?.properties?.slug
+        if (slug) { setTouring(false); setSelectedId(null); setActiveDistrict(slug); setPanelOpen(true) }
+      })
+      for (const layer of ['vt-points', 'vt-district-fill']) {
+        map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer' })
+        map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = '' })
+      }
+      // Any direct map gesture stops the guided tour
+      for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => setTouring(false))
+      setReady(true)
+    })
+    return () => { map.remove(); mapRef.current = null }
+  }, [])
+
+  // points data
+  useEffect(() => {
+    if (!ready) return
+    mapRef.current.getSource('vt-points')?.setData(experiencesToGeoJSON(experiences))
+  }, [ready, experiences])
+
+  // selection + nearby highlight (feature-state)
+  useEffect(() => {
+    if (!ready) return
+    const map = mapRef.current
+    const prev = stateRef.current
+    if (prev.selectedId) map.setFeatureState({ source: 'vt-points', id: prev.selectedId }, { selected: false })
+    for (const id of prev.nearbyIds) map.setFeatureState({ source: 'vt-points', id }, { nearby: false })
+    const nearbyIds = selectedNearby.map(n => n.experience.id)
+    if (selectedId) map.setFeatureState({ source: 'vt-points', id: selectedId }, { selected: true })
+    for (const id of nearbyIds) map.setFeatureState({ source: 'vt-points', id }, { nearby: true })
+    stateRef.current = { ...stateRef.current, selectedId, nearbyIds }
+
+    if (selected) {
+      map.flyTo({ center: [Number(selected.lng), Number(selected.lat)], zoom: Math.max(map.getZoom(), 16.2),
+        pitch: is3D ? 60 : 0, duration: prefersReducedMotion() ? 0 : 1400, essential: true })
+    }
+  }, [ready, selectedId, selected, selectedNearby, is3D])
+
+  // active district highlight + fly-to
+  useEffect(() => {
+    if (!ready) return
+    const map = mapRef.current
+    const prev = stateRef.current.activeDistrict
+    if (prev) map.setFeatureState({ source: 'vt-districts', id: KC_DISTRICTS.findIndex(d => d.slug === prev) }, { active: false })
+    stateRef.current.activeDistrict = activeDistrict
+    const d = getDistrict(activeDistrict)
+    if (!d) return
+    map.setFeatureState({ source: 'vt-districts', id: KC_DISTRICTS.findIndex(x => x.slug === d.slug) }, { active: true })
+    if (!stateRef.current.selectedId) {
+      map.flyTo({ center: d.center, ...d.camera, pitch: is3D ? d.camera.pitch : 0,
+        duration: prefersReducedMotion() ? 0 : 2400, essential: true })
+    }
+  }, [ready, activeDistrict, is3D])
+
+  // route line
+  useEffect(() => {
+    if (!ready) return
+    mapRef.current.getSource('vt-route')?.setData(routeToGeoJSON(route.stops))
+  }, [ready, route])
+
+  // keep the carousel's centered card in sync with the active district
+  useEffect(() => {
+    const el = carouselRef.current?.querySelector(`[data-slug="${activeDistrict}"]`)
+    if (!el) return
+    programmaticScroll.current = true
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+    const t = setTimeout(() => { programmaticScroll.current = false }, 700)
+    return () => clearTimeout(t)
+  }, [activeDistrict])
+
+  // guided tour: fly district to district
+  useEffect(() => {
+    if (!touring) return
+    const t = setInterval(() => {
+      setSelectedId(null)
+      setActiveDistrict(cur => {
+        const i = KC_DISTRICTS.findIndex(d => d.slug === cur)
+        return KC_DISTRICTS[(i + 1) % KC_DISTRICTS.length].slug
+      })
+    }, TOUR_MS)
+    return () => clearInterval(t)
+  }, [touring])
+
+  // swiping/scrolling the carousel selects the card nearest the middle
+  const scrollTimer = useRef(null)
+  const onCarouselScroll = useCallback(() => {
+    if (programmaticScroll.current) return
+    clearTimeout(scrollTimer.current)
+    scrollTimer.current = setTimeout(() => {
+      const box = carouselRef.current
+      if (!box) return
+      const mid = box.getBoundingClientRect().left + box.clientWidth / 2
+      let best = null, bestDx = Infinity
+      for (const card of box.querySelectorAll('[data-slug]')) {
+        const r = card.getBoundingClientRect()
+        const dx = Math.abs(r.left + r.width / 2 - mid)
+        if (dx < bestDx) { bestDx = dx; best = card.dataset.slug }
+      }
+      if (best && best !== stateRef.current.activeDistrict) {
+        setTouring(false); setSelectedId(null); setActiveDistrict(best)
+      }
+    }, 140)
+  }, [])
+
+  function pickDistrict(slug) {
+    setTouring(false); setSelectedId(null); setActiveDistrict(slug); setPanelOpen(true)
+  }
+  function step(dir) {
+    const i = KC_DISTRICTS.findIndex(d => d.slug === activeDistrict)
+    pickDistrict(KC_DISTRICTS[(i + dir + KC_DISTRICTS.length) % KC_DISTRICTS.length].slug)
+  }
+  function toggleStop(id) {
+    setStops(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= MAX_STOPS ? s : [...s, id]))
+  }
+  function toggle3D() {
+    const next = !is3D
+    setIs3D(next)
+    mapRef.current?.easeTo({ pitch: next ? 60 : 0, duration: 800 })
+  }
+  function overview() {
+    setTouring(false); setSelectedId(null); setActiveDistrict(null)
+    mapRef.current?.flyTo({ ...KC_OVERVIEW_CAMERA, pitch: is3D ? KC_OVERVIEW_CAMERA.pitch : 0, duration: prefersReducedMotion() ? 0 : 1800 })
+  }
+
+  const district = getDistrict(activeDistrict ?? (selected ? districtFor(Number(selected.lat), Number(selected.lng)) : null))
+  const topSpots = district ? grouped[district.slug].slice(0, 8) : []
+
+  return (
+    <div className="relative w-full h-full overflow-hidden" data-testid="city-explorer">
+      {/* MapLibre forces position:relative on its container, so the sizing lives on a wrapper */}
+      <div className="absolute inset-0">
+        <div ref={containerRef} className="w-full h-full" aria-label="3D map of Kansas City" role="region" />
+      </div>
+
+      {/* Top-left controls */}
+      <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2">
+        <button type="button" onClick={overview} className="explore-chip">
+          <MapPin size={14} aria-hidden="true" /> All of KC
+        </button>
+        <button type="button" onClick={() => { setSelectedId(null); setTouring(t => !t); if (!activeDistrict) setActiveDistrict(KC_DISTRICTS[0].slug) }}
+          className="explore-chip" aria-pressed={touring}>
+          {touring ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />} {touring ? 'Pause tour' : 'Tour districts'}
+        </button>
+        <button type="button" onClick={toggle3D} className="explore-chip" aria-pressed={is3D}>
+          <Layers size={14} aria-hidden="true" /> {is3D ? '3D' : '2D'}
+        </button>
+      </div>
+
+      {/* Info panel: right column on desktop, bottom sheet on mobile */}
+      {(district || selected || route.stops.length > 0) && (
+        <aside
+          className={`absolute z-20 bg-white/95 backdrop-blur shadow-xl border border-blue-brand/10 overflow-y-auto
+            left-2 right-2 bottom-[132px] rounded-card max-h-[42vh]
+            md:left-auto md:right-3 md:top-3 md:bottom-[140px] md:w-[360px] md:max-h-none
+            ${panelOpen ? '' : 'max-h-12 md:max-h-12 overflow-hidden'}`}
+          aria-label="Explorer details"
+        >
+          <div className="sticky top-0 bg-white/95 flex items-center justify-between px-4 py-2 border-b border-blue-brand/10">
+            <span className="text-[11px] font-bold tracking-widest uppercase text-gray-400">
+              {selected ? 'Spot' : district ? 'District' : 'Your route'}
+            </span>
+            <div className="flex gap-1">
+              <button type="button" onClick={() => setPanelOpen(o => !o)} className="text-xs text-blue-brand font-semibold px-2 md:hidden">
+                {panelOpen ? 'Hide' : 'Show'}
+              </button>
+              {selected && (
+                <button type="button" onClick={() => setSelectedId(null)} aria-label="Close spot" className="p-1 text-gray-400 hover:text-blue-brand">
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-4 space-y-4">
+            {selected ? (
+              <section>
+                {selected.image_url && (
+                  <img src={selected.image_url} alt="" className="w-full h-32 object-cover rounded-[10px] mb-3" loading="lazy"
+                    onError={e => { e.currentTarget.style.display = 'none' }} />
+                )}
+                <h2 className="font-display font-bold text-lg text-[#0D1B3E] leading-tight">{selected.title}</h2>
+                <div className="text-xs text-gray-500 mt-0.5">
+                  {selected.category}{district ? ` · ${district.name}` : ''}
+                  {selected.google_rating ? ` · ★ ${Number(selected.google_rating).toFixed(1)}` : ''}
+                </div>
+                {selected.vibe_summary && <p className="text-sm text-gray-600 mt-2">{selected.vibe_summary}</p>}
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {topVibeTags(selected.vibe_tags, 4).map(t => (
+                    <span key={t} className="text-[11px] font-semibold bg-blue-tint text-blue-brand px-2 py-0.5 rounded-pill">#{t}</span>
+                  ))}
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <button type="button" onClick={() => toggleStop(selected.id)} className="btn-primary text-xs px-3 py-2 flex items-center gap-1"
+                    disabled={!stops.includes(selected.id) && stops.length >= MAX_STOPS}>
+                    {stops.includes(selected.id) ? <><Check size={14} aria-hidden="true" /> In your route</> : <><Plus size={14} aria-hidden="true" /> Add to route</>}
+                  </button>
+                  <Link to={`/experience/${selected.id}`} className="text-xs font-semibold text-blue-brand px-3 py-2 rounded-pill border border-blue-brand/20 hover:bg-blue-tint">
+                    Details
+                  </Link>
+                </div>
+
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mt-5 mb-2 flex items-center gap-1">
+                  <Navigation size={12} aria-hidden="true" /> Close by
+                </h3>
+                {selectedNearby.length ? (
+                  <ul className="space-y-1" data-testid="nearby-list">
+                    {selectedNearby.map(n => (
+                      <li key={n.experience.id}>
+                        <button type="button" onClick={() => setSelectedId(n.experience.id)}
+                          className="w-full flex items-center justify-between gap-2 text-left text-sm px-2 py-1.5 rounded-[8px] hover:bg-blue-tint">
+                          <span className="truncate text-[#0D1B3E]">{n.experience.title}</span>
+                          <span className="text-[11px] text-gray-500 whitespace-nowrap">{formatLeg(n)} · {formatDistance(n.streetMi)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="text-xs text-gray-400">Nothing else within a short walk.</p>}
+              </section>
+            ) : district ? (
+              <section>
+                <h2 className="font-display font-bold text-lg text-[#0D1B3E] leading-tight">{district.name}</h2>
+                <p className="text-sm text-gray-600 mt-1">{district.tagline}</p>
+                <div className="text-xs text-gray-400 mt-1">{grouped[district.slug].length} spots on Vtopia</div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mt-4 mb-2">Top spots</h3>
+                <ul className="space-y-1" data-testid="top-spots">
+                  {topSpots.map(e => (
+                    <li key={e.id}>
+                      <button type="button" onClick={() => { setTouring(false); setSelectedId(e.id) }}
+                        className="w-full text-left px-2 py-1.5 rounded-[8px] hover:bg-blue-tint">
+                        <div className="text-sm font-semibold text-[#0D1B3E] truncate">{e.title}</div>
+                        <div className="text-[11px] text-gray-500 truncate">
+                          {e.category}{e.google_rating ? ` · ★ ${Number(e.google_rating).toFixed(1)}` : ''}
+                          {topVibeTags(e.vibe_tags, 2).map(t => ` · ${vibeTagLabel(t)}`).join('')}
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                  {!topSpots.length && <li className="text-xs text-gray-400">No listings mapped here yet.</li>}
+                </ul>
+              </section>
+            ) : null}
+
+            {route.stops.length > 0 && (
+              <section className="border-t border-blue-brand/10 pt-4" data-testid="route-panel">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-1">
+                  <Route size={12} aria-hidden="true" /> Your route · {route.stops.length} stop{route.stops.length === 1 ? '' : 's'}
+                </h3>
+                <ol className="space-y-1.5">
+                  {route.stops.map((s, i) => (
+                    <li key={s.id} className="text-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-gold-brand text-[11px] font-bold text-[#0D1B3E] flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                        <button type="button" onClick={() => setSelectedId(s.id)} className="truncate text-left text-[#0D1B3E] hover:text-blue-brand">{s.title}</button>
+                        <button type="button" onClick={() => toggleStop(s.id)} aria-label={`Remove ${s.title}`} className="ml-auto text-gray-300 hover:text-red-500"><X size={14} /></button>
+                      </div>
+                      {route.legs[i] && <div className="ml-7 text-[11px] text-gray-400">↓ {formatLeg(route.legs[i])}</div>}
+                    </li>
+                  ))}
+                </ol>
+                {route.legs.length > 0 && (
+                  <>
+                    <div className="text-xs text-gray-600 mt-3">
+                      About <b>{route.totalMinutes} min</b> of travel · {formatDistance(route.totalStreetMi)} · ordered for the shortest trip
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                      <a href={googleMapsDirectionsUrl(route.stops, { mode: routeMode })} target="_blank" rel="noopener noreferrer"
+                        className="btn-primary text-xs px-3 py-2 flex items-center gap-1">
+                        <ExternalLink size={13} aria-hidden="true" /> Directions in Google Maps
+                      </a>
+                      <button type="button" onClick={() => setStops([])} className="text-xs font-semibold text-gray-500 px-3 py-2 hover:text-red-500">Clear</button>
+                    </div>
+                  </>
+                )}
+                {route.legs.length === 0 && <p className="text-xs text-gray-400 mt-2">Add another spot to plan the order.</p>}
+              </section>
+            )}
+          </div>
+        </aside>
+      )}
+
+      {/* District carousel — swipe/scroll to fly between districts */}
+      <div className="absolute z-10 left-0 right-0 bottom-0 md:right-[376px] pb-3 pt-6 bg-gradient-to-t from-white/90 to-transparent">
+        <div className="flex items-center gap-1 px-2">
+          <button type="button" onClick={() => step(-1)} aria-label="Previous district" className="hidden md:flex explore-round"><ChevronLeft size={18} /></button>
+          <div
+            ref={carouselRef}
+            onScroll={onCarouselScroll}
+            className="flex-1 flex gap-3 overflow-x-auto snap-x snap-mandatory px-[38%] md:px-[30%] pb-1 scrollbar-none"
+            role="listbox"
+            aria-label="Kansas City districts"
+          >
+            {KC_DISTRICTS.map(d => {
+              const active = d.slug === (district?.slug ?? null)
+              return (
+                <button
+                  key={d.slug}
+                  type="button"
+                  data-slug={d.slug}
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => pickDistrict(d.slug)}
+                  className={`snap-center flex-shrink-0 w-[200px] text-left rounded-card px-4 py-3 border transition-all ${
+                    active ? 'bg-blue-brand text-white border-blue-brand shadow-lg scale-[1.03]' : 'bg-white text-[#0D1B3E] border-blue-brand/15 hover:border-blue-brand'
+                  }`}
+                >
+                  <div className="text-sm font-bold leading-tight">{d.name}</div>
+                  <div className={`text-[11px] mt-0.5 ${active ? 'text-white/80' : 'text-gray-400'}`}>{grouped[d.slug].length} spots</div>
+                </button>
+              )
+            })}
+          </div>
+          <button type="button" onClick={() => step(1)} aria-label="Next district" className="hidden md:flex explore-round"><ChevronRight size={18} /></button>
+        </div>
+      </div>
+    </div>
+  )
+}
