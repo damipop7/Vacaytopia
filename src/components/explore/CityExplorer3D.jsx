@@ -348,18 +348,24 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
       {/* Info panel: right column on desktop, bottom sheet on mobile */}
       {(district || selected || route.stops.length > 0) && (
         <aside
-          className={`absolute z-20 bg-white/95 backdrop-blur shadow-xl border border-blue-brand/10 overflow-y-auto
-            left-2 right-2 bottom-[132px] rounded-card max-h-[42vh]
-            md:left-auto md:right-3 md:top-3 md:bottom-[140px] md:w-[360px] md:max-h-none
-            ${panelOpen ? '' : 'max-h-12 md:max-h-12 overflow-hidden'}`}
+          // open and collapsed classes must not both be present: Tailwind's stylesheet
+          // order, not class order, decides which max-h/overflow wins
+          className={`absolute z-20 bg-white/95 backdrop-blur shadow-xl border border-blue-brand/10
+            left-2 right-2 bottom-[132px] rounded-card
+            md:left-auto md:right-3 md:top-3 md:w-[360px]
+            ${panelOpen
+              ? 'overflow-y-auto max-h-[42vh] md:bottom-[140px] md:max-h-none'
+              : 'overflow-hidden max-h-12 md:bottom-auto'}`}
           aria-label="Explorer details"
+          data-collapsed={!panelOpen || undefined}
         >
           <div className="sticky top-0 bg-white/95 flex items-center justify-between px-4 py-2 border-b border-blue-brand/10">
             <span className="text-[11px] font-bold tracking-widest uppercase text-gray-400">
               {selected ? 'Spot' : district ? 'District' : 'Your route'}
             </span>
             <div className="flex gap-1">
-              <button type="button" onClick={() => setPanelOpen(o => !o)} className="text-xs text-blue-brand font-semibold px-2 md:hidden">
+              <button type="button" onClick={() => setPanelOpen(o => !o)} className="text-xs text-blue-brand font-semibold px-2"
+                aria-expanded={panelOpen}>
                 {panelOpen ? 'Hide' : 'Show'}
               </button>
               {selected && (
