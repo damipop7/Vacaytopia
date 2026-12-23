@@ -332,7 +332,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     <div
       className="vt-explorer relative w-full h-full overflow-hidden"
       data-testid="city-explorer"
-      data-panel={(district || selected || route.stops.length > 0) || undefined}
+      data-panel={(district || selected || route.stops.length > 0) ? (panelOpen ? 'open' : 'collapsed') : undefined}
     >
       {/* MapLibre forces position:relative on its container, so the sizing lives on a wrapper */}
       <div className="absolute inset-0">

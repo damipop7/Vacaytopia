@@ -39,9 +39,18 @@ test.describe('phone', () => {
     expect(map.y + map.height).toBeLessThanOrEqual(bottomNav.y + 1)
   })
 
-  test('3D map: the map credits are not under the district carousel', async ({ page }) => {
+  test('3D map: the map credits are not under the carousel or the details sheet', async ({ page }) => {
     await open(page, '/explore')
-    expect(await onTop(page.locator('.maplibregl-ctrl-attrib'))).toBe('on top')
+    const credits = page.locator('.maplibregl-ctrl-attrib')
+    expect(await onTop(credits), 'on load').toBe('on top')
+
+    await page.getByRole('option').filter({ hasText: 'Crossroads' }).first().click()
+    const panel = page.getByRole('complementary', { name: 'Explorer details' })
+    await expect(panel).toBeVisible()
+    await expect.poll(() => onTop(credits), { message: 'details sheet open' }).toBe('on top')
+
+    await panel.getByRole('button', { name: 'Hide' }).click()
+    await expect.poll(() => onTop(credits), { message: 'details sheet collapsed' }).toBe('on top')
   })
 
   test('3D map: "you are here" is labelled, not two unlabelled "Map marker" buttons', async ({ page }) => {
