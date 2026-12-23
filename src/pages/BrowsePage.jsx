@@ -228,8 +228,8 @@ export default function BrowsePage() {
           <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
               <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Filters</h2>
-              <button onClick={() => setMobileFilters(false)} className="w-8 h-8 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400 hover:text-blue-brand">
-                <X size={16} />
+              <button onClick={() => setMobileFilters(false)} aria-label="Close filters" className="w-8 h-8 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400 hover:text-blue-brand">
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 

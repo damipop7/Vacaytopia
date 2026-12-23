@@ -98,3 +98,16 @@ test('a keyboard-focused card shows a focus ring inside its edges', async ({ pag
   const ring = await link.evaluate(el => getComputedStyle(el, '::after').boxShadow)
   expect(ring).toContain('inset')
 })
+
+test.describe('phone filters', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the filter sheet close button has a name and closes the sheet', async ({ page }) => {
+    await page.goto('/browse')
+    await page.getByRole('button', { name: 'Filters' }).click()
+    const close = page.getByRole('button', { name: 'Close filters' })
+    await expect(close).toBeVisible()
+    await close.click()
+    await expect(close).toBeHidden()
+  })
+})
