@@ -163,7 +163,7 @@ export function useExperience(id) {
           reviews ( *, profiles ( first_name, last_name, avatar_url ) )
         `)
         .eq('id', id)
-        .single()
+        .maybeSingle() // unknown id → null ("not found"), not a 406 + retries
       if (error) throw error
       return data
     },

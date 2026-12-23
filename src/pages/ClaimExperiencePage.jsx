@@ -28,7 +28,7 @@ export default function ClaimExperiencePage() {
       // Uses a SECURITY DEFINER RPC so inactive experiences are also claimable
       const { data, error } = await supabase
         .rpc('get_experience_for_claim', { exp_id: id })
-        .single()
+        .maybeSingle() // unknown id → null, not a 406 + retries
       if (error) throw error
       return data
     },
