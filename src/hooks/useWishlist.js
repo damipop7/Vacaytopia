@@ -1,10 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
 
 export function useWishlist() {
   const { user } = useAuthStore()
   const queryClient = useQueryClient()
+  const navigate    = useNavigate()
+  const location    = useLocation()
 
   const { data: wishlist = [], isLoading } = useQuery({
     queryKey: ['wishlist', user?.id],
@@ -25,17 +28,17 @@ export function useWishlist() {
 
   const toggle = useMutation({
     mutationFn: async (experienceId) => {
-      if (!user) throw new Error('Sign in to save experiences')
       const isSaved = savedIds.includes(experienceId)
-      if (isSaved) {
-        await supabase.from('wishlists')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('experience_id', experienceId)
-      } else {
-        await supabase.from('wishlists')
-          .insert({ user_id: user.id, experience_id: experienceId })
-      }
+      // Supabase reports failures in { error } rather than throwing; throw so the
+      // mutation fails instead of reporting a save that never happened.
+      const { error } = isSaved
+        ? await supabase.from('wishlists')
+            .delete()
+            .eq('user_id', user.id)
+            .eq('experience_id', experienceId)
+        : await supabase.from('wishlists')
+            .insert({ user_id: user.id, experience_id: experienceId })
+      if (error) throw new Error(error.message || 'Could not update your saved list')
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wishlist', user?.id] })
@@ -50,8 +53,16 @@ export function useWishlist() {
     wishlist,
     savedIds,
     isLoading,
-    toggleSave:  (id) => toggle.mutate(id),
+    // Signed out: saving needs an account, so go sign in and come back here.
+    toggleSave:  (id) => {
+      if (!user) {
+        navigate('/auth', { state: { from: location, reason: 'save', tab: 'login' } })
+        return
+      }
+      toggle.mutate(id)
+    },
     isSaved:     (id) => savedIds.includes(id),
     isSaving:    toggle.isPending,
+    saveError:   toggle.error ? 'Couldn’t update your saved list — try again' : null,
   }
 }

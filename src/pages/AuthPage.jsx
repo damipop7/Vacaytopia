@@ -122,7 +122,11 @@ export default function AuthPage() {
           {/* Logo */}
           <div className="flex flex-col items-center mb-7">
             <VtopiaLogo size="lg" variant="dark" />
-            <div className="text-gray-400 text-sm mt-2">Your next great experience is one step away</div>
+            <div className="text-gray-400 text-sm mt-2">
+              {location.state?.reason === 'save'
+                ? 'Sign in to save experiences to your list'
+                : 'Your next great experience is one step away'}
+            </div>
           </div>
 
           {/* Tabs — pill-shaped */}

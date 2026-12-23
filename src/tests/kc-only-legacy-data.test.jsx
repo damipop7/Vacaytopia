@@ -59,7 +59,9 @@ describe('useWishlist — RLS-hidden listings', () => {
       { experience_id: 'gone', experiences: null },
     ]
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const wrapper = ({ children }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    const wrapper = ({ children }) => (
+      <MemoryRouter><QueryClientProvider client={qc}>{children}</QueryClientProvider></MemoryRouter>
+    )
     const { result } = renderHook(() => useWishlist(), { wrapper })
     await waitFor(() => expect(result.current.wishlist).toHaveLength(1))
     expect(result.current.wishlist[0].id).toBe('kc-1')
