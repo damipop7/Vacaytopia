@@ -179,6 +179,45 @@ describe('BrowsePage', () => {
     expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE)
   })
 
+  it('moving the budget slider or switching category never changes the query', () => {
+    const { container } = renderBrowse()
+    const slider = container.querySelector('input[type="range"]')
+    for (const v of [400, 300, 150, 40]) fireEvent.change(slider, { target: { value: String(v) } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Outdoors' })[0])
+
+    const keys = new Set(recsArgs.map(a => JSON.stringify(a)))
+    expect([...keys]).toEqual([JSON.stringify({ city: 'Kansas City' })])
+  })
+
+  it('filters category and budget in the browser', () => {
+    mockExperiences = [
+      { id: 'a', title: 'Cheap Eats',   category: 'Food & Drink', city: 'Kansas City', price_per_person: 10,   rating: 4, _score: 3 },
+      { id: 'b', title: 'Fancy Dinner', category: 'Food & Drink', city: 'Kansas City', price_per_person: 200,  rating: 4, _score: 2 },
+      { id: 'c', title: 'Trail Walk',   category: 'Outdoors',     city: 'Kansas City', price_per_person: 0,    rating: 4, _score: 1 },
+      { id: 'd', title: 'Mystery Spot', category: 'Outdoors',     city: 'Kansas City', price_per_person: null, rating: 4, _score: 0 },
+    ]
+    const { container } = renderBrowse()
+    const titles = () => screen.getAllByTestId('card').map(c => c.textContent)
+    expect(titles()).toEqual(['Cheap Eats', 'Fancy Dinner', 'Trail Walk', 'Mystery Spot'])
+
+    fireEvent.change(container.querySelector('input[type="range"]'), { target: { value: '50' } })
+    expect(titles()).toEqual(['Cheap Eats', 'Trail Walk'])
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Outdoors' })[0])
+    expect(titles()).toEqual(['Trail Walk'])
+  })
+
+  it('going back to an earlier search starts paging over', () => {
+    renderBrowse()
+    const search = screen.getByLabelText('Search experiences')
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE * 2)
+
+    fireEvent.change(search, { target: { value: 'spot' } })
+    fireEvent.change(search, { target: { value: '' } })
+    expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE)
+  })
+
   it('shows no "Show more" when everything fits on one page', () => {
     mockExperiences = makeExperiences(5)
     renderBrowse()

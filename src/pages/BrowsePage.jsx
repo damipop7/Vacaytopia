@@ -63,11 +63,13 @@ export default function BrowsePage() {
   // "Show more" paging; starts over whenever a filter, sort or search changes
   const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius].join('|')
   const [paging, setPaging] = useState({ key: filterKey, count: BROWSE_PAGE_SIZE })
+  if (paging.key !== filterKey) {
+    // Filters changed: start over (adjusting state during render, so going back
+    // to an earlier filter combination doesn't restore its old depth)
+    setPaging({ key: filterKey, count: BROWSE_PAGE_SIZE })
+  }
   const visibleCount = paging.key === filterKey ? paging.count : BROWSE_PAGE_SIZE
-  const setVisibleCount = next => setPaging(p => ({
-    key: filterKey,
-    count: next(p.key === filterKey ? p.count : BROWSE_PAGE_SIZE),
-  }))
+  const setVisibleCount = next => setPaging(p => ({ key: filterKey, count: next(p.count) }))
   const { weather: todayWeather } = useWeather('kansas-city')
   const todayIsRainy = todayWeather?.[0]?.isRainy ?? false
   const INDOOR_CATS = new Set(['Food & Drink', 'Arts & Culture', 'Nightlife', 'Wellness'])
@@ -91,12 +93,10 @@ export default function BrowsePage() {
   const { user } = useAuthStore()
   const { data: quizData } = useLatestQuiz()
 
-  const { data: experiences = [], isLoading, error } = useRecommendations({
-    city,
-    category:  category !== 'all' ? category : undefined,
-    maxBudget: budget,
-    // no limit: score and filter every KC listing, then render a page at a time
-  })
+  // Fetch the whole catalogue once (no limit, no category/budget in the query):
+  // filtering happens below, so moving the budget slider or switching category
+  // never re-downloads ~1,300 listings.
+  const { data: experiences = [], isLoading, error } = useRecommendations({ city })
 
   // "Open now" check using hours JSONB field (populated by enrichment pipeline)
   function isOpenNow(exp) {
@@ -122,6 +122,9 @@ export default function BrowsePage() {
 
   // Client-side search + sort on top of server results
   const filtered = withDistance
+    .filter(e => category === 'all' || e.category === category)
+    // same rule the server query used: under $500, listings without a price are hidden
+    .filter(e => budget >= 500 || (e.price_per_person != null && Number(e.price_per_person) <= budget))
     .filter(e =>
       !search ||
       e.title.toLowerCase().includes(search.toLowerCase()) ||
