@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:live": "vitest run --reporter=verbose src/tests/live",
     "test:e2e": "playwright test",
+    "test:crawl": "playwright test -c playwright.crawl.config.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "vitest run && playwright test"
   },
