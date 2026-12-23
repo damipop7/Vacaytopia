@@ -106,27 +106,56 @@ export function useUserPrefs() {
   return data || { quizAnswers: null, savedIds: [] }
 }
 
+/**
+ * Applies Browse/Home filters to a Supabase experiences query.
+ *
+ * The order is stable (rating, then id) so a limited query returns the best-rated
+ * rows instead of whatever Postgres happens to read first. With no `limit` the
+ * caller fetches every active listing via fetchAllPages, so recommendations,
+ * search and filters see the whole catalogue.
+ */
+export function applyExperienceQuery(query, { city, category, maxBudget, limit } = {}) {
+  let q = query.eq('is_active', true)
+  if (city && city !== 'all')          q = q.eq('city', city)
+  if (category && category !== 'all')  q = q.eq('category', category)
+  if (maxBudget && maxBudget < 500)    q = q.lte('price_per_person', maxBudget)
+  q = q.order('rating', { ascending: false, nullsFirst: false }).order('id', { ascending: true })
+  if (limit) q = q.limit(limit)
+  return q
+}
+
+/** PostgREST returns at most this many rows per request (KC has ~1,300 listings). */
+export const MAX_ROWS_PER_REQUEST = 1000
+
+/**
+ * Runs `makeQuery()` page by page with .range() until a short page comes back.
+ * `makeQuery` must build a fresh query each time (Supabase builders run once).
+ */
+export async function fetchAllPages(makeQuery, pageSize = MAX_ROWS_PER_REQUEST) {
+  const rows = []
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await makeQuery().range(from, from + pageSize - 1)
+    if (error) throw error
+    const page = data || []
+    rows.push(...page)
+    if (page.length < pageSize) return rows
+  }
+}
+
 export function useRecommendations(filters = {}) {
-  const { city, category, maxBudget, limit = 20 } = filters
+  const { city, category, maxBudget, limit } = filters
   // Separate query for user data so it doesn't bust the experiences cache
   const userData = useUserPrefs()
 
   const experiencesQuery = useQuery({
     queryKey: ['experiences', city, category, maxBudget, limit],
     queryFn: async () => {
-      let query = supabase
-        .from('experiences')
-        .select('*')
-        .eq('is_active', true)
-
-      if (city && city !== 'all')          query = query.eq('city', city)
-      if (category && category !== 'all')  query = query.eq('category', category)
-      if (maxBudget && maxBudget < 500)    query = query.lte('price_per_person', maxBudget)
-
-      // Fetch exactly what we need — no over-fetching
-      query = query.limit(limit)
-
-      const { data, error } = await query
+      const makeQuery = () => applyExperienceQuery(
+        supabase.from('experiences').select('*'),
+        { city, category, maxBudget, limit },
+      )
+      if (!limit) return fetchAllPages(makeQuery)
+      const { data, error } = await makeQuery()
       if (error) throw error
       return data || []
     },
