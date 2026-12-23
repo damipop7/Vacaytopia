@@ -1,0 +1,604 @@
+{
+  "generated_at": "2026-12-22T18:16:11.910Z",
+  "feeds": [
+    {
+      "name": "Kansas City Magazine",
+      "url": "https://kansascitymag.com/feed/",
+      "articles": 10
+    },
+    {
+      "name": "The Pitch (Food & Drink)",
+      "url": "https://www.thepitchkc.com/category/food-drink/feed/",
+      "articles": 10
+    },
+    {
+      "name": "KCUR Food & Drink",
+      "url": "https://www.kcur.org/food.rss",
+      "articles": 10
+    },
+    {
+      "name": "Visit KC blog",
+      "url": "https://www.visitkc.com/blog/feed/",
+      "articles": 10
+    },
+    {
+      "name": "Flatland",
+      "url": "https://flatlandkc.org/feed/",
+      "articles": 5
+    },
+    {
+      "name": "IN Kansas City",
+      "url": "https://www.inkansascity.com/feed/",
+      "articles": 10
+    },
+    {
+      "name": "Here Kansas City",
+      "url": "https://www.herekansascity.com/feed/",
+      "articles": 10
+    }
+  ],
+  "mentions": [
+    {
+      "id": "78b67aa2-4f45-4bf7-8cd1-f86fc75aeebb",
+      "title": "Bay Boy Specialty Sandwiches",
+      "count": 2,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        },
+        {
+          "title": "Eat This Now: Kimchi bacon burrito at Chingu Coffee",
+          "link": "https://www.thepitchkc.com/eat-this-now-kimchi-bacon-burrito-at-chingu-coffee/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "fe5654d8-79ec-4b12-8c9d-a6580bbde217",
+      "title": "Country Club Plaza",
+      "count": 2,
+      "articles": [
+        {
+          "title": "5 Restaurants for Cozy Holiday Dinners in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/cozy-holiday-dinner-in-kansas-city/",
+          "feed": "IN Kansas City"
+        },
+        {
+          "title": "This Weekend in Kansas City: December 11–13",
+          "link": "https://www.inkansascity.com/events-photos/this-week/this-weekend-in-kansas-city-december-11-13/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "8238a039-052d-4771-b3fd-3254f13033b0",
+      "title": "Disco Burger",
+      "count": 2,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        },
+        {
+          "title": "Mise en Place: Greta Gunderson created Something Good",
+          "link": "https://www.thepitchkc.com/mise-en-place-greta-gunderson-created-something-good/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "3c98c5f0-5b87-40f4-9983-086e225be77e",
+      "title": "Holladay Distillery",
+      "count": 2,
+      "articles": [
+        {
+          "title": "Historic bourbon site Holladay Distillery offers scenic tours of a liquor love letter",
+          "link": "https://www.thepitchkc.com/holladay-distillery-offers-scenic-tours-of-their-historic-bourbon-site/",
+          "feed": "The Pitch (Food & Drink)"
+        },
+        {
+          "title": "KC Sipps: Bittersweet closures this month, plus a limited-time #95 French dip from Chris Jones",
+          "link": "https://www.thepitchkc.com/kc-sipps-bittersweet-closures-this-month-plus-a-new-95-french-dip-from-chris-jones/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "f151f468-2898-4362-b57e-f311609f469f",
+      "title": "Italian Sausage Co.",
+      "count": 2,
+      "articles": [
+        {
+          "title": "Mise en Place: Greta Gunderson created Something Good",
+          "link": "https://www.thepitchkc.com/mise-en-place-greta-gunderson-created-something-good/",
+          "feed": "The Pitch (Food & Drink)"
+        },
+        {
+          "title": "KC Sipps: Bittersweet closures this month, plus a limited-time #95 French dip from Chris Jones",
+          "link": "https://www.thepitchkc.com/kc-sipps-bittersweet-closures-this-month-plus-a-new-95-french-dip-from-chris-jones/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "6289fec5-4226-440a-8b02-0d836b9c1a81",
+      "title": "Kansas City Symphony",
+      "count": 2,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        },
+        {
+          "title": "This Weekend in Kansas City: December 18–20",
+          "link": "https://www.inkansascity.com/events-photos/this-week/this-weekend-in-kansas-city-december-18-20/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "274368a6-26e3-41d8-b367-378c25c87f5e",
+      "title": "The Museum of Kansas City",
+      "count": 2,
+      "articles": [
+        {
+          "title": "6 Top Sledding Spots in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/sledding-spots-kansas-city/",
+          "feed": "IN Kansas City"
+        },
+        {
+          "title": "No Coat, No Problem: 6 Unique Indoor Activities in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/indoor-activities-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "16ceaef0-eb54-4e57-a4e3-461063a79893",
+      "title": "Art Garden KC",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "56a28897-1cc9-4c32-b5a1-35db41453ca9",
+      "title": "Boulevard Brewing Beer Hall",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "6e488731-6f1e-4dc3-82b4-845101189c2d",
+      "title": "Boulevard Brewing Company",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "583ec484-c7c3-434b-905d-c3bfc32ebfa0",
+      "title": "Brookside Park",
+      "count": 1,
+      "articles": [
+        {
+          "title": "6 Top Sledding Spots in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/sledding-spots-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "b14e7378-a485-4daa-b505-e91f5ee8a632",
+      "title": "Café Ollama",
+      "count": 1,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "9b5c8a76-d08e-48b2-a783-9bb2f8f1d4d5",
+      "title": "Casual Animal Brewing Co",
+      "count": 1,
+      "articles": [
+        {
+          "title": "7 Must-Try Food and Drink Flights in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/food-drink-flights-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "21a24c75-f3f7-4630-a6b1-4f47c008364a",
+      "title": "Chingu Coffee",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Eat This Now: Kimchi bacon burrito at Chingu Coffee",
+          "link": "https://www.thepitchkc.com/eat-this-now-kimchi-bacon-burrito-at-chingu-coffee/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "e6ad866e-b335-4277-b9ea-545458a2e7eb",
+      "title": "City Market",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "7f185148-8961-4f45-bae3-1c27133e1c60",
+      "title": "Conductor Club",
+      "count": 1,
+      "articles": [
+        {
+          "title": "5 Restaurants for Cozy Holiday Dinners in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/cozy-holiday-dinner-in-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "355b7e3c-5f88-4611-9a61-4bef1c3acb42",
+      "title": "Crown Center",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "0975eec9-e9ce-4658-85a6-a05a0bd78b0f",
+      "title": "Earl's Premier",
+      "count": 1,
+      "articles": [
+        {
+          "title": "2026 Top Stories: This family-owned coffee shop is almost as much of a destination as its neighbor, Shawnee Mission Park",
+          "link": "https://www.thepitchkc.com/2026-top-stories-this-family-owned-coffee-shop-is-almost-as-much-of-a-destination-as-its-neighbor-shawnee-mission-park/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "9e285649-b22c-4046-9c37-8d20b549ce8e",
+      "title": "Hammerhand Coffee",
+      "count": 1,
+      "articles": [
+        {
+          "title": "2026 Top Stories: This family-owned coffee shop is almost as much of a destination as its neighbor, Shawnee Mission Park",
+          "link": "https://www.thepitchkc.com/2026-top-stories-this-family-owned-coffee-shop-is-almost-as-much-of-a-destination-as-its-neighbor-shawnee-mission-park/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "c9c3664e-cd06-4a09-a533-bf6976c77e89",
+      "title": "Iron District",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Dish & Drink KC: Matcha and clubs at The Sourdough Spot, bourbon and burgers at Veritas",
+          "link": "https://www.thepitchkc.com/dish-drink-kc-matcha-and-clubs-at-the-sourdough-spot-bourbon-and-burgers-at-veritas/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "16644a48-c3a7-4ad2-83a8-84b065afee77",
+      "title": "J. Rieger & Co.",
+      "count": 1,
+      "articles": [
+        {
+          "title": "This Weekend in Kansas City: December 18–20",
+          "link": "https://www.inkansascity.com/events-photos/this-week/this-weekend-in-kansas-city-december-18-20/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "6db11407-8dfd-405c-81c7-10624dedf154",
+      "title": "Kansas City Ballet",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Fourteen Things To Do In KC This Weekend, December 17—20",
+          "link": "https://kansascitymag.com/fourteen-things-to-do-in-kc-this-weekend-december-17-20/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "f52dfa18-6669-4a23-a82e-cb4d293133f6",
+      "title": "Kemper Museum of Contemporary Art",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Moonlit Magic at Kemper Museum ArtSmash 2026",
+          "link": "https://kansascitymag.com/moonlit-magic-at-kemper-museum-artsmash-2026/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "id": "94eec90a-b491-47e7-b145-fcfe9d36502a",
+      "title": "Lenexa Public Market",
+      "count": 1,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "bfb2c11a-9606-4a56-8542-310d44cdb9ad",
+      "title": "Lidia’s",
+      "count": 1,
+      "articles": [
+        {
+          "title": "5 Restaurants for Cozy Holiday Dinners in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/cozy-holiday-dinner-in-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "d6449cd1-eb23-4f07-940d-30c7935cb9e9",
+      "title": "Loose Park",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Wreathed in Holiday Spirit",
+          "link": "https://www.inkansascity.com/home-design/decor/wreathed-in-holiday-spirit/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "faa46e55-5fc0-4886-a183-ab5cfbd8bd9c",
+      "title": "National WWI Museum and Memorial",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Kansas City’s National WWI Museum Celebrates 100 Years of History",
+          "link": "https://www.visitkc.com/blog/kansas-citys-national-wwi-museum-celebrates-100-years-of-history/",
+          "feed": "Visit KC blog"
+        }
+      ]
+    },
+    {
+      "id": "8276ac8b-05e7-4615-bb1f-218c8d7c97fa",
+      "title": "Northeast Pizza",
+      "count": 1,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "b7530995-bf55-4887-9335-54c291d0440b",
+      "title": "PeachTree Cafeteria",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Kansas City's PeachTree Cafeteria passes to a third generation but keeps community dedication",
+          "link": "https://www.kcur.org/arts-life/2026-11-29/peachtree-cafeteria-kansas-city-soul-food",
+          "feed": "KCUR Food & Drink"
+        }
+      ]
+    },
+    {
+      "id": "c2f96f49-07f5-48ca-9b0a-3f3c402457ff",
+      "title": "Pierpont's at Union Station",
+      "count": 1,
+      "articles": [
+        {
+          "title": "5 Restaurants for Cozy Holiday Dinners in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/cozy-holiday-dinner-in-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "0e559264-5ce0-4608-95c3-5d6707a459f8",
+      "title": "Pizza Tascio",
+      "count": 1,
+      "articles": [
+        {
+          "title": "KC Sipps: My most-visited restaurants of 2026, plus a new bar in a 100+ year-old downtown building",
+          "link": "https://www.thepitchkc.com/kc-sipps-my-most-visited-restaurants-of-2026-plus-a-new-bar-in-a-100-year-old-downtown-building/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "4e5e3b05-1817-451a-9ea6-55bf3a77a82f",
+      "title": "THE BLACK BOX",
+      "count": 1,
+      "articles": [
+        {
+          "title": "This Weekend in Kansas City: December 18–20",
+          "link": "https://www.inkansascity.com/events-photos/this-week/this-weekend-in-kansas-city-december-18-20/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "a6b07e2b-d833-4dba-82ad-a4080c0cc09d",
+      "title": "The National Museum of Toys and Miniatures",
+      "count": 1,
+      "articles": [
+        {
+          "title": "No Coat, No Problem: 6 Unique Indoor Activities in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/indoor-activities-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "4a06f2d4-4b14-4c0d-aedb-1050503bd3d8",
+      "title": "The Nelson-Atkins Museum of Art",
+      "count": 1,
+      "articles": [
+        {
+          "title": "This Weekend in Kansas City: December 18–20",
+          "link": "https://www.inkansascity.com/events-photos/this-week/this-weekend-in-kansas-city-december-18-20/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "id": "00129449-f11a-4da9-bdbf-5b6a6fb1bb3e",
+      "title": "The Sourdough Spot",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Dish & Drink KC: Matcha and clubs at The Sourdough Spot, bourbon and burgers at Veritas",
+          "link": "https://www.thepitchkc.com/dish-drink-kc-matcha-and-clubs-at-the-sourdough-spot-bourbon-and-burgers-at-veritas/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "110f6f05-f8ce-487b-9149-b22ff90e502d",
+      "title": "The Stilwell",
+      "count": 1,
+      "articles": [
+        {
+          "title": "KC Sipps: Bittersweet closures this month, plus a limited-time #95 French dip from Chris Jones",
+          "link": "https://www.thepitchkc.com/kc-sipps-bittersweet-closures-this-month-plus-a-new-95-french-dip-from-chris-jones/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "id": "528aee40-c386-4092-b111-166a543f7ef2",
+      "title": "Vita’s Place",
+      "count": 1,
+      "articles": [
+        {
+          "title": "2026 Top Stories: This family-owned coffee shop is almost as much of a destination as its neighbor, Shawnee Mission Park",
+          "link": "https://www.thepitchkc.com/2026-top-stories-this-family-owned-coffee-shop-is-almost-as-much-of-a-destination-as-its-neighbor-shawnee-mission-park/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Coffee and Hangout",
+      "count": 2,
+      "articles": [
+        {
+          "title": "No Coat, No Problem: 6 Unique Indoor Activities in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/indoor-activities-kansas-city/",
+          "feed": "IN Kansas City"
+        },
+        {
+          "title": "7 Must-Try Food and Drink Flights in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/food-drink-flights-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "name": "Frost Frozen Bar",
+      "count": 2,
+      "articles": [
+        {
+          "title": "Not Your Mother’s Book Club: Forget dusty reading lists and obligatory discussions, KC’s book clubs are rewriting the rules",
+          "link": "https://kansascitymag.com/not-your-mothers-book-club-forget-dusty-reading-lists-and-obligatory-discussions-kcs-book-clubs-are-rewriting-the-rules/",
+          "feed": "Kansas City Magazine"
+        },
+        {
+          "title": "7 Must-Try Food and Drink Flights in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/food-drink-flights-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "name": "Jinkies",
+      "count": 2,
+      "articles": [
+        {
+          "title": "No Coat, No Problem: 6 Unique Indoor Activities in Kansas City",
+          "link": "https://www.inkansascity.com/innovators-influencers/local-news/indoor-activities-kansas-city/",
+          "feed": "IN Kansas City"
+        },
+        {
+          "title": "7 Must-Try Food and Drink Flights in Kansas City",
+          "link": "https://www.inkansascity.com/eat-drink/restaurants/food-drink-flights-kansas-city/",
+          "feed": "IN Kansas City"
+        }
+      ]
+    },
+    {
+      "name": "Croissant Couture",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Croissant Couture",
+          "link": "https://kansascitymag.com/croissant-couture/",
+          "feed": "Kansas City Magazine"
+        }
+      ]
+    },
+    {
+      "name": "Greta Gunderson",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Mise en Place: Greta Gunderson created Something Good",
+          "link": "https://www.thepitchkc.com/mise-en-place-greta-gunderson-created-something-good/",
+          "feed": "The Pitch (Food & Drink)"
+        }
+      ]
+    },
+    {
+      "name": "Point & Flat BBQ",
+      "count": 1,
+      "articles": [
+        {
+          "title": "Point & Flat BBQ, a popular Kansas City food truck, opening Lenexa restaurant: 'Time to graduate'",
+          "link": "https://www.kcur.org/arts-life/2026-12-06/point-flat-bbq-kansas-city-lenexa-restaurant",
+          "feed": "KCUR Food & Drink"
+        }
+      ]
+    }
+  ]
+}
