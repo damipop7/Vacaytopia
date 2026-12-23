@@ -5,6 +5,8 @@ import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
 import { useAuthStore } from '../store/authStore'
 import { useNearMe } from '../hooks/useNearMe'
+import { useNaturalSearch } from '../hooks/useNaturalSearch'
+import { describeNlFilters, looksLikeNaturalLanguage } from '../lib/nlSearch'
 import { useWeather } from '../hooks/useWeather'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
@@ -12,7 +14,7 @@ import CollapsibleSection from '../components/ui/CollapsibleSection'
 import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
-import { Clock, SlidersHorizontal, X, Navigation, Box } from 'lucide-react'
+import { Clock, SlidersHorizontal, X, Navigation, Box, Sparkles } from 'lucide-react'
 
 
 const CATEGORIES = [
@@ -96,7 +98,29 @@ export default function BrowsePage() {
   // Fetch the whole catalogue once (no limit, no category/budget in the query):
   // filtering happens below, so moving the budget slider or switching category
   // never re-downloads ~1,300 listings.
-  const { data: experiences = [], isLoading, error } = useRecommendations({ city })
+  const { data: experiences = [], isLoading: baseLoading, error } = useRecommendations({ city })
+
+  // Natural-language search ("cheap date night with live music") queries every
+  // listing server-side and replaces the base results until cleared.
+  const nl = useNaturalSearch(city)
+  const isLoading = baseLoading || nl.status === 'loading'
+  const source = nl.active ? nl.results : experiences
+
+  function submitSearch(e) {
+    e.preventDefault()
+    const q = search.trim()
+    if (!q) { nl.clear(); return }
+    if (looksLikeNaturalLanguage(q)) {
+      setCategory('all')
+      setBudget(500)
+      nl.run(q).then(filters => { if (filters?.open_now) setOpenNow(true) })
+    }
+  }
+
+  function clearNaturalSearch() {
+    nl.clear()
+    setSearch('')
+  }
 
   // "Open now" check using hours JSONB field (populated by enrichment pipeline)
   function isOpenNow(exp) {
@@ -113,7 +137,7 @@ export default function BrowsePage() {
   }
 
   // Attach distance to each experience when Near Me is active
-  const withDistance = experiences.map(exp => {
+  const withDistance = source.map(exp => {
     if (!nearMeActive || !nearCoords || exp.lat == null || exp.lng == null) {
       return { ...exp, _distMi: null }
     }
@@ -126,6 +150,7 @@ export default function BrowsePage() {
     // same rule the server query used: under $500, listings without a price are hidden
     .filter(e => budget >= 500 || (e.price_per_person != null && Number(e.price_per_person) <= budget))
     .filter(e =>
+      nl.active || // NL results are already matched server-side
       !search ||
       e.title.toLowerCase().includes(search.toLowerCase()) ||
       e.city.toLowerCase().includes(search.toLowerCase())
@@ -147,12 +172,13 @@ export default function BrowsePage() {
       if (sort === 'Price ↑')   return a.price_per_person - b.price_per_person
       if (sort === 'Price ↓')   return b.price_per_person - a.price_per_person
       if (sort === 'Top Rated') return b.rating - a.rating
+      if (nl.active)            return (b._nlScore ?? 0) - (a._nlScore ?? 0) // best NL match first
       return (b._score ?? 0) - (a._score ?? 0) // Recommended = by score
     })
 
   // IDs shown in "Personalized for you" — excluded from main grid to avoid duplicates
   let personalizedIds = new Set()
-  if (user && quizData?.interests?.length && !isLoading) {
+  if (user && quizData?.interests?.length && !isLoading && !nl.active) {
     const catMap = { food: 'Food & Drink', outdoors: 'Outdoors', nightlife: 'Nightlife', sports: 'Sports', arts: 'Arts & Culture', wellness: 'Wellness' }
     const interestCats = new Set(quizData.interests.map(i => catMap[i]).filter(Boolean))
     experiences.filter(e => interestCats.has(e.category)).slice(0, 6).forEach(e => personalizedIds.add(e.id))
@@ -446,18 +472,59 @@ export default function BrowsePage() {
             >
               <Box size={13} aria-hidden="true" /> 3D Map
             </Link>
-            <div className="relative">
+            <form className="relative" onSubmit={submitSearch} role="search">
               <input
-                type="text"
-                placeholder="Search experiences..."
+                type="search"
+                placeholder='Try "cheap date night with live music"'
                 value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="input-field text-sm w-full md:w-56"
-                aria-label="Search experiences"
+                onChange={e => {
+                  setSearch(e.target.value)
+                  if (!e.target.value) nl.clear()
+                }}
+                className="input-field text-sm w-full md:w-72 pr-9"
+                aria-label="Search experiences — type a name, or describe what you want and press Enter"
+                maxLength={200}
               />
-            </div>
+              <button
+                type="submit"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-blue-brand/60 hover:text-blue-brand"
+                aria-label="Search with AI"
+                title="Describe what you want and press Enter"
+              >
+                <Sparkles size={16} aria-hidden="true" />
+              </button>
+            </form>
           </div>
         </div>
+
+        {/* Natural-language search — how the sentence was read, with a way out */}
+        {nl.active && (
+          <div className="mb-4 bg-blue-tint border border-blue-brand/15 rounded-card px-4 py-3 flex flex-wrap items-center gap-2" aria-live="polite" data-testid="nl-search-banner">
+            <Sparkles size={15} className="text-blue-brand flex-shrink-0" aria-hidden="true" />
+            {nl.status === 'loading' ? (
+              <span className="text-sm text-blue-brand">Reading “{nl.query}”…</span>
+            ) : nl.status === 'error' ? (
+              <span className="text-sm text-red-600">Search failed. Try again or browse below.</span>
+            ) : (
+              <>
+                <span className="text-sm font-semibold text-[#0D1B3E]">
+                  {nl.filters?.summary || `Results for “${nl.query}”`}
+                </span>
+                {describeNlFilters(nl.filters).map(chip => (
+                  <span key={chip} className="text-[11px] font-semibold bg-white text-blue-brand px-2.5 py-1 rounded-pill border border-blue-brand/15">
+                    {chip}
+                  </span>
+                ))}
+                {nl.source === 'local' && (
+                  <span className="text-[11px] text-gray-400">quick match</span>
+                )}
+              </>
+            )}
+            <button type="button" onClick={clearNaturalSearch} className="ml-auto text-xs font-semibold text-blue-brand hover:underline flex items-center gap-1">
+              <X size={13} aria-hidden="true" /> Clear
+            </button>
+          </div>
+        )}
 
         {/* Today's weather context bar — light strip above results */}
         {todayWeather?.[0] && (
@@ -479,7 +546,7 @@ export default function BrowsePage() {
         )}
 
         {/* Personalized for you — shown when user has saved interests */}
-        {user && quizData?.interests?.length > 0 && !isLoading && experiences.length > 0 && (() => {
+        {user && quizData?.interests?.length > 0 && !isLoading && !nl.active && experiences.length > 0 && (() => {
           const interestLabelMap = Object.fromEntries(QUIZ_INTERESTS.map(i => [i.id, { label: i.label, emoji: i.emoji }]))
           const categoryMap = { food: 'Food & Drink', outdoors: 'Outdoors', nightlife: 'Nightlife', sports: 'Sports', arts: 'Arts & Culture', wellness: 'Wellness' }
           const interestCategories = new Set(quizData.interests.map(i => categoryMap[i]).filter(Boolean))
@@ -599,7 +666,7 @@ export default function BrowsePage() {
             </div>
             <button
               onClick={() => {
-                if (nearMeActive) { setRadius(null) } else { setCategory('all'); setBudget(500); setSearch('') }
+                if (nearMeActive) { setRadius(null) } else { setCategory('all'); setBudget(500); setSearch(''); nl.clear() }
               }}
               className="btn-primary text-sm"
             >
