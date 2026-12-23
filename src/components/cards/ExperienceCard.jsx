@@ -255,18 +255,18 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
         {is_sponsored && (
-          <div className="absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">
+          <div className="pointer-events-none absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">
             ✦ Sponsored
           </div>
         )}
 
         {distMi !== null ? (
-          <div className="absolute bottom-2 left-2 bg-white/90 text-blue-brand text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-brand/20 z-10 flex items-center gap-1">
+          <div className="pointer-events-none absolute bottom-2 left-2 bg-white/90 text-blue-brand text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-brand/20 z-10 flex items-center gap-1">
             <Navigation size={9} aria-hidden="true" />
             {walkMinutes(distMi) ? `${walkMinutes(distMi)} min walk` : formatDistance(distMi)}
           </div>
         ) : isForYou && !is_sponsored ? (
-          <div className="absolute bottom-2 left-2 bg-gold-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
+          <div className="pointer-events-none absolute bottom-2 left-2 bg-gold-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
             ✨ For You
           </div>
         ) : null}
@@ -297,7 +297,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         <h3 className="font-display font-bold text-base text-[#0D1B3E] mb-1 leading-snug line-clamp-2 group-hover:text-blue-brand transition-colors">
           <Link
             to={`/experience/${id}`}
-            className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-blue-brand focus-visible:after:rounded-card"
+            className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-brand focus-visible:after:rounded-card"
           >
             {title}
           </Link>

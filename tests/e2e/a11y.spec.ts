@@ -69,3 +69,32 @@ test('become a guide: the round photo picker is a labelled button', async ({ pag
   await page.goto('/become-a-guide')
   await expect(page.getByRole('button', { name: 'Choose a profile photo' })).toBeVisible({ timeout: 10_000 })
 })
+
+test('every spot on a card is either the listing link, the heart or the booking link', async ({ page }) => {
+  await page.goto('/browse')
+  const card = page.locator('.card:has(h3)').first()
+  await expect(card).toBeVisible({ timeout: 15_000 })
+  const dead = await card.evaluate(el => {
+    el.scrollIntoView({ block: 'center' })
+    const r = el.getBoundingClientRect()
+    const misses: string[] = []
+    for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {
+      const x = r.x + (r.width * i) / 6, y = r.y + (r.height * j) / 6
+      const hit = document.elementFromPoint(x, y)
+      if (!hit?.closest('a, button')) misses.push(`${Math.round(x)},${Math.round(y)} <${hit?.tagName.toLowerCase()}>`)
+    }
+    return misses
+  })
+  expect(dead).toEqual([])
+})
+
+test('a keyboard-focused card shows a focus ring inside its edges', async ({ page }) => {
+  await page.goto('/browse')
+  const link = page.locator('.card a[href^="/experience/"]').first()
+  await expect(link).toBeVisible({ timeout: 15_000 })
+  await link.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab') // focus-visible needs keyboard focus
+  const ring = await link.evaluate(el => getComputedStyle(el, '::after').boxShadow)
+  expect(ring).toContain('inset')
+})
