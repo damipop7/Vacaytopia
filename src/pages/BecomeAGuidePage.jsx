@@ -178,15 +178,17 @@ export default function BecomeAGuidePage() {
               <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">Profile photo</h2>
               <p className="text-xs text-gray-400 mb-4">Optional — helps visitors and our team put a face to the name.</p>
               <div className="flex items-center gap-4">
-                <div
+                <button
+                  type="button"
                   onClick={() => fileRef.current?.click()}
+                  aria-label={form.photo ? 'Change profile photo' : 'Choose a profile photo'}
                   className="w-20 h-20 rounded-full border-2 border-dashed border-blue-brand/25 flex items-center justify-center cursor-pointer hover:border-blue-brand hover:bg-blue-tint transition-all overflow-hidden flex-shrink-0"
                 >
                   {form.photoPreview
-                    ? <img src={form.photoPreview} alt="Preview" className="w-full h-full object-cover" />
-                    : <span className="text-2xl">📷</span>
+                    ? <img src={form.photoPreview} alt="" className="w-full h-full object-cover" />
+                    : <span className="text-2xl" aria-hidden="true">📷</span>
                   }
-                </div>
+                </button>
                 <div>
                   <button type="button" onClick={() => fileRef.current?.click()} className="btn-outline text-xs px-4 py-2">
                     {form.photo ? 'Change photo' : 'Upload photo'}

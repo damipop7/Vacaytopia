@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useWishlist } from '../../hooks/useWishlist'
 import { Heart, MapPin, Clock, Star, ExternalLink, Navigation } from 'lucide-react'
 import { viatorSearchUrl, openTableUrl } from '../../lib/affiliates.config'
@@ -200,7 +200,6 @@ export function PriceTier({ tier, className = '' }) {
 export { PHOTOS, FALLBACK_PHOTOS, GRADIENTS, CATEGORY_STYLES, getPhotoUrl, getCategoryFallbackUrl }
 
 export default function ExperienceCard({ experience, showForYou = false, distanceMi: distMi = null }) {
-  const navigate = useNavigate()
   const { isSaved, toggleSave, isSaving } = useWishlist()
 
   if (!experience) return null
@@ -232,10 +231,10 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
       : null
 
   return (
-    <div
-      className="card cursor-pointer overflow-hidden group"
-      onClick={() => navigate(`/experience/${id}`)}
-    >
+    // The whole card opens the listing through the title's link, stretched over the card
+    // (after:inset-0), so it works with a keyboard, a screen reader and middle-click.
+    // The heart and the booking link sit above it (z-10).
+    <div className="card relative overflow-hidden group">
       <div className={`relative h-44 bg-gradient-to-br ${gradient} overflow-hidden`}>
         <img
           src={photoUrl}
@@ -256,18 +255,18 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
         {is_sponsored && (
-          <div className="absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">
+          <div className="pointer-events-none absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">
             ✦ Sponsored
           </div>
         )}
 
         {distMi !== null ? (
-          <div className="absolute bottom-2 left-2 bg-white/90 text-blue-brand text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-brand/20 z-10 flex items-center gap-1">
+          <div className="pointer-events-none absolute bottom-2 left-2 bg-white/90 text-blue-brand text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-brand/20 z-10 flex items-center gap-1">
             <Navigation size={9} aria-hidden="true" />
             {walkMinutes(distMi) ? `${walkMinutes(distMi)} min walk` : formatDistance(distMi)}
           </div>
         ) : isForYou && !is_sponsored ? (
-          <div className="absolute bottom-2 left-2 bg-gold-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
+          <div className="pointer-events-none absolute bottom-2 left-2 bg-gold-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
             ✨ For You
           </div>
         ) : null}
@@ -296,7 +295,12 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         <span className={`tag-category ${catStyle} mb-2`}>{category}</span>
 
         <h3 className="font-display font-bold text-base text-[#0D1B3E] mb-1 leading-snug line-clamp-2 group-hover:text-blue-brand transition-colors">
-          {title}
+          <Link
+            to={`/experience/${id}`}
+            className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-brand focus-visible:after:rounded-card"
+          >
+            {title}
+          </Link>
         </h3>
 
         <div className="text-xs text-gray-400 mb-3 flex items-center gap-1.5 flex-wrap">
@@ -345,12 +349,12 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={experience.experience_type === 'restaurant_reserve' ? 'Reserve on OpenTable' : 'Book on Viator'}
-                className="text-gray-400 hover:text-blue-brand transition-colors"
+                className="relative z-10 text-gray-400 hover:text-blue-brand transition-colors"
               >
                 <ExternalLink size={13} aria-hidden="true" />
               </a>
             )}
-            <span className="text-sm text-blue-brand hover:text-blue-600 font-medium transition-colors flex items-center gap-0.5">
+            <span aria-hidden="true" className="text-sm text-blue-brand group-hover:text-blue-600 font-medium transition-colors flex items-center gap-0.5">
               View details →
             </span>
           </div>

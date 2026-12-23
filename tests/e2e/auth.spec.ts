@@ -9,9 +9,9 @@ test.describe('Auth page', () => {
 
   test('has a sign-in submit button', async ({ page }) => {
     await page.goto('/auth')
-    await expect(
-      page.getByRole('button', { name: /sign in|log in|continue/i })
-    ).toBeVisible({ timeout: 8_000 })
+    // the top tab switches to sign-in; the submit button then reads "Sign in →"
+    await page.getByRole('button', { name: 'Sign in', exact: true }).first().click()
+    await expect(page.getByRole('button', { name: 'Sign in →' })).toBeVisible({ timeout: 8_000 })
   })
 
   test('has Google sign-in button container', async ({ page }) => {
@@ -24,9 +24,10 @@ test.describe('Auth page', () => {
 
   test('shows error message when sign-in fails with bad credentials', async ({ page }) => {
     await page.goto('/auth')
+    await page.getByRole('button', { name: 'Sign in', exact: true }).first().click()
     await page.fill('input[type="email"]', 'notreal@example.com')
     await page.fill('input[type="password"]', 'wrongpassword123')
-    await page.getByRole('button', { name: /sign in|log in|continue/i }).click()
+    await page.getByRole('button', { name: 'Sign in →' }).click()
     // Must stay on auth page (not navigate away on failure)
     await expect(page).toHaveURL(/\/auth/, { timeout: 8_000 })
   })
