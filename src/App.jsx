@@ -11,6 +11,7 @@ const ExperiencePage   = lazy(() => import('./pages/ExperiencePage'))
 const BookingPage      = lazy(() => import('./pages/BookingPage'))
 const ProfilePage      = lazy(() => import('./pages/ProfilePage'))
 const AuthPage         = lazy(() => import('./pages/AuthPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const GuidePage        = lazy(() => import('./pages/GuidePage'))
 const AuthCallback     = lazy(() => import('./pages/AuthCallback'))
 const NotFoundPage     = lazy(() => import('./pages/NotFoundPage'))
@@ -93,6 +94,7 @@ export default function App() {
 
               <Route path="/auth"          element={<AuthPage />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
 
               {/* ── Authenticated routes ── */}
               <Route element={<ProtectedRoute />}>

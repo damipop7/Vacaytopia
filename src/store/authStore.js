@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 import { getAuthCallbackUrl } from '../lib/appUrl'
+import { getResetRedirectUrl } from '../lib/passwordReset'
 
 export const useAuthStore = create((set, get) => ({
   user:    null,
@@ -24,10 +25,13 @@ export const useAuthStore = create((set, get) => ({
     }
 
     // FIX: store the unsubscribe handle so we don't leak listeners on HMR
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         set({ user: session.user })
-        try { await get().fetchProfile(session.user.id) } catch { /* non-fatal */ }
+        // Deferred: Supabase holds its auth lock while this callback runs, so
+        // calling it back here (fetchProfile → auth.getUser) deadlocked the call
+        // that fired the event — updateUser() for a password reset never returned.
+        setTimeout(() => { get().fetchProfile(session.user.id).catch(() => { /* non-fatal */ }) }, 0)
       } else {
         set({ user: null, profile: null })
       }
@@ -87,6 +91,20 @@ export const useAuthStore = create((set, get) => ({
     })
     if (error) throw error
     return data
+  },
+
+  // Emails a reset link. Supabase answers the same whether or not the account
+  // exists; only rate limits and outages come back as errors.
+  requestPasswordReset: async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: getResetRedirectUrl() })
+    if (error?.status === 429) throw new Error('Too many reset requests. Wait a few minutes and try again.')
+    if (error) throw error
+  },
+
+  // Sets a new password for the signed-in user (the reset link signs them in).
+  updatePassword: async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
   },
 
   // FIX: clear state first so UI updates immediately, then call Supabase
