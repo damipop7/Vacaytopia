@@ -29,7 +29,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 2. `scoreExperience()` (same file) runs client-side scoring — category match (35pt), budget fit (25pt), city match (20pt), travel style (10pt), rating (5pt), saved bonus (5pt).
 3. BrowsePage re-sorts/filters scored results in-component for search, "open now", and sort mode.
 
-**Routing:** All routes in `App.jsx`. The World Cup 2026 pages were removed after the tournament; `/world-cup/*` redirects to `/kansas-city`. Protected routes use `<ProtectedRoute>` (redirects to `/auth`). Admin routes use `<AdminRoute>` (checks `profiles.role = 'admin'`). All 30+ page components are `React.lazy()`-loaded.
+**Routing:** All routes in `App.jsx`. The World Cup 2026 pages were removed after the tournament; `/world-cup/*` redirects to `/kansas-city`. Protected routes use `<ProtectedRoute>` (redirects to `/auth`). Admin routes use `<AdminRoute>` (checks `profiles.role = 'admin'`). Roles: only admins can change `profiles.role` (trigger `protect_profile_role`, migration 034 — the own-row UPDATE policy used to let anyone make themselves admin). Admin → Users uses `updateUserRole()` / `deleteUser()` from `src/lib/adminUsers.js`, which report failures; RLS-filtered updates return no error, so never assume an update saved without checking the returned rows. All 30+ page components are `React.lazy()`-loaded.
 
 **Supabase edge functions** live in `supabase/functions/` (Deno runtime):
 - `generate-itinerary` — calls Claude Haiku; requires user JWT (not anon key)
