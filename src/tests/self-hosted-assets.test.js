@@ -29,8 +29,8 @@ describe('self-hosted assets', () => {
 
   it('the globe uses the bundled earth texture', () => {
     const globe = readFileSync(join(ROOT, 'src/components/ui/VtopiaGlobe.jsx'), 'utf8')
-    expect(globe).toMatch(/import earthTexture from '\.\.\/\.\.\/assets\/earth-blue-marble\.jpg'/)
+    expect(globe).toMatch(/import earthTexture from '\.\.\/\.\.\/assets\/earth-blue-marble\.webp'/)
     expect(globe).toMatch(/globeImageUrl=\{earthTexture\}/)
-    expect(existsSync(join(ROOT, 'src/assets/earth-blue-marble.jpg'))).toBe(true)
+    expect(existsSync(join(ROOT, 'src/assets/earth-blue-marble.webp'))).toBe(true)
   })
 })

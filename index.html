@@ -40,8 +40,11 @@
     <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
     <link rel="preconnect" href="https://accounts.google.com" />
 
-    <!-- Google Fonts (moved from CSS @import to HTML link — removes render-blocking @import) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" />
+    <!-- Google Fonts, loaded without blocking first paint: text draws in the fallback
+         font at once and swaps in (display=swap) when the stylesheet arrives. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" /></noscript>
 
     <!-- JSON-LD: Organization -->
     <script type="application/ld+json">

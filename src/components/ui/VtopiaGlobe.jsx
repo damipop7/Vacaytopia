@@ -4,8 +4,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { prefetchExplore } from '../../hooks/useExploreExperiences'
 import { startHandoff } from '../../lib/handoff'
 // Self-hosted (was unpkg.com: a third-party outage blanked the globe, and its CORS failed on localhost).
-// three-globe's example texture, recompressed 1.46 MB → 0.7 MB at the same 4096×2048.
-import earthTexture from '../../assets/earth-blue-marble.jpg'
+// three-globe's example texture as 2048×1024 WebP (195 KB; was a 697 KB 4096×2048 JPEG) —
+// sharper than the globe is ever drawn on screen.
+import earthTexture from '../../assets/earth-blue-marble.webp'
 
 const GlobeLazy = lazy(() => import('react-globe.gl'))
 
