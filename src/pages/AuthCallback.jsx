@@ -2,17 +2,13 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { ONBOARD_INTERESTS_KEY } from '../lib/appUrl'
+import { isFreshAccount } from '../lib/authFlow'
 import BrandMark from '../components/ui/BrandMark'
-
-function isBrandNewUser(user) {
-  if (!user?.created_at) return false
-  const created = new Date(user.created_at).getTime()
-  return Date.now() - created < 3 * 60 * 1000
-}
 
 function routeAfterAuth(session, navigate) {
   if (!session?.user) return
-  if (isBrandNewUser(session.user)) {
+  // New Google account, or an email sign-up whose confirmation link was just clicked
+  if (isFreshAccount(session.user)) {
     sessionStorage.setItem(ONBOARD_INTERESTS_KEY, '1')
     navigate('/interests', { replace: true })
   } else {

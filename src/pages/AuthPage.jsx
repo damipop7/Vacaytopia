@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { ONBOARD_INTERESTS_KEY } from '../lib/appUrl'
+import { signupOutcome } from '../lib/authFlow'
 import VtopiaLogo from '../components/ui/VtopiaLogo'
 
 export default function AuthPage() {
@@ -13,9 +14,11 @@ export default function AuthPage() {
   const [loading,   setLoading]   = useState(false)
   const [error,     setError]     = useState('')
   const [form,      setForm]      = useState({ firstName:'', lastName:'', email: prefill, password:'' })
+  const [sentTo,    setSentTo]    = useState('')   // email awaiting confirmation
+  const [resendState, setResendState] = useState('idle') // idle | sending | sent
   const googleBtnRef = useRef(null)
 
-  const { signUp, signIn, signInWithIdToken } = useAuthStore()
+  const { signUp, signIn, signInWithIdToken, resendConfirmation } = useAuthStore()
   const authLoading = useAuthStore(s => s.loading)
   const user        = useAuthStore(s => s.user)
   const navigate    = useNavigate()
@@ -98,9 +101,19 @@ export default function AuthPage() {
     setLoading(true)
     try {
       if (tab === 'signup') {
-        await signUp({ email: form.email, password: form.password, firstName: form.firstName, lastName: form.lastName })
-        sessionStorage.setItem(ONBOARD_INTERESTS_KEY, '1')
-        navigate('/interests', { replace: true })
+        const data = await signUp({ email: form.email, password: form.password, firstName: form.firstName, lastName: form.lastName })
+        const outcome = signupOutcome(data)
+        if (outcome === 'signed-in') {
+          sessionStorage.setItem(ONBOARD_INTERESTS_KEY, '1')
+          navigate('/interests', { replace: true })
+        } else if (outcome === 'already-registered') {
+          setTab('login')
+          setError('An account with this email already exists. Sign in instead.')
+        } else {
+          // No session until the emailed link is clicked; /interests would bounce back here
+          setSentTo(form.email)
+          setResendState('idle')
+        }
       } else {
         sessionStorage.removeItem(ONBOARD_INTERESTS_KEY)
         await signIn({ email: form.email, password: form.password })
@@ -111,6 +124,66 @@ export default function AuthPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleResend = async () => {
+    setError('')
+    setResendState('sending')
+    try {
+      await resendConfirmation(sentTo)
+      setResendState('sent')
+    } catch (err) {
+      setResendState('idle')
+      setError(err.message || 'Could not resend the email. Please try again in a minute.')
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-blue-50 via-white to-amber-50/30">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-card border border-blue-brand/10 p-6 md:p-10 shadow-[0_4px_24px_-4px_rgba(3,70,148,0.10)] text-center">
+            <div className="flex justify-center mb-6">
+              <VtopiaLogo size="lg" variant="dark" />
+            </div>
+            <div className="text-4xl mb-3" aria-hidden="true">📬</div>
+            <h1 className="text-xl font-bold text-blue-brand mb-2">Check your inbox</h1>
+            <p className="text-sm text-gray-500 mb-1">We sent a confirmation link to</p>
+            <p className="text-sm font-semibold text-gray-800 mb-4 break-all">{sentTo}</p>
+            <p className="text-sm text-gray-500 mb-6">
+              Click it to finish creating your account. You&apos;ll go straight to a quick
+              quiz that tailors Kansas City picks to you.
+            </p>
+
+            {error && (
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-[9px] px-4 py-2.5 text-sm mb-4">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resendState !== 'idle'}
+              className="btn-outline w-full text-sm mb-3 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {resendState === 'sending' ? 'Sending…' : resendState === 'sent' ? 'Sent. Check your inbox again' : 'Resend the email'}
+            </button>
+            <p className="text-xs text-gray-400">
+              Not there? Check spam, or{' '}
+              <button
+                type="button"
+                onClick={() => { setSentTo(''); setError(''); setForm(f => ({ ...f, password: '' })) }}
+                className="text-blue-brand font-semibold"
+              >
+                use a different email
+              </button>
+              .
+            </p>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
