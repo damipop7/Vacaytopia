@@ -175,7 +175,7 @@ export default function ItineraryView() {
       .from("itineraries")
       .select("*")
       .eq("id", id)
-      .single();
+      .maybeSingle(); // unknown id → null, not a 406
     if (error || !data) { setStatus("error"); return; }
     setRecord(data);
     setStatus("success");

@@ -49,7 +49,7 @@ export function useTrip(tripId) {
           )
         `)
         .eq('id', tripId)
-        .single()
+        .maybeSingle() // unknown id → null, not a 406 + retries
       if (error) throw error
       return data
     },
@@ -70,7 +70,10 @@ export function useTripByToken(shareToken) {
           trip_members ( id, display_name, avatar_color, role )
         `)
         .eq('share_token', shareToken)
-        .single()
+        // maybeSingle: an unknown or revoked invite is "no trip", not an error.
+        // .single() made Supabase answer 406 and React Query retry 3 times
+        // before the page could say "Trip not found".
+        .maybeSingle()
       if (error) throw error
       return data
     },

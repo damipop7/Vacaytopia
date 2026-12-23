@@ -14,7 +14,7 @@ export default function GuidePage() {
         .from('guides')
         .select(`*, experiences(*)`)
         .eq('id', id)
-        .single()
+        .maybeSingle() // unknown id → null ("not found"), not a 406 + retries
       if (error) throw error
       return data
     },
@@ -22,7 +22,13 @@ export default function GuidePage() {
   })
 
   if (isLoading) return <div className="min-h-screen flex items-center justify-center" style={{background:'var(--bg)'}}><div className="text-blue-brand font-display font-bold">Loading guide...</div></div>
-  if (!guide) return <div className="min-h-screen flex items-center justify-center"><button onClick={() => navigate('/browse')} className="btn-primary">Back to Browse</button></div>
+  if (!guide) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+      <h1 className="font-display font-bold text-xl text-[#0D1B3E]">Guide not found</h1>
+      <p className="text-gray-500 text-sm">This guide may have left Vtopia, or the link is wrong.</p>
+      <button onClick={() => navigate('/browse')} className="btn-primary">Back to Browse</button>
+    </div>
+  )
 
   const initials = `${guide.first_name?.[0]??''}${guide.last_name?.[0]??''}`.toUpperCase()
 
