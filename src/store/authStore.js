@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import { getAuthCallbackUrl } from '../lib/appUrl'
 
 export const useAuthStore = create((set, get) => ({
   user:    null,
@@ -55,11 +56,22 @@ export const useAuthStore = create((set, get) => ({
       email,
       password,
       options: {
-        data: { first_name: firstName, last_name: lastName }
+        data: { first_name: firstName, last_name: lastName },
+        // The confirmation link lands on /auth/callback, which sends new users to /interests
+        emailRedirectTo: getAuthCallbackUrl(),
       }
     })
     if (error) throw error
     return data
+  },
+
+  resendConfirmation: async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: getAuthCallbackUrl() },
+    })
+    if (error) throw error
   },
 
   signIn: async ({ email, password }) => {
