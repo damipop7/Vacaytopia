@@ -8,7 +8,7 @@ test('home globe loads its earth texture from the site, not a CDN', async ({ pag
   })
   const cdn: string[] = []
   page.on('request', r => { if (/unpkg\.com|jsdelivr\.net/.test(r.url())) cdn.push(r.url()) })
-  const texture = page.waitForResponse(r => /earth-blue-marble[^/]*\.jpg/.test(r.url()), { timeout: 30_000 })
+  const texture = page.waitForResponse(r => /earth-blue-marble[^/]*\.webp/.test(r.url()), { timeout: 30_000 })
 
   await page.goto('/')
   const res = await texture

@@ -1,11 +1,12 @@
 import { useState, lazy, Suspense, useCallback, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useForm, ValidationError } from '@formspree/react'
+import { submitFormspree } from '../lib/formspree'
 import { HOME_CITY } from '../lib/cityConfig'
 import { useAuthStore } from '../store/authStore'
 import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
 import { useWeather } from '../hooks/useWeather'
+import { useIdleMount, prefersReducedData } from '../hooks/useIdleMount'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
 import BrandMark from '../components/ui/BrandMark'
@@ -93,8 +94,20 @@ function useGlobeImmersion() {
   return { immersion, onGlobeAltitude }
 }
 
-function EmailCapture() {
-  const [state, handleSubmit] = useForm('mwvjnlgl')
+export const NEWSLETTER_FORM_ID = 'mwvjnlgl'
+
+export function EmailCapture() {
+  const [state, setState] = useState({ submitting: false, succeeded: false, error: '' })
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const email = new FormData(e.currentTarget).get('email')
+    setState({ submitting: true, succeeded: false, error: '' })
+    const res = await submitFormspree(NEWSLETTER_FORM_ID, { email })
+    setState(res.ok
+      ? { submitting: false, succeeded: true, error: '' }
+      : { submitting: false, succeeded: false, error: res.errors.map(er => er.message).join(' ') })
+  }
 
   return (
     <section className="bg-gradient-to-br from-blue-brand to-[#0D1B3E] py-16 px-6 text-center">
@@ -122,7 +135,9 @@ function EmailCapture() {
                 placeholder="your@email.com"
                 className="w-full px-4 py-3 rounded-pill bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-gold-brand text-sm"
               />
-              <ValidationError field="email" errors={state.errors} className="text-red-400 text-xs text-left px-2" />
+              {state.error && (
+                <p role="alert" className="text-red-400 text-xs text-left px-2">{state.error}</p>
+              )}
             </div>
             <button
               type="submit"
@@ -139,6 +154,24 @@ function EmailCapture() {
   )
 }
 
+/** Shown until the globe loads; on Data Saver it offers a button instead of auto-loading. */
+function GlobePlaceholder({ onRequest }) {
+  return (
+    <div
+      data-testid="globe-placeholder"
+      className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-br from-blue-brand/40 to-[#0D1B3E]/60 border border-white/10 flex items-center justify-center"
+    >
+      {onRequest ? (
+        <button type="button" onClick={onRequest} className="text-sm font-semibold text-white/80 bg-white/10 hover:bg-white/20 border border-white/20 rounded-pill px-5 py-2">
+          Show 3D globe
+        </button>
+      ) : (
+        <span className="sr-only">Loading globe</span>
+      )}
+    </div>
+  )
+}
+
 export default function HomePage() {
   const navigate = useNavigate()
   const user = useAuthStore(s => s.user)
@@ -146,6 +179,10 @@ export default function HomePage() {
   const isLg = useMatchLg()
   const { immersion, onGlobeAltitude } = useGlobeImmersion()
   const [selectedCity, setSelectedCity] = useState(null)
+  // The globe is ~500 KB of three.js + its texture: load it once the page is idle,
+  // and on Data Saver only when asked for.
+  const [globeRequested, setGlobeRequested] = useState(() => !prefersReducedData())
+  const globeReady = useIdleMount({ disabled: !globeRequested })
   const { data: featured = [], isLoading } = useRecommendations({
     city: selectedCity?.id?.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) || undefined,
     limit: 6,
@@ -275,18 +312,18 @@ export default function HomePage() {
             flex: `${0.55 + immersion * 0.95} 1 280px`,
           }}
         >
-          <Suspense fallback={
-            <div className="w-96 h-96 rounded-full bg-blue-brand/20 animate-pulse flex items-center justify-center">
-              <span className="text-white/40 font-display font-bold text-lg">Loading globe...</span>
-            </div>
-          }>
-            <VtopiaGlobe
-              immersion={immersion}
-              onCameraAltitudeChange={onGlobeAltitude}
-              // The globe flies in and opens the 3D explorer (/explore) itself
-              onCitySelect={setSelectedCity}
-            />
-          </Suspense>
+          {globeReady ? (
+            <Suspense fallback={<GlobePlaceholder />}>
+              <VtopiaGlobe
+                immersion={immersion}
+                onCameraAltitudeChange={onGlobeAltitude}
+                // The globe flies in and opens the 3D explorer (/explore) itself
+                onCitySelect={setSelectedCity}
+              />
+            </Suspense>
+          ) : (
+            <GlobePlaceholder onRequest={globeRequested ? undefined : () => setGlobeRequested(true)} />
+          )}
         </div>
 
         {immersion > 0.42 && (
