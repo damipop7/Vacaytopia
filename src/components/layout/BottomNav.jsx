@@ -25,7 +25,7 @@ export default function BottomNav() {
   })
 
   // Don't render on auth pages or itinerary results (full-screen dark UI)
-  const hide = ['/auth', '/auth/callback', '/itinerary/results'].some(
+  const hide = ['/auth', '/auth/callback', '/reset-password', '/itinerary/results'].some(
     p => location.pathname.startsWith(p)
   )
   if (hide) return null

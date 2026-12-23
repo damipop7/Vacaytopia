@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { ONBOARD_INTERESTS_KEY } from '../lib/appUrl'
 import { signupOutcome } from '../lib/authFlow'
+import { RESET_SENT_MESSAGE, validateResetEmail } from '../lib/passwordReset'
 import VtopiaLogo from '../components/ui/VtopiaLogo'
 
 export default function AuthPage() {
@@ -13,12 +14,14 @@ export default function AuthPage() {
   const [tab,       setTab]       = useState(prefillTab)
   const [loading,   setLoading]   = useState(false)
   const [error,     setError]     = useState('')
+  const [notice,    setNotice]    = useState('')
+  const [resetting, setResetting] = useState(false)
   const [form,      setForm]      = useState({ firstName:'', lastName:'', email: prefill, password:'' })
   const [sentTo,    setSentTo]    = useState('')   // email awaiting confirmation
   const [resendState, setResendState] = useState('idle') // idle | sending | sent
   const googleBtnRef = useRef(null)
 
-  const { signUp, signIn, signInWithIdToken, resendConfirmation } = useAuthStore()
+  const { signUp, signIn, signInWithIdToken, resendConfirmation, requestPasswordReset } = useAuthStore()
   const authLoading = useAuthStore(s => s.loading)
   const user        = useAuthStore(s => s.user)
   const navigate    = useNavigate()
@@ -92,8 +95,25 @@ export default function AuthPage() {
 
   const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }))
 
+  const handleForgot = async () => {
+    setError('')
+    setNotice('')
+    const problem = validateResetEmail(form.email)
+    if (problem) return setError(problem)
+    setResetting(true)
+    try {
+      await requestPasswordReset(form.email)
+      setNotice(RESET_SENT_MESSAGE)
+    } catch (err) {
+      setError(err.message || 'Couldn’t send the reset email. Please try again.')
+    } finally {
+      setResetting(false)
+    }
+  }
+
   const handleSubmit = async () => {
     setError('')
+    setNotice('')
     if (!form.email || !form.email.includes('@')) return setError('Please enter a valid email.')
     if (form.password.length < 8) return setError('Password must be at least 8 characters.')
     if (tab === 'signup' && !form.firstName) return setError('Please enter your first name.')
@@ -216,7 +236,7 @@ export default function AuthPage() {
             {['signup','login'].map(t => (
               <button
                 key={t}
-                onClick={() => { setTab(t); setError('') }}
+                onClick={() => { setTab(t); setError(''); setNotice('') }}
                 className={`flex-1 py-2.5 rounded-full text-sm font-semibold transition-all ${
                   tab === t
                     ? 'bg-white text-blue-brand shadow-sm border border-blue-brand/10'
@@ -237,9 +257,15 @@ export default function AuthPage() {
             <div className="flex-1 h-px bg-gray-100" />
           </div>
 
+          {notice && (
+            <div role="status" className="bg-green-50 border border-green-200 text-green-800 rounded-[9px] px-4 py-2.5 text-sm mb-4">
+              {notice}
+            </div>
+          )}
+
           {/* Error */}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-[9px] px-4 py-2.5 text-sm mb-4">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-[9px] px-4 py-2.5 text-sm mb-4">
               {error}
             </div>
           )}
@@ -264,13 +290,18 @@ export default function AuthPage() {
           </div>
 
           <div className="mb-5">
-            <label className="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wide flex justify-between">
-              Password
+            {/* the button stays outside the <label>: inside, the label would claim it,
+                and tapping the word "Password" would send a reset email */}
+            <div className="flex justify-between items-baseline mb-1">
+              <label htmlFor="auth-password" className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide">Password</label>
               {tab === 'login' && (
-                <span className="text-blue-brand cursor-pointer font-normal normal-case">Forgot password?</span>
+                <button type="button" onClick={handleForgot} disabled={resetting}
+                  className="text-[11px] text-blue-brand hover:underline disabled:opacity-60">
+                  {resetting ? 'Sending…' : 'Forgot password?'}
+                </button>
               )}
-            </label>
-            <input className="input-field" type="password" placeholder="Min. 8 characters" value={form.password} onChange={set('password')}
+            </div>
+            <input id="auth-password" className="input-field" type="password" placeholder="Min. 8 characters" value={form.password} onChange={set('password')}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()} />
           </div>
 
