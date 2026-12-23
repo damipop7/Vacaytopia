@@ -9,8 +9,14 @@
  *   - WARNS (annotation + report, not a failure) on controls with no visible
  *     effect at all: often a real dead button, sometimes "already in that
  *     state" (e.g. "All of KC" while showing all of KC);
- *   - clicks every visible control, and every control that appears after a
- *     click (one level deep: panels, menus, sheets).
+ *   - clicks every visible control (buttons, tabs, options, checkboxes,
+ *     radios; selects get a different option), and every control that appears
+ *     after a click (one level deep: panels, menus, sheets);
+ *   - follows each distinct internal link and FAILS if it lands on the 404
+ *     page or somewhere unexpected; external links are checked for a usable
+ *     href but not opened;
+ *   - FAILS on requests that never got a response (blocked, CORS, DNS) for our
+ *     own origin, or for any script, stylesheet or font.
  *
  * Safety: all Supabase edge functions are stubbed (no Claude / Google / Stripe
  * spend, no emails), and controls that pay, delete, send or sign out are never
@@ -19,11 +25,19 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
+// Every public route in src/App.jsx. Pages that need an id get either a real one
+// (found on /browse) or a made-up one, which tests their "not found" state.
+// Not crawled: /auth/callback (OAuth redirect target, no UI of its own) and the
+// sign-in-only routes (/profile, /trips…, /admin…), which need test accounts:
+// Phase 3 of docs/TEST_PLAN.md.
 const ROUTES = [
-  '/', '/browse', '/explore', '/feed', '/kansas-city', '/itinerary',
+  '/', '/browse', '/browse/kansas-city', '/explore', '/feed', '/kansas-city',
+  '/itinerary', '/itinerary/results', '/itinerary/00000000-0000-4000-8000-000000000000',
   '/list-your-experience', '/become-a-guide', '/auth', '/privacy', '/terms',
+  '/guide/00000000-0000-4000-8000-000000000000', '/trips/join/not-a-real-invite',
   '/world-cup/anything', '/no-such-page',
   'EXPERIENCE', // the first /experience/:id that Browse links to
+  'CLAIM',      // /claim/:id for that same listing
 ]
 const VIEWPORTS = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
 const NEVER_CLICK = /\b(pay|checkout|purchase|book now|reserve|delete|remove account|sign ?out|log ?out|send|submit|generate|confirm)\b/i
@@ -33,9 +47,17 @@ const PAGE_BUDGET_MS = 150_000 // stop clicking after this; the report says so
 const SETTLE_MS = 450
 // Controls whose whole job is to change the panel they sit in.
 const PANEL_TOGGLE = /^(hide|show|collapse|expand|close|open|more|less|show more|show less|see more|see less|read more|toggle)\b/i
-const CONTROL_SEL = 'button, [role="button"], [role="tab"], [role="option"], [role="switch"], summary, [aria-expanded]'
-// Environment noise, not site bugs: Google sign-in rejects the localhost origin in dev.
-const IGNORE_CONSOLE = /stubbed by crawler|status of 503|functions\/v1|Failed to load resource|GSI_LOGGER/
+const CONTROL_SEL = 'button, [role="button"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], summary, [aria-expanded], ' +
+  'input[type="checkbox"], input[type="radio"], select'
+// Native inputs whose whole job is to change their own value: that counts as working.
+const NATIVE_INPUT = 'input[type="checkbox"], input[type="radio"], select'
+const MAX_LINKS = 25        // distinct internal link targets followed per page
+// Environment noise, not site bugs: our edge-function stub, and Google sign-in
+// rejecting the localhost origin in dev. Matched by URL where there is one.
+const IGNORE_CONSOLE = /stubbed by crawler|GSI_LOGGER/
+const IGNORE_URL = /\/functions\/v1\/|accounts\.google\.com\/gsi\//
+// Resources a page can't work without: a failure on any host is a bug
+const NEEDED = ['document', 'script', 'stylesheet', 'font']
 
 test.use({ geolocation: { latitude: 39.0997, longitude: -94.5786 }, permissions: ['geolocation'] })
 
@@ -53,7 +75,8 @@ async function controls(page: Page): Promise<Control[]> {
       if (el.closest('[aria-hidden="true"]')) continue
       const r = el.getBoundingClientRect()
       if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden' || (el as HTMLButtonElement).disabled) continue
-      const name = (el.getAttribute('aria-label') || (el as HTMLElement).innerText || el.getAttribute('title') || '')
+      const labelText = (el as HTMLInputElement).labels?.[0]?.innerText
+      const name = (el.getAttribute('aria-label') || labelText || (el as HTMLElement).innerText || el.getAttribute('title') || '')
         .trim().replace(/\s+/g, ' ').slice(0, 60)
       const n = seen.get(name) ?? 0
       seen.set(name, n + 1)
@@ -120,11 +143,15 @@ async function snapshot(page: Page, key: string) {
       .map(o => o.getBoundingClientRect()).filter(r => r.width && r.height)
       .map(r => `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`).join(';')
     const selfState = self
-      ? `${(self as HTMLElement).innerText}|${['aria-expanded', 'aria-pressed', 'aria-selected', 'aria-checked'].map(a => self.getAttribute(a)).join()}`
+      ? `${(self as HTMLElement).innerText}|${['aria-expanded', 'aria-pressed', 'aria-selected', 'aria-checked'].map(a => self.getAttribute(a)).join()}|${(self as HTMLInputElement).checked ?? ''}|${(self as HTMLInputElement).value ?? ''}`
       : 'gone'
     return { others, self: selfState, panel, overlays, effects: (window as any).__effects ?? 0 }
   }, key).catch(() => ({ others: ['navigated'], self: 'gone', panel: 'gone', overlays: '', effects: -1 }))
 }
+
+// While following links we pass through other pages (each has its own crawl):
+// don't charge their errors, or requests the navigation cut off, to this page.
+const quiet = new WeakSet<Page>()
 
 async function prepare(page: Page, issues: Issue[]) {
   await page.addInitScript(() => {
@@ -137,15 +164,29 @@ async function prepare(page: Page, issues: Issue[]) {
     window.open = (...a: any[]) => { (window as any).__effects++; return open.apply(window, a as any) }
   })
   await page.route(/\/functions\/v1\//, r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"stubbed by crawler"}' }))
-  page.on('pageerror', e => issues.push({ kind: 'exception', detail: e.message.split('\n')[0] }))
+  page.on('pageerror', e => { if (!quiet.has(page)) issues.push({ kind: 'exception', detail: e.message.split('\n')[0] }) })
   page.on('console', m => {
-    if (m.type() === 'error' && !IGNORE_CONSOLE.test(m.text())) issues.push({ kind: 'console.error', detail: m.text().slice(0, 300) })
+    if (m.type() !== 'error' || quiet.has(page) || IGNORE_CONSOLE.test(m.text())) return
+    // The browser's "Failed to load resource" carries no URL in its text. The
+    // response / requestfailed handlers below report the same failure with its URL.
+    if (m.text().startsWith('Failed to load resource')) return
+    issues.push({ kind: 'console.error', detail: m.text().slice(0, 300) })
   })
-  page.on('response', r => {
+  // requests that never got a response (blocked, DNS, CORS, dropped)
+  page.on('requestfailed', r => {
+    const why = r.failure()?.errorText ?? ''
+    if (why.includes('ERR_ABORTED') || quiet.has(page) || IGNORE_URL.test(r.url())) return // cancelled by navigation or the app
     const u = new URL(r.url())
     const ours = u.hostname === 'localhost' || u.hostname.endsWith('.supabase.co')
-    if (ours && r.status() >= 400 && !u.pathname.includes('/functions/v1/')) {
-      issues.push({ kind: `http ${r.status()}`, detail: `${r.request().method()} ${u.pathname}${u.search.slice(0, 80)}` })
+    if (ours || NEEDED.includes(r.resourceType())) issues.push({ kind: 'request failed', detail: `${r.resourceType()} ${u.host}${u.pathname.slice(0, 80)} — ${why}` })
+  })
+  // error responses: ours of any kind, and any host's scripts, styles, fonts
+  page.on('response', r => {
+    if (r.status() < 400 || quiet.has(page) || IGNORE_URL.test(r.url())) return
+    const u = new URL(r.url())
+    const ours = u.hostname === 'localhost' || u.hostname.endsWith('.supabase.co')
+    if (ours || NEEDED.includes(r.request().resourceType())) {
+      issues.push({ kind: `http ${r.status()}`, detail: `${r.request().method()} ${ours ? '' : u.host}${u.pathname}${u.search.slice(0, 80)}` })
     }
   })
 }
@@ -197,15 +238,74 @@ async function pageChecks(page: Page, issues: Issue[], phone: boolean) {
 }
 
 async function resolveRoute(page: Page, route: string): Promise<string | null> {
-  if (route !== 'EXPERIENCE') return route
+  if (route !== 'EXPERIENCE' && route !== 'CLAIM') return route
   await page.goto('/browse')
-  // cards open on click (no link), so click the first one and read where it went
-  const card = page.locator('a[href^="/experience/"], .card.cursor-pointer').first()
+  // click the first card's link, as a visitor would, and read where it went
+  const card = page.locator('a[href^="/experience/"]').first()
   await card.waitFor({ timeout: 20_000 }).catch(() => {})
   await card.click({ timeout: 5000 }).catch(() => {})
   await page.waitForURL(/\/experience\//, { timeout: 10_000 }).catch(() => {})
-  const m = page.url().match(/\/experience\/[^/?#]+/)
-  return m ? m[0] : null
+  const m = page.url().match(/\/experience\/([^/?#]+)/)
+  if (!m) return null
+  return route === 'CLAIM' ? `/claim/${m[1]}` : m[0]
+}
+
+const NOT_FOUND_TEXT = /got lost in transit|page not found/i
+
+/**
+ * Follow each distinct internal link on the page by clicking it, and check it
+ * lands on a real page: same path as the link (or a known redirect), not the 404
+ * page, no crash. External links are only checked for a usable href.
+ */
+async function linkChecks(page: Page, path: string, issues: Issue[], reset: () => Promise<void>) {
+  const links = await page.evaluate(() => {
+    const out = new Map<string, string>()
+    const bad: string[] = []
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (!a.getBoundingClientRect().width || a.closest('[aria-hidden="true"]')) continue
+      const href = a.getAttribute('href')!
+      const text = (a.getAttribute('aria-label') || (a as HTMLElement).innerText || '').trim().replace(/\s+/g, ' ').slice(0, 50)
+      let u: URL
+      try { u = new URL(href, location.href) } catch { bad.push(`${text} → ${href}`); continue }
+      if (u.origin === location.origin) {
+        const target = u.pathname
+        if (target !== location.pathname && !out.has(target)) out.set(target, text)
+      } else if (!['http:', 'https:', 'mailto:', 'tel:'].includes(u.protocol)) {
+        bad.push(`${text} → ${href}`)
+      }
+    }
+    return { internal: [...out], bad }
+  })
+  for (const b of links.bad) issues.push({ kind: 'link without target', detail: b })
+  // where a link may legitimately end up somewhere else
+  const REDIRECTS: Record<string, RegExp> = { '/world-cup': /^\/kansas-city$/, '/profile': /^\/auth$/, '/trips': /^\/auth$/, '/interests': /^\/auth$/ }
+  for (const [target, text] of links.internal.slice(0, MAX_LINKS)) {
+    if (NEVER_CLICK.test(text)) continue
+    if (new URL(page.url()).pathname !== path) await reset()
+    const link = page.locator(`a[href="${target}"]:visible, a[href^="${target}?"]:visible, a[href^="${target}#"]:visible`).first()
+    if (!(await link.count())) continue
+    try {
+      await link.click({ timeout: 3000 })
+    } catch (e) {
+      const msg = (e as Error).message
+      const why = msg.match(/<[^>]+> (from <[^>]+> subtree )?intercepts pointer events/)?.[0] ?? msg.split('\n')[0]
+      issues.push({ kind: 'link not clickable', detail: `"${text}" → ${target} — ${why.slice(0, 200)}` })
+      continue
+    }
+    try {
+      await page.waitForURL(u => u.pathname !== path, { timeout: 5000 })
+    } catch {
+      issues.push({ kind: 'link does not navigate', detail: `"${text}" → ${target}` })
+      continue
+    }
+    await page.waitForLoadState('domcontentloaded').catch(() => {})
+    await page.waitForTimeout(600)
+    const landed = new URL(page.url()).pathname
+    const expected = landed === target || Object.entries(REDIRECTS).some(([from, to]) => target.startsWith(from) && to.test(landed))
+    const notFound = NOT_FOUND_TEXT.test(await page.locator('main').innerText({ timeout: 2000 }).catch(() => ''))
+    if (notFound) issues.push({ kind: 'link to a missing page', detail: `"${text}" → ${target} shows the 404 page` })
+    else if (!expected) issues.push({ kind: 'link lands elsewhere', detail: `"${text}" → ${target} ended up at ${landed}` })
+  }
 }
 
 /** Click one control and judge what happened. */
@@ -246,8 +346,21 @@ async function probe(page: Page, c: Control, issues: Issue[], where: string): Pr
   }
   page.on('request', onReq)
   const popup = page.context().waitForEvent('page', { timeout: SETTLE_MS + 500 }).then(p => { p.close(); return true }).catch(() => false)
+  const isNative = await el.first().evaluate((e, sel) => e.matches(sel), NATIVE_INPUT).catch(() => false)
   try {
-    await el.first().click({ timeout: 3000 })
+    const isSelect = await el.first().evaluate(e => e.tagName === 'SELECT').catch(() => false)
+    if (isSelect) {
+      // a click only opens the native list; choose a different option instead
+      const next = await el.first().evaluate(e => {
+        const s = e as HTMLSelectElement
+        const o = [...s.options].find(o => !o.disabled && o.value !== s.value)
+        return o?.value ?? null
+      })
+      if (next === null) { page.off('request', onReq); return 'skip' }
+      await el.first().selectOption(next, { timeout: 3000 })
+    } else {
+      await el.first().click({ timeout: 3000 })
+    }
   } catch (e) {
     page.off('request', onReq)
     const msg = (e as Error).message
@@ -272,6 +385,10 @@ async function probe(page: Page, c: Control, issues: Issue[], where: string): Pr
   // a menu, drawer or dialog elsewhere also counts.
   if ((PANEL_TOGGLE.test(c.name) || c.toggle) && before2.panel !== 'none' && after.panel === before2.panel && after.overlays === before2.overlays && !opened && page.url() === pageUrl) {
     issues.push({ kind: 'toggle does not change its panel', detail: `${where}"${c.name}" — the panel it sits in keeps the same size and content` })
+  } else if (isNative && after.self !== before2.self) {
+    // a checkbox, radio or select that took the new value works
+  } else if (isNative) {
+    issues.push({ kind: 'input does not change', detail: `${where}"${c.name}" — clicking it doesn't change its value` })
   } else if (!othersChanged && after.self !== before2.self) {
     issues.push({ kind: 'only its own label changes', detail: `${where}"${c.name}" — the control updates but nothing else on the page does` })
   } else if (!othersChanged) {
@@ -337,6 +454,10 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
             const r = await probe(page, n, issues, `after "${c.name}": `)
             if (r !== 'skip') clicked++
           }
+        }
+        if (Date.now() - started < PAGE_BUDGET_MS) {
+          quiet.add(page)
+          try { await linkChecks(page, new URL(loadedAt).pathname, issues, reset) } finally { quiet.delete(page) }
         }
       } finally {
         writeReport() // even on timeout, so a slow page still leaves its findings

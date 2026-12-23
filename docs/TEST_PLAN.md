@@ -53,12 +53,24 @@ Everything below marked ✗ has **no browser test**.
 **Built:** `tests/e2e/crawl.spec.ts`, run with `npm run test:crawl` (separate from
 `test:e2e`; takes minutes). Per-page reports land in `test-results/crawl/*.md`.
 
-For **every public route × {390px phone, 1280px desktop}** (signed-in: next step,
-needs a test user) it loads the page, then clicks every visible control, plus
-every control a click reveals (one level deep: panels, menus, sheets).
+For **every public route in `src/App.jsx` × {390px phone, 1280px desktop}** it
+loads the page, then clicks every visible control (buttons, tabs, options,
+checkboxes, radios; selects get a different option), plus every control a click
+reveals (one level deep: panels, menus, sheets), then follows each distinct
+internal link. Id routes use a real id found on `/browse` (`/experience/:id`,
+`/claim/:id`) or a made-up one, which tests the "not found" state (`/guide/:id`,
+`/itinerary/:id`, `/trips/join/:token`).
+
+**Not crawled:** `/auth/callback` (OAuth redirect target, no UI of its own) and
+the sign-in-only routes (`/profile`, `/interests`, `/trips*`, `/book/:id`,
+`/admin*`), which need test accounts (Phase 3).
 
 **Fails on:** uncaught exceptions · `console.error` · our/Supabase requests ≥400 ·
-broken images · phone horizontal scroll · links with no target · unlabeled
+requests that never got a response (blocked, CORS, DNS) for our origin, or for
+any host's scripts, styles and fonts · those same resources answering ≥400 ·
+broken images · phone horizontal scroll · links with no usable target · internal
+links that don't navigate, can't be tapped, land on the 404 page or somewhere
+unexpected · checkboxes/radios/selects that don't take a new value · unlabeled
 controls · controls a tap can't reach (reports what covers them) · controls where
 only their own label changes · **Hide/Show/Expand/More/Close-style controls that
 don't change their panel** (size, scroll height or content) and open no menu,
@@ -74,10 +86,21 @@ How it avoids false alarms (each learned on `/explore`):
 - A control hidden by an earlier click (e.g. after Hide) is skipped, not failed;
   one merely scrolled out of sight in a panel is scrolled to first (only then,
   since scrolling a snap carousel selects things).
-- Google sign-in's localhost-origin console error is dev-only noise.
+- Google sign-in's localhost-origin errors (`GSI_LOGGER`, its 403) are dev-only
+  noise, matched by URL. The browser's URL-less "Failed to load resource" console
+  line is dropped because the network handlers report the same failure with its URL.
+- While following links it passes through other pages; their errors are left to
+  their own crawl.
 
-**Proof it works:** on `main` it reports the 3D map "Hide"/"Show" bug; with the
-fix from PR #70 those findings disappear.
+**Proof it works:** on `main` it reported the 3D map "Hide"/"Show" bug; with the
+fix from PR #70 those findings disappear. Its first full runs found the bugs
+fixed in #72–#77 (mouse-only cards, silent wishlist, controls under overlays,
+unpkg globe texture, 406s on unknown ids, footer behind the phone nav).
+
+**Open finding:** the Plausible analytics script
+(`plausible.io/js/pa-….js`) answers 404 from every origin, so analytics is not
+loading in production either. Needs the Plausible site re-created or the
+snippet updated; the crawl fails every page until then.
 
 **Safety:** every `/functions/v1/*` call is stubbed (no Claude, Google, Stripe
 or email); controls named pay/checkout/book now/reserve/delete/send/submit/
