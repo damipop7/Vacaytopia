@@ -106,11 +106,10 @@ export default function AuthPage() {
         if (outcome === 'signed-in') {
           sessionStorage.setItem(ONBOARD_INTERESTS_KEY, '1')
           navigate('/interests', { replace: true })
-        } else if (outcome === 'already-registered') {
-          setTab('login')
-          setError('An account with this email already exists. Sign in instead.')
         } else {
-          // No session until the emailed link is clicked; /interests would bounce back here
+          // 'confirm-email', or 'already-registered' shown the same way on purpose:
+          // saying "this email has an account" would let anyone check who's signed up.
+          // No session until the emailed link is clicked; /interests would bounce back here.
           setSentTo(form.email)
           setResendState('idle')
         }
@@ -169,6 +168,16 @@ export default function AuthPage() {
             >
               {resendState === 'sending' ? 'Sending…' : resendState === 'sent' ? 'Sent. Check your inbox again' : 'Resend the email'}
             </button>
+            <p className="text-xs text-gray-400 mb-2">
+              Already have an account with this email?{' '}
+              <button
+                type="button"
+                onClick={() => { setSentTo(''); setError(''); setTab('login'); setForm(f => ({ ...f, password: '' })) }}
+                className="text-blue-brand font-semibold"
+              >
+                Sign in
+              </button>
+            </p>
             <p className="text-xs text-gray-400">
               Not there? Check spam, or{' '}
               <button

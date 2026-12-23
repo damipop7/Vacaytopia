@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { signupOutcome, isFreshAccount, NEW_ACCOUNT_WINDOW_MS } from '../lib/authFlow'
+import { signupOutcome, isFreshAccount, NEW_ACCOUNT_WINDOW_MS, authLinkError } from '../lib/authFlow'
 
 // ── Pure helpers ──────────────────────────────────────────────────────────────
 
@@ -43,6 +43,22 @@ describe('isFreshAccount', () => {
     expect(isFreshAccount({ created_at: ago(NEW_ACCOUNT_WINDOW_MS) }, now)).toBe(false)
     expect(isFreshAccount({ created_at: 'not a date' }, now)).toBe(false)
     expect(isFreshAccount(null, now)).toBe(false)
+  })
+})
+
+describe('authLinkError', () => {
+  it('is null for a normal callback URL', () => {
+    expect(authLinkError('?code=abc', '')).toBeNull()
+    expect(authLinkError('', '#access_token=x&type=signup')).toBeNull()
+  })
+  it('explains expired or used confirmation links (hash or query)', () => {
+    expect(authLinkError('', '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'))
+      .toMatch(/expired or was already used/i)
+    expect(authLinkError('?error=access_denied&error_description=Email%20link%20is%20invalid', ''))
+      .toMatch(/expired or was already used/i)
+  })
+  it('passes other provider errors through', () => {
+    expect(authLinkError('?error=access_denied&error_description=User+denied+access', '')).toBe('User denied access')
   })
 })
 
@@ -139,13 +155,15 @@ describe('AuthPage email sign-up', () => {
     expect(await screen.findByText('INTERESTS PAGE')).toBeInTheDocument()
   })
 
-  it('switches to Sign in with a message when the email is already registered', async () => {
+  it('an already-registered email gets the same inbox screen (no account-existence leak)', async () => {
     store.signUp.mockResolvedValue({ user: { id: 'u', identities: [] }, session: null })
     renderAuth()
     fillAndSubmit()
 
-    expect(await screen.findByText(/already exists/i)).toBeInTheDocument()
+    expect(await screen.findByText('Check your inbox')).toBeInTheDocument()
+    expect(screen.queryByText(/already exists/i)).not.toBeInTheDocument()
+    // the way to Sign in is always offered, for everyone
+    fireEvent.click(screen.getByRole('button', { name: /^sign in$/i }))
     expect(screen.getByRole('button', { name: /^sign in →$/i })).toBeInTheDocument()
-    expect(screen.queryByText('Check your inbox')).not.toBeInTheDocument()
   })
 })

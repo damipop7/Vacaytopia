@@ -65,8 +65,8 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 Full interest questionnaire (`/interests` → `InterestsPage`) saves to the `quiz_results` table in Supabase and is what powers recommendations.
 
 New user routing:
-- Email signup → `AuthPage`. "Confirm email" is on in Supabase, so `signUp()` returns no session: the page shows "Check your inbox" (with resend) — never navigate to `/interests` then, it's protected and bounces back to `/auth`. The emailed link goes to `/auth/callback` (`emailRedirectTo`). If a session does come back, sets the flag below and navigates to `/interests`. `signupOutcome()` in `src/lib/authFlow.js` decides which.
-- `AuthCallback` → if `isFreshAccount()` (created or email-confirmed < 3 min ago: new Google account or a just-clicked confirmation link), same flag + redirect to `/interests`
+- Email signup → `AuthPage`. "Confirm email" is on in Supabase, so `signUp()` returns no session: the page shows "Check your inbox" (with resend) — never navigate to `/interests` then, it's protected and bounces back to `/auth`. The emailed link goes to `/auth/callback` (`emailRedirectTo`). An already-registered email gets the same inbox screen on purpose (no account-existence leak). If a session does come back, sets the flag below and navigates to `/interests`. `signupOutcome()` in `src/lib/authFlow.js` decides which.
+- `AuthCallback` → if `isFreshAccount()` (created or email-confirmed < 3 min ago: new Google account or a just-clicked confirmation link), same flag + redirect to `/interests`. A link error (expired/used, `authLinkError()`) or no session within 10 s shows "Sign-in link problem" + Go to sign in, never an endless spinner.
 - Existing user → redirects to `location.state.from` or `/browse`
 
 `ONBOARD_INTERESTS_KEY = 'vtopia_onboarding_interests'` is the sessionStorage key that prevents `AuthPage`'s `useEffect` from redirecting away mid-onboarding.

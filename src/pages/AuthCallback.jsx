@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { ONBOARD_INTERESTS_KEY } from '../lib/appUrl'
-import { isFreshAccount } from '../lib/authFlow'
+import { isFreshAccount, authLinkError, CALLBACK_TIMEOUT_MS } from '../lib/authFlow'
 import BrandMark from '../components/ui/BrandMark'
 
 function routeAfterAuth(session, navigate) {
@@ -21,8 +21,12 @@ function routeAfterAuth(session, navigate) {
 export default function AuthCallback() {
   const navigate = useNavigate()
   const routedRef = useRef(false)
+  // An expired / already-used link arrives with an error and never yields a session
+  const [failure, setFailure] = useState(() =>
+    typeof window === 'undefined' ? null : authLinkError(window.location.search, window.location.hash))
 
   useEffect(() => {
+    if (failure) return undefined
     const go = session => {
       if (routedRef.current || !session) return
       routedRef.current = true
@@ -38,8 +42,29 @@ export default function AuthCallback() {
       if (session) go(session)
     })
 
-    return () => authListener.subscription.unsubscribe()
-  }, [navigate])
+    // Never leave someone on the spinner: offer a way out if no session arrives
+    const timer = setTimeout(() => {
+      if (!routedRef.current) setFailure('We couldn’t finish signing you in. The link may have expired.')
+    }, CALLBACK_TIMEOUT_MS)
+
+    return () => {
+      clearTimeout(timer)
+      authListener.subscription.unsubscribe()
+    }
+  }, [navigate, failure])
+
+  if (failure) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--bg)' }}>
+        <div role="alert" className="bg-white rounded-card border border-blue-brand/10 p-8 max-w-sm w-full text-center">
+          <div className="text-3xl mb-3 flex justify-center"><BrandMark /></div>
+          <h1 className="text-lg font-bold text-blue-brand mb-2">Sign-in link problem</h1>
+          <p className="text-sm text-gray-500 mb-6">{failure}</p>
+          <Link to="/auth" replace className="btn-primary w-full inline-block text-sm">Go to sign in</Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div

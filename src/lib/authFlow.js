@@ -33,3 +33,26 @@ export function isFreshAccount(user, now = Date.now()) {
     return Number.isFinite(t) && now - t >= 0 && now - t < NEW_ACCOUNT_WINDOW_MS
   })
 }
+
+/** How long /auth/callback waits for a session before offering a way out. */
+export const CALLBACK_TIMEOUT_MS = 10_000
+
+/**
+ * The error Supabase puts on a failed auth redirect (expired or already-used
+ * confirmation link, denied OAuth…), from the query (PKCE) or the hash
+ * (implicit flow). Returns a readable message, or null when there is none.
+ */
+export function authLinkError(search = '', hash = '') {
+  const params = [new URLSearchParams(search), new URLSearchParams(hash.replace(/^#/, ''))]
+  for (const p of params) {
+    const code = p.get('error_code') || ''
+    const err  = p.get('error')
+    const desc = p.get('error_description')
+    if (!err && !desc && !code) continue
+    if (code === 'otp_expired' || /expired|invalid/i.test(desc || '')) {
+      return 'This link has expired or was already used. Sign in, or sign up again to get a new link.'
+    }
+    return (desc || err || 'Something went wrong signing you in.').replace(/\+/g, ' ')
+  }
+  return null
+}
