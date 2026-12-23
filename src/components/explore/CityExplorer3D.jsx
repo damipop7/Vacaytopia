@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import maplibregl from 'maplibre-gl'
+import { labelUserLocation } from '../../lib/mapA11y'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Play, Pause, Layers, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
@@ -110,7 +111,9 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     })
     mapRef.current = map
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-    map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false, showAccuracyCircle: false }), 'top-right')
+    const geolocate = new maplibregl.GeolocateControl({ trackUserLocation: false, showAccuracyCircle: false })
+    map.addControl(geolocate, 'top-right')
+    geolocate.on('geolocate', () => labelUserLocation(containerRef.current))
 
     map.on('load', () => {
       addVtopiaLayers(map, {
@@ -325,7 +328,12 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   const topSpots = district ? grouped[district.slug].slice(0, 8) : []
 
   return (
-    <div className="relative w-full h-full overflow-hidden" data-testid="city-explorer">
+    // vt-explorer + data-panel: index.css moves MapLibre's own controls clear of our overlays
+    <div
+      className="vt-explorer relative w-full h-full overflow-hidden"
+      data-testid="city-explorer"
+      data-panel={(district || selected || route.stops.length > 0) ? (panelOpen ? 'open' : 'collapsed') : undefined}
+    >
       {/* MapLibre forces position:relative on its container, so the sizing lives on a wrapper */}
       <div className="absolute inset-0">
         <div ref={containerRef} className="w-full h-full" aria-label="3D map of Kansas City" role="region" />
