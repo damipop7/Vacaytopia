@@ -2,13 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useNearMe } from '../hooks/useNearMe'
 
+// What browsers pass to the error callback when the user blocks location
+const DENIED = { code: 1, PERMISSION_DENIED: 1 }
+
 describe('useNearMe — denied/retry/dismiss flow', () => {
   beforeEach(() => {
     vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: vi.fn() } })
   })
 
   it('transitions to denied when the browser rejects the permission prompt', () => {
-    navigator.geolocation.getCurrentPosition.mockImplementation((_success, error) => error())
+    navigator.geolocation.getCurrentPosition.mockImplementation((_success, error) => error(DENIED))
     const { result } = renderHook(() => useNearMe())
 
     act(() => result.current.request())
@@ -20,7 +23,7 @@ describe('useNearMe — denied/retry/dismiss flow', () => {
   it('"Try again" (request) re-prompts and can succeed after a prior denial', () => {
     const coords = { coords: { latitude: 39.1, longitude: -94.6 } }
     navigator.geolocation.getCurrentPosition
-      .mockImplementationOnce((_success, error) => error())
+      .mockImplementationOnce((_success, error) => error(DENIED))
       .mockImplementationOnce(success => success(coords))
     const { result } = renderHook(() => useNearMe())
 
@@ -33,7 +36,7 @@ describe('useNearMe — denied/retry/dismiss flow', () => {
   })
 
   it('"Dismiss" (clear) resets a denied state back to idle with no coords', () => {
-    navigator.geolocation.getCurrentPosition.mockImplementation((_success, error) => error())
+    navigator.geolocation.getCurrentPosition.mockImplementation((_success, error) => error(DENIED))
     const { result } = renderHook(() => useNearMe())
 
     act(() => result.current.request())
@@ -44,12 +47,12 @@ describe('useNearMe — denied/retry/dismiss flow', () => {
     expect(result.current.coords).toBeNull()
   })
 
-  it('reports unavailable when the browser has no geolocation API', () => {
+  it('reports unsupported when the browser has no geolocation API', () => {
     vi.stubGlobal('navigator', {})
     const { result } = renderHook(() => useNearMe())
 
     act(() => result.current.request())
 
-    expect(result.current.status).toBe('unavailable')
+    expect(result.current.status).toBe('unsupported')
   })
 })
