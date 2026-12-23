@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { prefetchExplore } from '../../hooks/useExploreExperiences'
 import { startHandoff } from '../../lib/handoff'
+// Self-hosted (was unpkg.com: a third-party outage blanked the globe, and its CORS failed on localhost).
+// three-globe's example texture, recompressed 1.46 MB → 0.7 MB at the same 4096×2048.
+import earthTexture from '../../assets/earth-blue-marble.jpg'
 
 const GlobeLazy = lazy(() => import('react-globe.gl'))
 
@@ -200,7 +203,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
           width={size.w}
           height={size.h}
 
-          globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
+          globeImageUrl={earthTexture}
           atmosphereColor="#034694"
           atmosphereAltitude={0.18}
           backgroundColor="rgba(0,0,0,0)"
