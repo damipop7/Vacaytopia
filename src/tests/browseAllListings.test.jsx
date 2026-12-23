@@ -166,7 +166,7 @@ describe('BrowsePage', () => {
   it('search finds a listing beyond the first page', () => {
     renderBrowse()
     expect(screen.queryByText('Last Hidden Gem')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Search experiences'), { target: { value: 'hidden gem' } })
+    fireEvent.change(screen.getByLabelText(/^Search experiences/), { target: { value: 'hidden gem' } })
     expect(screen.getByText('Last Hidden Gem')).toBeInTheDocument()
   })
 
@@ -175,7 +175,7 @@ describe('BrowsePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
     expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE * 2)
 
-    fireEvent.change(screen.getByLabelText('Search experiences'), { target: { value: 'spot' } })
+    fireEvent.change(screen.getByLabelText(/^Search experiences/), { target: { value: 'spot' } })
     expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE)
   })
 
@@ -209,7 +209,7 @@ describe('BrowsePage', () => {
 
   it('going back to an earlier search starts paging over', () => {
     renderBrowse()
-    const search = screen.getByLabelText('Search experiences')
+    const search = screen.getByLabelText(/^Search experiences/)
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
     expect(screen.getAllByTestId('card')).toHaveLength(BROWSE_PAGE_SIZE * 2)
 
