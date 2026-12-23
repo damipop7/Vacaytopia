@@ -258,6 +258,8 @@ const NOT_FOUND_TEXT = /got lost in transit|page not found/i
  * page, no crash. External links are only checked for a usable href.
  */
 async function linkChecks(page: Page, path: string, issues: Issue[], reset: () => Promise<void>) {
+  // an earlier click may have left this page: collect the links of the page itself
+  if (new URL(page.url()).pathname !== path) await reset()
   const links = await page.evaluate(() => {
     const out = new Map<string, string>()
     const bad: string[] = []
@@ -280,7 +282,7 @@ async function linkChecks(page: Page, path: string, issues: Issue[], reset: () =
   // where a link may legitimately end up somewhere else
   const REDIRECTS: Record<string, RegExp> = { '/world-cup': /^\/kansas-city$/, '/profile': /^\/auth$/, '/trips': /^\/auth$/, '/interests': /^\/auth$/ }
   for (const [target, text] of links.internal.slice(0, MAX_LINKS)) {
-    if (NEVER_CLICK.test(text)) continue
+    if (NEVER_CLICK.test(text) || target === path) continue
     if (new URL(page.url()).pathname !== path) await reset()
     const link = page.locator(`a[href="${target}"]:visible, a[href^="${target}?"]:visible, a[href^="${target}#"]:visible`).first()
     if (!(await link.count())) continue
@@ -359,7 +361,13 @@ async function probe(page: Page, c: Control, issues: Issue[], where: string): Pr
       if (next === null) { page.off('request', onReq); return 'skip' }
       await el.first().selectOption(next, { timeout: 3000 })
     } else {
-      await el.first().click({ timeout: 3000 })
+      // A bare timeout (nothing reported as covering it) is usually a busy page
+      // (globe animation, two workers): try once more before calling it a bug.
+      await el.first().click({ timeout: 3000 }).catch(async (e: Error) => {
+        if (/intercepts pointer events/.test(e.message)) throw e
+        await el.first().scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {})
+        await el.first().click({ timeout: 5000 })
+      })
     }
   } catch (e) {
     page.off('request', onReq)
