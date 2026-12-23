@@ -25,6 +25,9 @@ const CATEGORIES = [
   { value: 'Wellness',      label: 'Wellness'     },
 ]
 
+/** Cards rendered per "Show more" step: all listings are scored, only a page is drawn. */
+export const BROWSE_PAGE_SIZE = 24
+
 const SORTS = ['Recommended', 'Price ↑', 'Price ↓', 'Top Rated']
 
 const RADIUS_OPTIONS = [
@@ -56,6 +59,17 @@ export default function BrowsePage() {
   const { status: nearStatus, coords: nearCoords, request: requestNear, clear: clearNear } = useNearMe()
   const nearMeActive = nearStatus === 'granted'
   const [goodForToday, setGoodForToday] = useState(false)
+
+  // "Show more" paging; starts over whenever a filter, sort or search changes
+  const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius].join('|')
+  const [paging, setPaging] = useState({ key: filterKey, count: BROWSE_PAGE_SIZE })
+  if (paging.key !== filterKey) {
+    // Filters changed: start over (adjusting state during render, so going back
+    // to an earlier filter combination doesn't restore its old depth)
+    setPaging({ key: filterKey, count: BROWSE_PAGE_SIZE })
+  }
+  const visibleCount = paging.key === filterKey ? paging.count : BROWSE_PAGE_SIZE
+  const setVisibleCount = next => setPaging(p => ({ key: filterKey, count: next(p.count) }))
   const { weather: todayWeather } = useWeather('kansas-city')
   const todayIsRainy = todayWeather?.[0]?.isRainy ?? false
   const INDOOR_CATS = new Set(['Food & Drink', 'Arts & Culture', 'Nightlife', 'Wellness'])
@@ -79,12 +93,10 @@ export default function BrowsePage() {
   const { user } = useAuthStore()
   const { data: quizData } = useLatestQuiz()
 
-  const { data: experiences = [], isLoading, error } = useRecommendations({
-    city,
-    category:  category !== 'all' ? category : undefined,
-    maxBudget: budget,
-    limit:     40,
-  })
+  // Fetch the whole catalogue once (no limit, no category/budget in the query):
+  // filtering happens below, so moving the budget slider or switching category
+  // never re-downloads ~1,300 listings.
+  const { data: experiences = [], isLoading, error } = useRecommendations({ city })
 
   // "Open now" check using hours JSONB field (populated by enrichment pipeline)
   function isOpenNow(exp) {
@@ -110,6 +122,9 @@ export default function BrowsePage() {
 
   // Client-side search + sort on top of server results
   const filtered = withDistance
+    .filter(e => category === 'all' || e.category === category)
+    // same rule the server query used: under $500, listings without a price are hidden
+    .filter(e => budget >= 500 || (e.price_per_person != null && Number(e.price_per_person) <= budget))
     .filter(e =>
       !search ||
       e.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -142,6 +157,8 @@ export default function BrowsePage() {
     const interestCats = new Set(quizData.interests.map(i => catMap[i]).filter(Boolean))
     experiences.filter(e => interestCats.has(e.category)).slice(0, 6).forEach(e => personalizedIds.add(e.id))
   }
+
+  const gridItems = filtered.filter(e => !personalizedIds.has(e.id))
 
   const cityName  = city
   const pageTitle = `Things to Do in ${cityName} | Vtopia`
@@ -547,10 +564,24 @@ export default function BrowsePage() {
             badge={<span className="text-xs text-gray-400 font-normal">{filtered.length}</span>}
           >
             <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-              {filtered.filter(e => !personalizedIds.has(e.id)).map(exp => (
+              {gridItems.slice(0, visibleCount).map(exp => (
                 <ExperienceCard key={exp.id} experience={exp} showForYou distanceMi={exp._distMi} />
               ))}
             </div>
+            {gridItems.length > visibleCount && (
+              <div className="flex flex-col items-center gap-2 mt-8">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(c => c + BROWSE_PAGE_SIZE)}
+                  className="btn-outline text-sm px-8"
+                >
+                  Show more
+                </button>
+                <span className="text-xs text-gray-400">
+                  Showing {visibleCount} of {gridItems.length}
+                </span>
+              </div>
+            )}
           </CollapsibleSection>
         )}
 
