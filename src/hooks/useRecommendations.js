@@ -180,6 +180,19 @@ export function useRecommendations(filters = {}) {
   }
 }
 
+/**
+ * Puts reviewer names on reviews as `r.profiles` (the shape ExperiencePage reads).
+ * Names come from the review_authors view (first/last name + photo only): the
+ * profiles table itself is private (migration 035).
+ */
+export function attachReviewAuthors(reviews, authors) {
+  const byId = new Map((authors || []).map(a => [a.id, a]))
+  return (reviews || []).map(r => {
+    const a = byId.get(r.user_id)
+    return { ...r, profiles: a ? { first_name: a.first_name, last_name: a.last_name, avatar_url: a.avatar_url } : null }
+  })
+}
+
 export function useExperience(id) {
   return useQuery({
     queryKey: ['experience', id],
@@ -189,12 +202,20 @@ export function useExperience(id) {
         .select(`
           *,
           guides ( * ),
-          reviews ( *, profiles ( first_name, last_name, avatar_url ) )
+          reviews ( * )
         `)
         .eq('id', id)
         .maybeSingle() // unknown id → null ("not found"), not a 406 + retries
       if (error) throw error
-      return data
+      if (!data?.reviews?.length) return data
+
+      const userIds = [...new Set(data.reviews.map(r => r.user_id).filter(Boolean))]
+      // Names are nice-to-have: if this lookup fails, reviews still show, unnamed
+      const { data: authors } = await supabase
+        .from('review_authors')
+        .select('id, first_name, last_name, avatar_url')
+        .in('id', userIds)
+      return { ...data, reviews: attachReviewAuthors(data.reviews, authors) }
     },
     enabled: !!id,
     staleTime: 1000 * 60 * 10,

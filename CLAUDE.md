@@ -54,6 +54,8 @@ Buzz → listings flow: `listenBuzz.ts --list-out f.json` → edit categories by
 
 ## Key conventions
 
+**Profiles are private** (migration 035): a user reads only their own `profiles` row, admins read all. Never embed `profiles(...)` outside the admin dashboard — public reviewer names come from the `review_authors` view (first/last name + avatar, review authors only) via `attachReviewAuthors()`. `src/tests/profilesPrivacy.test.js` enforces this.
+
 **City gating:** Vtopia serves Kansas City only. `HOME_CITY` / `HOME_CITY_SLUG` / `isCityActive()` in `src/lib/cityConfig.js` are the single source of truth — never hardcode city names in conditionals. Non-KC listings stay in the DB but are `is_active = false` (migration 031); `src/tests/kcOnly.test.js` fails if a former city name reappears in `src/`, the sitemap, or edge functions.
 
 **Build chunks:** `vite.config.js` uses rolldown `codeSplitting.groups` **with priorities** (React 50 › Supabase/Query/Sentry 40 › Stripe/maplibre/Leaflet 20 › globe 10). Each group also pulls in its dependencies, so without priorities React landed in vendor-globe and every page preloaded the 3D globe + Leaflet (708 KB gz initial; now ~166 KB). `prop-types` must stay in vendor-react or the globe imports vendor-stripe, which injects js.stripe.com. Only `BookingPage` may import Stripe — don't add libraries that depend on it (e.g. `@formspree/react`; use `submitFormspree()` in `src/lib/formspree.js`). `src/tests/chunks.test.js` runs a real build and enforces all of this plus a 250 KB initial budget.
