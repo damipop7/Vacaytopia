@@ -376,7 +376,9 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
             </div>
           </div>
 
-          <div className="p-4 space-y-4">
+          {/* inert while collapsed: the body is clipped out of view, so keep its
+              buttons and links out of the tab order and away from screen readers */}
+          <div className="p-4 space-y-4" inert={!panelOpen} aria-hidden={!panelOpen || undefined}>
             {selected ? (
               <section>
                 {selected.image_url && (
