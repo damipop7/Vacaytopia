@@ -1,0 +1,13 @@
+[
+  { "name": "Arthur Bryant's", "query": "Arthur Bryant's Barbeque Brooklyn Ave Kansas City", "category": "Food & Drink", "experience_type": "food_walkup", "why": "KC BBQ institution; missing from DB" },
+  { "name": "Gates Bar-B-Q", "query": "Gates Bar-B-Q Main Street Kansas City Missouri", "category": "Food & Drink", "experience_type": "food_walkup", "why": "KC BBQ institution; missing from DB" },
+  { "name": "Anjin", "query": "Anjin izakaya Crossroads Kansas City", "category": "Food & Drink", "experience_type": "restaurant_reserve", "why": "KC Mag #1 best new 2026; James Beard finalist; NYT top 50" },
+  { "name": "Fritz's", "query": "Fritz's Railroad Restaurant Crown Center Kansas City", "category": "Food & Drink", "experience_type": "food_walkup", "why": "Viral Oct 2026, ~10M views (train-delivered food)" },
+  { "name": "Sour Rabbit", "query": "Sour Rabbit Kansas City", "category": "Food & Drink", "experience_type": "food_walkup", "why": "KC Mag best new 2026 #9" },
+  { "name": "Lilico's Taverna", "query": "Lilico's Taverna Kansas City", "category": "Food & Drink", "experience_type": "restaurant_reserve", "why": "The Pitch Best New Restaurant 2026 nominee" },
+  { "name": "The Parker Hollow", "query": "The Parker Hollow Jonathan Justus Kansas City", "category": "Food & Drink", "experience_type": "restaurant_reserve", "why": "KCUR + The Pitch best new 2026" },
+  { "name": "Hank's Garage", "query": "Hank's Garage & Grill Kansas City", "category": "Food & Drink", "experience_type": "food_walkup", "why": "KCUR best new restaurants Jan 2026" },
+  { "name": "Bludso's", "query": "Bludso's BBQ Kansas City", "category": "Food & Drink", "experience_type": "food_walkup", "why": "Frequently named in KC BBQ roundups" },
+  { "name": "Din Tai Fung", "query": "Din Tai Fung Kansas City", "category": "Food & Drink", "experience_type": "restaurant_reserve", "why": "TikTok discover page for KC location" },
+  { "name": "Shatto Milk Company", "query": "Shatto Milk Company farm tours Osborn Missouri", "category": "Outdoors", "experience_type": "reservable", "why": "Family farm tour in KC-area day-trip lists" }
+]

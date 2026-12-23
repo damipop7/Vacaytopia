@@ -8,6 +8,7 @@
  *
  * Usage:
  *   npx tsx --env-file=.env scripts/fetchPlacePhotos.ts
+ *   npx tsx --env-file=.env scripts/fetchPlacePhotos.ts --ids a,b   # only these listings
  *
  * Safe to re-run — skips any experience that already has an image_url.
  */
@@ -43,14 +44,18 @@ async function resolvePhotoUri(photoName: string): Promise<string | null> {
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-const { data, error } = await supabase
+const idsArg = process.argv.includes('--ids') ? process.argv[process.argv.indexOf('--ids') + 1] : ''
+const ONLY_IDS = idsArg ? idsArg.split(',').map(s => s.trim()).filter(Boolean) : []
+
+let photoQuery = supabase
   .from('experiences')
   .select('id, title, google_place_id')
   .eq('is_active', true)
   .eq('city', 'Kansas City')
   .not('google_place_id', 'is', null)
   .or('image_url.is.null,image_url.eq.')
-  .order('title')
+if (ONLY_IDS.length) photoQuery = photoQuery.in('id', ONLY_IDS)
+const { data, error } = await photoQuery.order('title')
 
 if (error) { console.error('Query failed:', error.message); process.exit(1) }
 if (!data?.length) { console.log('All experiences already have images — nothing to do.'); process.exit(0) }
