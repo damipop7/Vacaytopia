@@ -11,6 +11,7 @@ import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceConcierge from '../components/ui/ExperienceConcierge'
 import { usePersonalizedBlurb } from '../hooks/usePersonalizedBlurb'
 import VibeTagChips from '../components/ui/VibeTagChips'
+import { experiencePhoto } from '../lib/photos'
 
 // Only these types go through the Vtopia internal booking flow
 const BOOKABLE_VIA_VTOPIA = new Set(['reservable'])
@@ -558,7 +559,7 @@ function ExperiencePageInner({ id }) {
           {/* ── Left column ── */}
           <div>
             {/* Hero */}
-            {exp.image_url ? (
+            {experiencePhoto(exp) ? (
               /* Full-bleed image hero with gradient overlay */
               <div className="h-56 md:h-72 rounded-card overflow-hidden mb-6 relative">
                 {window.history.length > 1 && (
@@ -572,7 +573,7 @@ function ExperiencePageInner({ id }) {
                   </button>
                 )}
                 <img
-                  src={exp.image_url}
+                  src={experiencePhoto(exp)}
                   alt={`${exp.title} in ${exp.city}`}
                   width={800}
                   height={288}

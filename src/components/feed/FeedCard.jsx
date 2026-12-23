@@ -6,6 +6,7 @@ import { isOpenNow } from '../../lib/openingHours'
 import { districtFor, getDistrict } from '../../lib/districts'
 import { formatLeg } from '../../lib/proximity'
 import { CATEGORY_COLORS, DEFAULT_COLOR } from '../../lib/exploreGeo'
+import { experiencePhoto } from '../../lib/photos'
 
 const CATEGORY_MARK = {
   'Food & Drink': '🍽️', 'Nightlife': '🎷', 'Outdoors': '🌳', 'Arts & Culture': '🎨', 'Sports': '🏟️', 'Wellness': '🧘',
@@ -27,7 +28,8 @@ function priceLabel(e) {
 export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike, onShare }) {
   const [burst, setBurst] = useState(0)
   const [photoFailed, setPhotoFailed] = useState(false)
-  const showPhoto = !!exp.image_url && !photoFailed
+  const photo = experiencePhoto(exp)
+  const showPhoto = !!photo && !photoFailed
   const tint = CATEGORY_COLORS[exp.category] ?? DEFAULT_COLOR
   const lastTap = useRef(0)
   const open = isOpenNow(exp.hours)
@@ -53,7 +55,7 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
       <div className="absolute inset-0" onClick={onTap}>
         {showPhoto ? (
           <img
-            src={exp.image_url}
+            src={photo}
             alt=""
             className={`feed-photo absolute inset-0 w-full h-full object-cover ${active ? 'is-active' : ''}`}
             loading={active ? 'eager' : 'lazy'}

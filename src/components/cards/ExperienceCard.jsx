@@ -5,6 +5,8 @@ import { viatorSearchUrl, openTableUrl } from '../../lib/affiliates.config'
 import { formatDistance, walkMinutes } from '../../lib/geo'
 import { isOpenNow } from '../../lib/openingHours'
 import VibeTagChips from '../ui/VibeTagChips'
+import { experienceGallery } from '../../lib/photos'
+import PhotoCarousel from './PhotoCarousel'
 
 const GRADIENTS = {
   'ci-mia': 'from-[#b2e8f8] to-[#7dd8f5]',
@@ -208,7 +210,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
     id, title, city, category,
     price_per_person, price_tier,
     duration_label, rating, review_count,
-    image_url, image_gradient, is_sponsored, _score, tags, hours, vibe_tags,
+    image_gradient, is_sponsored, _score, tags, hours, vibe_tags,
   } = experience
 
   const openStatus = isOpenNow(hours) // null = no data, true = open, false = closed
@@ -221,7 +223,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
   const isForYou      = showForYou && _score && _score >= 60
   const categoryPhoto = getPhotoUrl(category, city)
   const fallbackPhoto = getCategoryFallbackUrl(category)
-  const photoUrl      = image_url || categoryPhoto
+  const gallery       = experienceGallery(experience)
 
   // Use DB price_tier if present; otherwise derive from price_per_person
   const resolvedTier = (price_tier !== undefined && price_tier !== null)
@@ -236,23 +238,12 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
     // The heart and the booking link sit above it (z-10).
     <div className="card relative overflow-hidden group">
       <div className={`relative h-44 bg-gradient-to-br ${gradient} overflow-hidden`}>
-        <img
-          src={photoUrl}
+        <PhotoCarousel
+          urls={gallery.length ? gallery : [categoryPhoto]}
+          fallback={fallbackPhoto}
           alt={title}
-          width={400}
-          height={300}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          onError={(e) => {
-            if (e.target.src !== fallbackPhoto) {
-              e.target.src = fallbackPhoto
-            } else {
-              e.target.style.display = 'none'
-            }
-          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
         {is_sponsored && (
           <div className="pointer-events-none absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">

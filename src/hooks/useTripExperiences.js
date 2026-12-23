@@ -8,7 +8,7 @@ const EXP_SELECT = `
   estimated_cost_cents, booked_at, booking_id, sort_order, created_at,
   experiences (
     id, title, city, category, description, price_per_person, price_tier,
-    duration_label, image_emoji, image_gradient, image_url,
+    duration_label, image_emoji, image_gradient, image_url, google_place_id,
     rating, review_count, experience_type, tips,
     maps_url, external_url, ticket_url, delivery_url, lat, lng, address
   )
