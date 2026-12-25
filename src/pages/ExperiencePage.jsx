@@ -12,7 +12,8 @@ import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceConcierge from '../components/ui/ExperienceConcierge'
 import { usePersonalizedBlurb } from '../hooks/usePersonalizedBlurb'
 import VibeTagChips from '../components/ui/VibeTagChips'
-import { experiencePhoto } from '../lib/photos'
+import { experiencePhoto, experienceGallery } from '../lib/photos'
+import PhotoLightbox from '../components/ui/PhotoLightbox'
 
 const TIME_OPTIONS = ['7:00 AM', '9:00 AM', '11:00 AM', '1:00 PM', '4:00 PM ✨']
 
@@ -309,6 +310,7 @@ function ExperiencePageInner({ id }) {
   const [searchParams] = useSearchParams()
   const fromItinerary = searchParams.get('from') === 'itinerary'
   const [bannerDismissed, setBannerDismissed] = useState(false)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
   const { data: exp, isLoading, error } = useExperience(id)
   const { isSaved, toggleSave } = useWishlist()
   const { data: personalizedBlurb, isLoading: blurbLoading } = usePersonalizedBlurb(exp)
@@ -427,18 +429,35 @@ function ExperiencePageInner({ id }) {
                     ←
                   </button>
                 )}
-                <img
-                  src={experiencePhoto(exp)}
-                  alt={`${exp.title} in ${exp.city}`}
-                  width={800}
-                  height={288}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                  onError={e => { e.target.style.display = 'none' }}
-                />
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`View photos of ${exp.title}`}
+                  className="absolute inset-0 w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-gold-brand"
+                >
+                  <img
+                    src={experiencePhoto(exp)}
+                    alt={`${exp.title} in ${exp.city}`}
+                    width={800}
+                    height={288}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                    onError={e => { e.target.style.display = 'none' }}
+                  />
+                </button>
                 {/* Gradient overlay for text legibility */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                <span className="pointer-events-none absolute bottom-3 right-3 bg-black/55 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+                  {experienceGallery(exp).length > 1 ? `View ${experienceGallery(exp).length} photos` : 'View photo'}
+                </span>
+                {lightboxOpen && (
+                  <PhotoLightbox
+                    urls={experienceGallery(exp)}
+                    alt={exp.title}
+                    onClose={() => setLightboxOpen(false)}
+                  />
+                )}
                 {exp.is_featured && (
                   <div className="absolute top-4 right-4 bg-gold-brand text-white text-xs font-bold px-3 py-1 rounded-full">Featured</div>
                 )}
