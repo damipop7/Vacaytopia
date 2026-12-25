@@ -11,6 +11,8 @@ import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
 import BrandMark from '../components/ui/BrandMark'
 import OnboardingQuiz from '../components/ui/OnboardingQuiz'
+import WhatVtopiaDoes from '../components/home/WhatVtopiaDoes'
+import { HERO_STATS } from '../components/home/features'
 import SignUpGateModal from '../components/ui/SignUpGateModal'
 import { Utensils, Trees, Moon, Trophy, Palette, Heart as WellnessIcon } from 'lucide-react'
 
@@ -294,7 +296,7 @@ export default function HomePage() {
   
           {/* Trust micro-stats */}
           <div className="flex gap-6 flex-wrap">
-            {[['2,400+','Experiences'],['18K+','Travelers'],['5','Cities'],['98%','Satisfaction']].map(([n,l]) => (
+            {HERO_STATS.map(([n,l]) => (
               <div key={l}>
                 <div className="font-display font-black text-xl text-gold-brand">{n}</div>
                 <div className="text-white/50 text-xs">{l}</div>
@@ -364,6 +366,9 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* ── EVERYTHING VTOPIA DOES ── */}
+      <WhatVtopiaDoes />
 
       {/* ── CATEGORIES ── */}
       <section className="py-16 px-6 bg-blue-tint">
