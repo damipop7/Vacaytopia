@@ -5,21 +5,18 @@ One list for everything: bugs, security, features, workflows, research.
 same PR moves the line to **Done** with its PR number. Status tags:
 `[open]` not started · `[wip #PR]` in a PR · `[you]` needs Dami (merge, deploy, decision, account).
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ---
 
 ## 🔥 Now
+- `[you]` **Merge PR #98 and approve migration 040** (18 paid places wrongly tagged free).
 - `[you]` **Merge PR #94 and redeploy `experience-chat` + `nl-search`.** AI chat and AI search have been failing on the live site since the #92 redeploy: the functions got Supabase's new public key, the site still sends the old one.
 - `[open]` **Homepage: show everything Vtopia does** (travel agent, AI search, menus, booking, group trips, guides, for businesses) in an appealing way.
 - `[you]` **Social videos:** watch the 3 pilots on the review page and reply **post** / **keep editing**; send the TikTok and Instagram handles; connect a free scheduler (Buffer) when ready.
 
 ## 🐛 Bugs
-- `[open]` **Fake sponsored card on Browse:** "Stay close to the action · Exclusive vtopia hotel rates… View Deal" is hard-coded and the button does nothing. Remove it (or wire a real offer).
-- `[open]` **AI search shows "0 experiences" while typing** (before Enter, the box filters by name). Don't name-filter long sentences, or wait for Enter.
-- `[open]` **AI search ignores "cheap" for unpriced places:** "cheap date night" ranks 1587 Prime (steakhouse) near the top, because listings with no price pass the max-price filter. Use Google price level when there's no price.
-- `[open]` **Wrong "free" tags:** WWI Museum, Powell Gardens and Overland Park Arboretum are `cultural_free`/`outdoor_free` but charge admission. Audit the 157 free-tagged listings.
-- `[open]` Mobile Browse search box is narrow and cuts off the typed text.
+- `[you]` **Check these "free" tags** (unsure whether they charge): Harry S Truman National Historic Site, Johnson County Historical Museum, Thomas Hart Benton Home, Shawnee Indian Mission, Grinter Place, Clay County Historical Museum. Tell me which charge and I'll fix them.
 - `[open]` Browse ranks tiny places first: raw Google rating puts a 5.0 with 4 reviews above Joe's KC with thousands. Use a review-count-weighted (Bayesian) score.
 - `[open]` Messy menu text on a few listings (The Brick add-on lines, some JINYA descriptions shown as dish names): re-read them in a session.
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
@@ -61,6 +58,9 @@ Last updated: 2026-12-24
 ---
 
 ## ✅ Done (recent)
+- #98 Browse honesty: fake hotel ad removed; AI search keeps "cheap" honest (unpriced $$$$ places dropped), no "0 experiences" while typing, full-width search on phones; migration 040 fixes 18 wrong free tags
+- #97 Social video pipeline + 3 pilots
+- #96 Homepage shows every Vtopia function · #95 TODO.md · #94 AI key hotfix
 - #94 hotfix written: AI functions accept both public keys *(waiting on merge)*
 - #93 Honest prices: no more fake "Free"; menu ranges and Google price levels
 - #92 Rate limits + daily caps on every AI function (migration 039 applied, functions deployed)

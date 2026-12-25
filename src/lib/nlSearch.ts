@@ -13,6 +13,7 @@
  * Queries are never stored (see feedback: no customer data storage).
  */
 import { VIBE_TAGS, isVibeTag, vibeTagLabel, normalizeVibeTags } from './vibeTags'
+import { priceInfo, priceTierOf } from './price'
 
 export const NL_CATEGORIES = [
   'Food & Drink', 'Outdoors', 'Nightlife', 'Sports', 'Arts & Culture', 'Wellness',
@@ -214,6 +215,7 @@ interface RankableExperience {
   description?: string | null
   vibe_tags?: unknown
   rating?: number | null
+  google_rating?: number | null
 }
 
 export function nlMatchScore(exp: RankableExperience, f: NlFilters): number {
@@ -229,10 +231,46 @@ export function nlMatchScore(exp: RankableExperience, f: NlFilters): number {
   return score
 }
 
+/** Highest price tier ($ = 1 … $$$$ = 4) that still fits a per-person budget. */
+export function tierForBudget(max: number): number {
+  return max < 15 ? 1 : max <= 40 ? 2 : max <= 80 ? 3 : 4
+}
+
+/**
+ * Does a listing fit the search's budget? price_per_person = 0 means "no price on
+ * file", not cheap — the server's lte filter lets those through, so judge them by
+ * what we do know (menu range, price tier, Google price level):
+ *  - 'over'    known to cost more → dropped
+ *  - 'fits'    known to fit
+ *  - 'unknown' nothing on file → kept, ranked below the ones that fit
+ * A free search (max 0) only fits places that are genuinely free.
+ */
+export function nlBudgetFit(exp: Record<string, unknown>, max: number | null): 'fits' | 'unknown' | 'over' {
+  if (max === null) return 'fits'
+  const info = priceInfo(exp)
+  if (max === 0) return info.kind === 'free' ? 'fits' : 'over'
+  if (info.kind === 'free') return 'fits'
+  const price = Number(exp.price_per_person)
+  if (price > 0) return price <= max ? 'fits' : 'over'
+  if (info.kind === 'range') return menuMin(exp) <= max ? 'fits' : 'over'
+  const tier = priceTierOf(exp)
+  if (tier) return tier <= tierForBudget(max) ? 'fits' : 'over'
+  return 'unknown'
+}
+
+function menuMin(exp: Record<string, unknown>): number {
+  const m = exp.experience_menus as { price_min?: number } | Array<{ price_min?: number }> | null | undefined
+  const row = Array.isArray(m) ? m[0] : m
+  return Number(row?.price_min)
+}
+
 export function rankNlResults<T extends RankableExperience>(rows: T[], f: NlFilters, limit = NL_RESULT_LIMIT): Array<T & { _nlScore: number }> {
   return rows
-    .map(r => ({ ...r, _nlScore: nlMatchScore(r, f) }))
-    .sort((a, b) => b._nlScore - a._nlScore || (Number(b.rating) || 0) - (Number(a.rating) || 0))
+    .map(r => ({ r, fit: nlBudgetFit(r as Record<string, unknown>, f.max_price) }))
+    .filter(x => x.fit !== 'over')
+    .map(({ r, fit }) => ({ ...r, _nlScore: nlMatchScore(r, f) - (fit === 'unknown' ? 5 : 0) }))
+    // ties: real (Google) rating first — Vtopia's own rating is 0 until it has reviews
+    .sort((a, b) => b._nlScore - a._nlScore || (Number(b.google_rating) || Number(b.rating) || 0) - (Number(a.google_rating) || Number(a.rating) || 0))
     .slice(0, limit)
 }
 
