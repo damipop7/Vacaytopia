@@ -136,7 +136,7 @@ Per function, against a local `supabase start` stack (cheap, no prod data):
 | `review-submission` | non-admin | status + email |
 | `place-photo` | bad id / idx; over daily cap | 302 / 404 |
 | `experience-chat`, `personalize-experience` | anon / oversized input | |
-| `operator-report`, `generate-ad-contract`, `send-ad-contract`, `sync-osm-places` | unauth | |
+| `operator-report`, `generate-ad-contract`, `send-ad-contract` | unauth | |
 
 DB: RLS check per table (anon can't read `place_photo_cache`, users can't read
 others' trips/bookings), and each migration applies cleanly from zero.

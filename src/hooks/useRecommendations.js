@@ -1,4 +1,5 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { displayRating } from '../lib/rating'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
 
@@ -11,8 +12,11 @@ const WEIGHTS = {
   savedBonus:     5,
 }
 
+export { displayRating }
+
 export function scoreExperience(experience, quizAnswers, savedIds = []) {
-  if (!quizAnswers) return experience.rating * 10
+  const ratingValue = displayRating(experience)?.value ?? 0
+  if (!quizAnswers) return ratingValue * 10
 
   let score = 0
 
@@ -60,7 +64,7 @@ export function scoreExperience(experience, quizAnswers, savedIds = []) {
     score += WEIGHTS.styleMatch * 0.3
   }
 
-  score += (experience.rating / 5) * WEIGHTS.rating
+  score += (ratingValue / 5) * WEIGHTS.rating
 
   if (savedIds.includes(experience.id)) {
     score += WEIGHTS.savedBonus
@@ -109,7 +113,7 @@ export function useUserPrefs() {
 /**
  * Applies Browse/Home filters to a Supabase experiences query.
  *
- * The order is stable (rating, then id) so a limited query returns the best-rated
+ * The order is stable (Google rating, then id) so a limited query returns the best-rated
  * rows instead of whatever Postgres happens to read first. With no `limit` the
  * caller fetches every active listing via fetchAllPages, so recommendations,
  * search and filters see the whole catalogue.
@@ -119,7 +123,7 @@ export function applyExperienceQuery(query, { city, category, maxBudget, limit }
   if (city && city !== 'all')          q = q.eq('city', city)
   if (category && category !== 'all')  q = q.eq('category', category)
   if (maxBudget && maxBudget < 500)    q = q.lte('price_per_person', maxBudget)
-  q = q.order('rating', { ascending: false, nullsFirst: false }).order('id', { ascending: true })
+  q = q.order('google_rating', { ascending: false, nullsFirst: false }).order('id', { ascending: true })
   if (limit) q = q.limit(limit)
   return q
 }

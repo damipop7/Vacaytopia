@@ -25,7 +25,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 - React Query (`@tanstack/react-query`) for all server data. `queryClient` is created in `App.jsx` with 5-min stale time and no refetch on window focus.
 
 **Data flow for recommendations:**
-1. `useRecommendations()` in `src/hooks/useRecommendations.js` fetches experiences from Supabase and the user's `quiz_results` + `wishlists` in parallel. Queries are ordered (rating, then id) by `applyExperienceQuery()`. With no `limit` (Browse) it fetches **every** active listing via `fetchAllPages()` — KC has ~1,300, over PostgREST's 1,000-rows-per-request cap, so never use a single unpaged query for "all". BrowsePage then draws `BROWSE_PAGE_SIZE` (24) cards per "Show more".
+1. `useRecommendations()` in `src/hooks/useRecommendations.js` fetches experiences from Supabase and the user's `quiz_results` + `wishlists` in parallel. Queries are ordered (Google rating, then id) by `applyExperienceQuery()`. With no `limit` (Browse) it fetches **every** active listing via `fetchAllPages()` — KC has ~1,300, over PostgREST's 1,000-rows-per-request cap, so never use a single unpaged query for "all". BrowsePage then draws `BROWSE_PAGE_SIZE` (24) cards per "Show more".
 2. `scoreExperience()` (same file) runs client-side scoring — category match (35pt), budget fit (25pt), city match (20pt), travel style (10pt), rating (5pt), saved bonus (5pt).
 3. BrowsePage re-sorts/filters scored results in-component for search, "open now", and sort mode.
 
@@ -55,6 +55,8 @@ Buzz → listings flow: `listenBuzz.ts --list-out f.json` → edit categories by
 ## Key conventions
 
 **Profiles are private** (migration 035): a user reads only their own `profiles` row, admins read all. Never embed `profiles(...)` outside the admin dashboard — public reviewer names come from the `review_authors` view (first/last name + avatar, review authors only) via `attachReviewAuthors()`. `src/tests/profilesPrivacy.test.js` enforces this.
+
+**Ratings:** `rating`/`review_count` are Vtopia's own (0 until Vtopia has reviews); the real public rating is `google_rating`/`google_review_count`. Rank and display with `displayRating()` (`src/lib/rating.js`), never invent values — the old `sync-osm-places` function did and was removed (migration 037 cleared its numbers; `src/tests/honestRatings.test.jsx`).
 
 **City gating:** Vtopia serves Kansas City only. `HOME_CITY` / `HOME_CITY_SLUG` / `isCityActive()` in `src/lib/cityConfig.js` are the single source of truth — never hardcode city names in conditionals. Non-KC listings stay in the DB but are `is_active = false` (migration 031); `src/tests/kcOnly.test.js` fails if a former city name reappears in `src/`, the sitemap, or edge functions.
 
