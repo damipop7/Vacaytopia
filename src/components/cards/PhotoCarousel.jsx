@@ -1,16 +1,20 @@
 import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
+import PhotoLightbox from '../ui/PhotoLightbox'
 
 /**
  * Swipeable photo strip for a card. Only the first photo loads up front; the
  * rest load once the visitor starts interacting (hover, touch, focus, swipe),
  * one ahead of where they are — each extra Google photo is a paid lookup.
  * Photos that fail to load drop out; if none load, `fallback` is shown.
+ * The enlarge button opens the photos full-screen without opening the listing
+ * (the rest of the card is a link to the listing).
  */
 export default function PhotoCarousel({ urls, fallback, alt, className = '' }) {
   const [failed, setFailed] = useState(() => new Set())
   const [index, setIndex] = useState(0)
   const [reach, setReach] = useState(0) // highest slide allowed to load
+  const [enlarged, setEnlarged] = useState(false)
   const stripRef = useRef(null)
 
   const slides = urls.filter(u => !failed.has(u))
@@ -69,6 +73,19 @@ export default function PhotoCarousel({ urls, fallback, alt, className = '' }) {
           </div>
         ))}
       </div>
+
+      <button
+        type="button"
+        aria-label={`Enlarge photos of ${alt}`}
+        onClick={e => { e.stopPropagation(); e.preventDefault(); setEnlarged(true) }}
+        className="absolute bottom-2 right-2 z-10 w-7 h-7 rounded-full bg-black/45 text-white flex items-center justify-center shadow md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      >
+        <Maximize2 size={14} />
+      </button>
+
+      {enlarged && (
+        <PhotoLightbox urls={shown} startIndex={index} alt={alt} onClose={() => setEnlarged(false)} />
+      )}
 
       {multi && (
         <>
