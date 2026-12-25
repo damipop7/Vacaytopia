@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { clientIp, clientKey, limitsFor, takeAiCall } from "../_shared/aiLimits.ts";
+import { isPublicKey } from "../_shared/publicKey.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const SUPABASE_URL      = Deno.env.get("SUPABASE_URL") ?? "";
@@ -99,8 +100,8 @@ serve(async (req) => {
   }
 
   // Basic abuse prevention — require the anon key as the apikey header
-  const apikey = req.headers.get("apikey");
-  if (!ANON_KEY || apikey !== ANON_KEY) {
+
+  if (!isPublicKey(req.headers.get("apikey"), ANON_KEY, SUPABASE_URL)) {
     return json({ error: "Unauthorized" }, 401, cors);
   }
 
