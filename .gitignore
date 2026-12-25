@@ -51,3 +51,9 @@ supabase/.temp/
 
 # Menu batches for reading in a Claude Code session (scripts/fetchMenus.ts --export)
 .menus/
+
+# Marketing video pipeline: generated files (re-create with capture.mjs, tts.ps1, render.mjs)
+marketing/video/node_modules/
+marketing/video/out/
+marketing/video/public/vo/
+marketing/video/public/vt*/

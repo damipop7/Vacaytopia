@@ -1,0 +1,47 @@
+{
+  "_note": "Pilot scripts. Facts come from Vtopia's live data (2026-12-24). Ratings are Google's. Distances are straight-line from GEHA Field at Arrowhead Stadium. Each line = one voiceover clip + one scene.",
+  "videos": [
+    {
+      "id": "VT001",
+      "title": "Type it like you'd text a friend",
+      "series": "Vtopia does it for you",
+      "caption": "Planning a date night in KC? Type it the way you'd text a friend. Vtopia's AI search gets what you mean. Free at vtopia.world 💙 #kansascity #kc #datenight #kcfood #thingstodoinkc",
+      "lines": [
+        { "say": "Stop scrolling ten apps to plan a date night.", "scene": { "type": "hook", "text": "Stop scrolling 10 apps to plan a date night." } },
+        { "say": "On Vtopia, just type it the way you'd text a friend.", "scene": { "type": "screen", "img": "vt001/1-browse.png", "typing": "cheap date night with live music", "focusY": 0.5 } },
+        { "say": "It gets what you mean. Date night. Live music. Under twenty-five dollars.", "scene": { "type": "screen", "img": "vt001/3-results.png", "focusY": 0.68, "zoom": 1.35 } },
+        { "say": "Kansas City, planned for you. Free at vtopia dot world.", "scene": { "type": "end", "text": "Kansas City, planned for you." } }
+      ]
+    },
+    {
+      "id": "VT002",
+      "title": "5 free things to do in KC",
+      "series": "KC lists",
+      "caption": "5 free things to do in Kansas City 🌳 Save this for your next free day. More on vtopia.world #kansascity #kc #freethingstodo #thingstodoinkc #kcmo",
+      "lines": [
+        { "say": "Five free things to do in Kansas City.", "scene": { "type": "hook", "text": "5 FREE things to do in Kansas City" } },
+        { "say": "Loose Park. A rose garden, a pond and a walking loop.", "scene": { "type": "card", "rank": 1, "title": "Loose Park", "note": "Rose garden, pond, walking loop", "meta": ["★ 4.8 · 6,481 Google reviews", "Free"] } },
+        { "say": "The Kauffman Memorial Garden, a free botanical garden near the Plaza.", "scene": { "type": "card", "rank": 2, "title": "Kauffman Memorial Garden", "note": "Free botanical garden near the Plaza", "meta": ["★ 4.8 · 1,768 Google reviews", "Free"] } },
+        { "say": "Burr Oak Woods. Nature trails and a free nature center.", "scene": { "type": "card", "rank": 3, "title": "Burr Oak Woods", "note": "Nature trails + free nature center", "meta": ["★ 4.8 · 1,591 Google reviews", "Free"] } },
+        { "say": "Berkley Riverfront, for river trails and skyline views.", "scene": { "type": "card", "rank": 4, "title": "Berkley Riverfront", "note": "River trails and skyline views", "meta": ["★ 4.6 · 3,163 Google reviews", "Free"] } },
+        { "say": "And Penguin Park, the playground with the giant penguin.", "scene": { "type": "card", "rank": 5, "title": "Penguin Park", "note": "The playground with the giant penguin", "meta": ["★ 4.5 · 3,702 Google reviews", "Free"] } },
+        { "say": "Find more free spots on Vtopia. Link in bio.", "scene": { "type": "end", "text": "More free spots on Vtopia." } }
+      ]
+    },
+    {
+      "id": "VT003",
+      "title": "Got Chiefs tickets? Eat here first",
+      "series": "Coming to KC",
+      "caption": "Headed to Arrowhead? 5 spots near the stadium to eat before the game 🏈 Ratings from Google. Plan your whole game day on vtopia.world #chiefs #chiefskingdom #kansascity #kcbbq #arrowhead",
+      "lines": [
+        { "say": "Got Chiefs tickets? Eat here before the game.", "scene": { "type": "hook", "text": "Got Chiefs tickets? Eat here before the game." } },
+        { "say": "Arthur Bryant's. Over ten thousand Google reviews, and most of the menu is under twenty-five dollars.", "scene": { "type": "card", "rank": 1, "title": "Arthur Bryant's Barbeque", "note": "KC barbecue institution", "meta": ["★ 4.2 · 10,082 Google reviews", "Menu $5.50–25", "~4.8 mi from Arrowhead"] } },
+        { "say": "PeachTree Cafeteria, about a mile and a half away.", "scene": { "type": "card", "rank": 2, "title": "PeachTree Cafeteria", "note": "Closest of the five", "meta": ["★ 4.1 · 1,519 Google reviews", "$$", "~1.6 mi from Arrowhead"] } },
+        { "say": "J's Fish and Chicken. Over two thousand reviews.", "scene": { "type": "card", "rank": 3, "title": "J's Fish & Chicken", "note": "Fish and chicken, budget-friendly", "meta": ["★ 4.1 · 2,337 Google reviews", "$", "~4 mi from Arrowhead"] } },
+        { "say": "KC Burgers, rated four point five.", "scene": { "type": "card", "rank": 4, "title": "KC Burgers", "note": "Burgers, budget-friendly", "meta": ["★ 4.5 · 501 Google reviews", "$", "~5.2 mi from Arrowhead"] } },
+        { "say": "And for a noon kickoff, Johnny's Donuts.", "scene": { "type": "card", "rank": 5, "title": "Johnny's Donuts", "note": "For a noon kickoff", "meta": ["★ 4.6 · 540 Google reviews", "$", "~3.8 mi from Arrowhead"] } },
+        { "say": "Plan your whole game day on Vtopia. It's free.", "scene": { "type": "end", "text": "Plan your whole game day." } }
+      ]
+    }
+  ]
+}

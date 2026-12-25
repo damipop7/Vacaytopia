@@ -12,9 +12,14 @@ Last updated: 2026-12-24
 ## 🔥 Now
 - `[you]` **Merge PR #94 and redeploy `experience-chat` + `nl-search`.** AI chat and AI search have been failing on the live site since the #92 redeploy: the functions got Supabase's new public key, the site still sends the old one.
 - `[open]` **Homepage: show everything Vtopia does** (travel agent, AI search, menus, booking, group trips, guides, for businesses) in an appealing way.
-- `[you]` **Social video plan:** answer the 6 questions (accounts/handles, voice, scheduler, budget, audience, brand assets) → 3 pilot videos.
+- `[you]` **Social videos:** watch the 3 pilots on the review page and reply **post** / **keep editing**; send the TikTok and Instagram handles; connect a free scheduler (Buffer) when ready.
 
 ## 🐛 Bugs
+- `[open]` **Fake sponsored card on Browse:** "Stay close to the action · Exclusive vtopia hotel rates… View Deal" is hard-coded and the button does nothing. Remove it (or wire a real offer).
+- `[open]` **AI search shows "0 experiences" while typing** (before Enter, the box filters by name). Don't name-filter long sentences, or wait for Enter.
+- `[open]` **AI search ignores "cheap" for unpriced places:** "cheap date night" ranks 1587 Prime (steakhouse) near the top, because listings with no price pass the max-price filter. Use Google price level when there's no price.
+- `[open]` **Wrong "free" tags:** WWI Museum, Powell Gardens and Overland Park Arboretum are `cultural_free`/`outdoor_free` but charge admission. Audit the 157 free-tagged listings.
+- `[open]` Mobile Browse search box is narrow and cuts off the typed text.
 - `[open]` Browse ranks tiny places first: raw Google rating puts a 5.0 with 4 reviews above Joe's KC with thousands. Use a review-count-weighted (Bayesian) score.
 - `[open]` Messy menu text on a few listings (The Brick add-on lines, some JINYA descriptions shown as dish names): re-read them in a session.
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
@@ -39,7 +44,7 @@ Last updated: 2026-12-24
 - `[you]` Switch AI chat from Claude Haiku 4.5 to Haiku 5.5 (~10× cheaper, slightly different voice)?
 
 ## ⚙️ Workflows to build
-- `[open]` **Social short-video pipeline:** Brain folder → weekly ideas from live data → script → Remotion render → review page → you say **post** / **keep editing** → scheduler → Monday report.
+- `[wip #97]` **Social short-video pipeline** (`marketing/`, plan in the Social Media Manager doc; 3 pilots rendered): Brain folder → weekly ideas from live data → script → Remotion render → review page → you say **post** / **keep editing** → scheduler → Monday report.
 - `[open]` **Weekly AI check:** ask ChatGPT / Claude / Gemini / Perplexity 20–50 KC travel questions; log whether Vtopia is named and which sites are cited.
 - `[open]` **Campaign IDs:** `?c=VT014` on every shared link, read at signup.
 - `[open]` Monthly data refresh: new places (`listenBuzz` → `discoverExperiences --list`), menus (`fetchMenus --refresh`), link check.
