@@ -9,6 +9,7 @@ import { z } from "npm:zod@4";
 import { SEARCH_CATEGORIES, SEARCH_VIBE_TAGS } from "../_shared/searchVocab.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clientIp, clientKey, limitsFor, takeAiCall } from "../_shared/aiLimits.ts";
+import { isPublicKey } from "../_shared/publicKey.ts";
 
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -77,7 +78,7 @@ serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
 
   // Same light abuse gate as experience-chat: callers must send the anon key.
-  if (!ANON_KEY || req.headers.get("apikey") !== ANON_KEY) {
+  if (!isPublicKey(req.headers.get("apikey"), ANON_KEY, Deno.env.get("SUPABASE_URL") ?? "")) {
     return json({ error: "Unauthorized" }, 401, cors);
   }
 
