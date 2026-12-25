@@ -37,6 +37,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 - `stripe-webhook` — validates amount before confirming payment
 - `review-submission` — admin-only; updates `operator_submissions` and emails operator via Resend
 - `personalize-experience` — Claude blurb for the Experience detail page
+- **AI cost caps:** every function that calls Claude runs `takeAiCall()` (`_shared/aiLimits.ts`, migration 039) before the API call: per-visitor limit per window + daily site-wide ceiling, defaults in `DEFAULT_LIMITS`, overridable with secrets like `AI_EXPERIENCE_CHAT_DAILY_CAP`. Visitors are an HMAC of IP/user id (never stored raw, deleted after 2 days). `src/tests/aiLimits.test.js` fails if a Claude-calling function lacks a limit.
 
 **Database migrations** are in `supabase/migrations/` (numbered `001_`…). Apply via Supabase Dashboard → SQL Editor or `supabase db push`.
 

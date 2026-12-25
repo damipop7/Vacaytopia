@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { clientIp, clientKey, limitsFor, takeAiCall } from "../_shared/aiLimits.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const SUPABASE_URL      = Deno.env.get("SUPABASE_URL") ?? "";
@@ -129,8 +130,22 @@ serve(async (req) => {
     content: m.role === "user" ? sanitizeUserMessage(m.content) : String(m.content).slice(0, 800),
   }));
 
-  // Fetch experience from DB
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+
+  // Rate limit (per visitor + daily ceiling) before spending on Claude — migration 039
+  {
+    const limits = limitsFor("experience-chat", (k) => Deno.env.get(k));
+    const key = await clientKey("experience-chat", clientIp(req.headers), Deno.env.get("AI_LIMIT_SALT") || SERVICE_KEY);
+    const gate = await takeAiCall((n, a) => admin.rpc(n, a), "experience-chat", key, limits);
+    if (!gate.ok) {
+      return new Response(JSON.stringify(gate.body), {
+        status: gate.status,
+        headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(gate.retryAfter) },
+      });
+    }
+  }
+
+  // Fetch experience from DB
   const { data: exp, error: dbErr } = await admin
     .from("experiences")
     .select(

@@ -7,8 +7,12 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@1.23.0/helpers/zod";
 import { z } from "npm:zod@4";
 import { SEARCH_CATEGORIES, SEARCH_VIBE_TAGS } from "../_shared/searchVocab.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp, clientKey, limitsFor, takeAiCall } from "../_shared/aiLimits.ts";
 
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", SERVICE_KEY, { auth: { persistSession: false } });
 const MODEL = "claude-haiku-5-5";
 const MAX_QUERY_LEN = 200;
 
@@ -91,6 +95,19 @@ serve(async (req) => {
     .replace(/[<>]/g, " ")
     .replace(/\[INST\]|\[\/INST\]|<\|.*?\|>/g, "")
     .trim();
+
+  // Rate limit (per visitor + daily ceiling) before spending on Claude — migration 039
+  {
+    const limits = limitsFor("nl-search", (k) => Deno.env.get(k));
+    const key = await clientKey("nl-search", clientIp(req.headers), Deno.env.get("AI_LIMIT_SALT") || SERVICE_KEY);
+    const gate = await takeAiCall((n, a) => admin.rpc(n, a), "nl-search", key, limits);
+    if (!gate.ok) {
+      return new Response(JSON.stringify(gate.body), {
+        status: gate.status,
+        headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(gate.retryAfter) },
+      });
+    }
+  }
 
   try {
     const response = await anthropic.messages.parse({
