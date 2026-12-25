@@ -100,7 +100,7 @@ serve(async (req) => {
   }
 
   // Basic abuse prevention — require the anon key as the apikey header
-  const apikey = req.headers.get("apikey");
+
   if (!isPublicKey(req.headers.get("apikey"), ANON_KEY, SUPABASE_URL)) {
     return json({ error: "Unauthorized" }, 401, cors);
   }

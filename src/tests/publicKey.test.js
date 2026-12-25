@@ -4,6 +4,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { Buffer } from 'node:buffer'
 import { isPublicKey, projectRef } from '../../supabase/functions/_shared/publicKey'
 
 const URL = 'https://vtxikcqasjxyjlxsxdof.supabase.co'
