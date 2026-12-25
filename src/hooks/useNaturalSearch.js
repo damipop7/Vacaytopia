@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { EXPERIENCE_COLUMNS } from './useRecommendations'
 import {
   sanitizeNlFilters, parseQueryLocally, applyNlFilters, rankNlResults,
   isEmptyNlFilters, NL_MAX_QUERY_LEN,
@@ -25,7 +26,7 @@ export async function interpretQuery(query, invoke = (body) => supabase.function
 }
 
 export async function fetchNlResults(filters, city, client = supabase) {
-  const base = client.from('experiences').select('*').eq('is_active', true).eq('city', city)
+  const base = client.from('experiences').select(EXPERIENCE_COLUMNS).eq('is_active', true).eq('city', city)
   const { data, error } = await applyNlFilters(base, filters)
   if (error) throw error
   return rankNlResults(data ?? [], filters)
