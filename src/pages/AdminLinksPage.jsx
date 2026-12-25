@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || ''
 
 const STATUS_STYLES = {
   verified:   'bg-green-100 text-green-700',
@@ -15,9 +14,6 @@ async function setLinkStatus(id, status, setExperiences) {
 }
 
 export default function AdminLinksPage() {
-  const [authed,       setAuthed]       = useState(!ADMIN_PASSWORD)
-  const [password,     setPassword]     = useState('')
-  const [passwordErr,  setPasswordErr]  = useState('')
   const [experiences,  setExperiences]  = useState([])
   const [loading,      setLoading]      = useState(false)
   const [filter,       setFilter]       = useState('all')
@@ -37,34 +33,10 @@ export default function AdminLinksPage() {
     setLoading(false)
   }
 
+  // Access is enforced by <AdminRoute> (profiles.role = 'admin') and the
+  // database policies, not here: anything in VITE_ env vars is public.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { if (authed) load() }, [authed])
-
-  function handleLogin(e) {
-    e.preventDefault()
-    if (password === ADMIN_PASSWORD) { setAuthed(true); setPasswordErr('') }
-    else setPasswordErr('Incorrect password')
-  }
-
-  if (!authed) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-        <form onSubmit={handleLogin} className="bg-white rounded-card border border-blue-brand/10 p-8 w-full max-w-sm space-y-4">
-          <h1 className="font-display font-bold text-xl text-[#0D1B3E]">Admin — Link Status</h1>
-          <input
-            type="password"
-            placeholder="Admin password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            className="input-field w-full"
-            autoFocus
-          />
-          {passwordErr && <p className="text-red-600 text-sm">{passwordErr}</p>}
-          <button type="submit" className="btn-primary w-full">Enter</button>
-        </form>
-      </div>
-    )
-  }
+  useEffect(() => { load() }, [])
 
   const displayed = filter === 'all'
     ? experiences

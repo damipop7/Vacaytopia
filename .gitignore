@@ -38,3 +38,13 @@ test-results/
 
 # Temporary vibe-tagging batches (hold Google review text; deleted on import)
 .tagging/
+
+# Personal/working files that must never be committed (contain emails/notes)
+missing-emails.csv
+*.csv
+!public/**/*.csv
+Vtopia_Improvements.docx
+*.docx
+
+# Supabase CLI local state
+supabase/.temp/
