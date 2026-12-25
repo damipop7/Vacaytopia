@@ -36,11 +36,6 @@ function ActionPanel({ exp, saved, onSave }) {
   const cta   = resolveCtaLabel(resolveCta(exp), linkVerified)
   const grad  = GRAD_MAP[exp.image_gradient] || GRAD_MAP['ci-mia']
 
-  const resolvedTier = (exp.price_tier !== undefined && exp.price_tier !== null)
-    ? exp.price_tier
-    : exp.price_per_person > 0
-      ? exp.price_per_person < 15 ? 1 : exp.price_per_person < 40 ? 2 : exp.price_per_person < 80 ? 3 : 4
-      : null
 
   const copyLink = () => {
     void navigator.clipboard.writeText(window.location.href).then(() => {
@@ -73,7 +68,7 @@ function ActionPanel({ exp, saved, onSave }) {
 
       {/* Price + type */}
       <div className="flex items-center gap-2 mb-5">
-        <PriceTier tier={resolvedTier} className="text-sm" />
+        <PriceTier exp={exp} className="text-sm" />
         <span className="text-gray-200 text-xs">·</span>
         <span className="text-xs text-gray-400">{typeLabel(exp.experience_type)}</span>
       </div>
@@ -530,7 +525,7 @@ function ExperiencePageInner({ id }) {
 
               {/* Price tier badge (left column, visible on mobile before right panel) */}
               <div className="flex items-center gap-2 mt-3">
-                <PriceTier tier={resolvedTier} className="text-sm" />
+                <PriceTier exp={exp} className="text-sm" />
                 <span className="text-xs text-gray-400">{typeLabel(exp.experience_type)}</span>
                 {/* Closes-in countdown — only when open and within 2 h of closing */}
                 {(() => {

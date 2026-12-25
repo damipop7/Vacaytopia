@@ -30,6 +30,7 @@ import ActivityFeed from '../components/trips/ActivityFeed'
 import ExperienceSlotCard from '../components/trips/ExperienceSlotCard'
 import MemberAvatarStack from '../components/trips/MemberAvatarStack'
 import AddToCalendarButton from '../components/trips/AddToCalendarButton'
+import { priceInfo } from '../lib/price'
 
 const SLOTS  = ['morning', 'afternoon', 'evening', 'night']
 const SLOT_ICONS = { morning: '🌅', afternoon: '☀️', evening: '🌙', night: '🌃' }
@@ -160,7 +161,7 @@ function AddExperienceDrawer({ tripId, dayNumber, timeSlot, defaultTab = 'search
                     <div className="text-xs text-white/40">{exp.category}</div>
                   </div>
                   <span className="text-xs text-white/30 font-mono">
-                    {exp.price_per_person > 0 ? `$${exp.price_per_person}` : 'Free'}
+                    {priceInfo(exp).label ?? ''}
                   </span>
                 </button>
               ))}

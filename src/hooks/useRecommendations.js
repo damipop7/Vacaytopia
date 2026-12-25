@@ -118,6 +118,9 @@ export function useUserPrefs() {
  * caller fetches every active listing via fetchAllPages, so recommendations,
  * search and filters see the whole catalogue.
  */
+/** Catalogue columns + the menu's typical price range (one-to-one, experience_menus) for price labels. */
+export const EXPERIENCE_COLUMNS = '*, experience_menus(price_min, price_max)'
+
 export function applyExperienceQuery(query, { city, category, maxBudget, limit } = {}) {
   let q = query.eq('is_active', true)
   if (city && city !== 'all')          q = q.eq('city', city)
@@ -155,7 +158,7 @@ export function useRecommendations(filters = {}) {
     queryKey: ['experiences', city, category, maxBudget, limit],
     queryFn: async () => {
       const makeQuery = () => applyExperienceQuery(
-        supabase.from('experiences').select('*'),
+        supabase.from('experiences').select(EXPERIENCE_COLUMNS),
         { city, category, maxBudget, limit },
       )
       if (!limit) return fetchAllPages(makeQuery)
@@ -206,7 +209,8 @@ export function useExperience(id) {
         .select(`
           *,
           guides ( * ),
-          reviews ( * )
+          reviews ( * ),
+          experience_menus ( price_min, price_max )
         `)
         .eq('id', id)
         .maybeSingle() // unknown id → null ("not found"), not a 406 + retries

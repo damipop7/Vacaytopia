@@ -6,6 +6,7 @@ import { isOpenNow } from '../../lib/openingHours'
 import VibeTagChips from '../ui/VibeTagChips'
 import { experienceGallery } from '../../lib/photos'
 import { displayRating } from '../../lib/rating'
+import { priceInfo, TIER_LABELS } from '../../lib/price'
 import PhotoCarousel from './PhotoCarousel'
 import { resolveCta, resolveCtaLabel, hasExternalCta } from '../../lib/experienceCta'
 
@@ -176,24 +177,27 @@ export function pickHighlights(tags, max = 3) {
 
 // eslint-disable-next-line react-refresh/only-export-components -- shared utility exported for ExperiencePage
 export function getPriceTierLabel(tier) {
-  return {
-    1: 'Budget (under $15)',
-    2: 'Moderate ($15–40)',
-    3: 'Splurge ($40–80)',
-    4: 'Premium ($80+)',
-  }[tier] ?? ''
+  return TIER_LABELS[tier] ?? ''
 }
 
-export function PriceTier({ tier, className = '' }) {
-  if (tier === null || tier === undefined) {
-    return <span className={`text-xs font-semibold text-green-600 ${className}`}>Free</span>
+/**
+ * Price badge from priceInfo(): "Free" only for genuinely free places, a menu
+ * range ("$12–28") or tier ("$$") when known, and nothing at all when the
+ * price isn't on file (an empty span keeps the card footer's layout).
+ */
+export function PriceTier({ exp, className = '' }) {
+  const info = priceInfo(exp)
+  if (info.kind === 'unknown') return <span className={className} data-testid="price" data-kind="unknown" />
+  if (info.kind === 'free') {
+    return <span className={`text-xs font-semibold text-green-600 ${className}`} title={info.title} data-testid="price" data-kind="free">Free</span>
   }
-  const signs = ['$', '$$', '$$$', '$$$$']
-  const full  = signs[tier - 1] || '$'
-  const empty = '$$$$'.slice(full.length)
+  if (info.kind === 'range') {
+    return <span className={`text-xs font-semibold text-[#0D1B3E] ${className}`} title={info.title} data-testid="price" data-kind="range">{info.label}</span>
+  }
+  const empty = '$$$$'.slice(info.label.length)
   return (
-    <span className={`text-xs font-semibold ${className}`} title={getPriceTierLabel(tier)}>
-      <span className="text-[#0D1B3E]">{full}</span>
+    <span className={`text-xs font-semibold ${className}`} title={info.title} data-testid="price" data-kind="tier">
+      <span className="text-[#0D1B3E]">{info.label}</span>
       {empty && <span className="text-gray-200">{empty}</span>}
     </span>
   )
@@ -209,7 +213,6 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
 
   const {
     id, title, city, category,
-    price_per_person, price_tier,
     duration_label,
     image_gradient, is_sponsored, _score, tags, hours, vibe_tags,
   } = experience
@@ -227,12 +230,6 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
   const shownRating   = displayRating(experience)
   const gallery       = experienceGallery(experience)
 
-  // Use DB price_tier if present; otherwise derive from price_per_person
-  const resolvedTier = (price_tier !== undefined && price_tier !== null)
-    ? price_tier
-    : price_per_person > 0
-      ? price_per_person < 15 ? 1 : price_per_person < 40 ? 2 : price_per_person < 80 ? 3 : 4
-      : null
 
   return (
     // The whole card opens the listing through the title's link, stretched over the card
@@ -339,7 +336,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         )}
 
         <div className="flex items-center justify-between pt-3 border-t border-blue-brand/8">
-          <PriceTier tier={resolvedTier} />
+          <PriceTier exp={experience} />
           <div className="flex items-center gap-2">
             {/* Follow-through CTA — same per-type resolveCta() logic as the experience detail page,
                 so walk-up/walk-in places (Starbucks, a park, a bar with no cover) never get a fake "Book" link */}

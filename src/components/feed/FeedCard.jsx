@@ -7,18 +7,12 @@ import { districtFor, getDistrict } from '../../lib/districts'
 import { formatLeg } from '../../lib/proximity'
 import { CATEGORY_COLORS, DEFAULT_COLOR } from '../../lib/exploreGeo'
 import { experiencePhoto } from '../../lib/photos'
+import { priceInfo } from '../../lib/price'
 
 const CATEGORY_MARK = {
   'Food & Drink': '🍽️', 'Nightlife': '🎷', 'Outdoors': '🌳', 'Arts & Culture': '🎨', 'Sports': '🏟️', 'Wellness': '🧘',
 }
 
-const PRICE = ['Free', '$', '$$', '$$$', '$$$$']
-
-function priceLabel(e) {
-  if (Number.isInteger(e.price_tier)) return PRICE[e.price_tier] ?? null
-  const p = Number(e.price_per_person)
-  return p > 0 ? (p < 15 ? '$' : p < 40 ? '$$' : p < 80 ? '$$$' : '$$$$') : null
-}
 
 /**
  * One full-screen card. Photo with a slow drift (Atmosfy-style "vibe"), the
@@ -35,7 +29,7 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
   const open = isOpenNow(exp.hours)
   const district = getDistrict(districtFor(Number(exp.lat), Number(exp.lng)))
   const rating = exp.google_rating ?? exp.rating
-  const price = priceLabel(exp)
+  const price = priceInfo(exp).label
 
   function onTap() {
     const now = Date.now()
