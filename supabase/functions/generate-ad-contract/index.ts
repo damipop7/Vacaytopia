@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { clientKey, limitsFor, takeAiCall } from "../_shared/aiLimits.ts";
 
 const ANTHROPIC_API_KEY   = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const SUPABASE_URL        = Deno.env.get("SUPABASE_URL") ?? "";
@@ -307,6 +308,19 @@ serve(async (req) => {
 
   const resolvedBusiness = business_name || exp.title;
   const resolvedContact  = contact_name  || "Business Owner";
+
+  // Rate limit even for admins (a stolen admin sign-in shouldn't run up the bill) — migration 039
+  {
+    const limits = limitsFor("generate-ad-contract", (k) => Deno.env.get(k));
+    const key = await clientKey("generate-ad-contract", `user:${user.id}`, Deno.env.get("AI_LIMIT_SALT") || SERVICE_KEY);
+    const gate = await takeAiCall((n, a) => admin.rpc(n, a), "generate-ad-contract", key, limits);
+    if (!gate.ok) {
+      return new Response(JSON.stringify(gate.body), {
+        status: gate.status,
+        headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(gate.retryAfter) },
+      });
+    }
+  }
 
   // Call Claude to generate the filled contract
   const prompt = buildContractPrompt(

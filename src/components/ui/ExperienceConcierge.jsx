@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { aiErrorMessage } from '../../lib/aiErrors'
 
 const SUPABASE_URL     = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON    = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -61,7 +62,10 @@ export default function ExperienceConcierge({ exp }) {
           }),
         }
       )
-      if (!res.ok) throw new Error('Chat unavailable — please try again.')
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(aiErrorMessage(res.status, body, 'Chat unavailable — please try again.'))
+      }
       const { content } = await res.json()
       setMessages(m => [...m, { role: 'assistant', content }])
     } catch (e) {
