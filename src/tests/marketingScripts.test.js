@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 
 const { videos } = JSON.parse(readFileSync('marketing/video/scripts.json', 'utf8'))
-const durations = JSON.parse(readFileSync('marketing/video/src/durations.json', 'utf8').replace(/^﻿/, ''))
+const durations = JSON.parse(readFileSync('marketing/video/src/durations.json', 'utf8').replace(/^\uFEFF/, ''))
 const video = readFileSync('marketing/video/src/Video.tsx', 'utf8')
 const capture = readFileSync('marketing/video/capture.mjs', 'utf8')
 

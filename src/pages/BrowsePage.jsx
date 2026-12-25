@@ -144,6 +144,9 @@ export default function BrowsePage() {
     return { ...exp, _distMi: distanceMi(nearCoords.lat, nearCoords.lng, Number(exp.lat), Number(exp.lng)) }
   })
 
+  // A 3+ word query is a question for the AI search, answered on Enter
+  const awaitingAi = !nl.active && looksLikeNaturalLanguage(search)
+
   // Client-side search + sort on top of server results
   const filtered = withDistance
     .filter(e => category === 'all' || e.category === category)
@@ -151,6 +154,7 @@ export default function BrowsePage() {
     .filter(e => budget >= 500 || (e.price_per_person != null && Number(e.price_per_person) <= budget))
     .filter(e =>
       nl.active || // NL results are already matched server-side
+      awaitingAi || // a sentence for the AI: don't name-filter it into "0 experiences" before Enter
       !search ||
       e.title.toLowerCase().includes(search.toLowerCase()) ||
       e.city.toLowerCase().includes(search.toLowerCase())
@@ -472,7 +476,7 @@ export default function BrowsePage() {
             >
               <Box size={13} aria-hidden="true" /> 3D Map
             </Link>
-            <form className="relative" onSubmit={submitSearch} role="search">
+            <form className="relative w-full md:w-auto" onSubmit={submitSearch} role="search">
               <input
                 type="search"
                 placeholder='Try "cheap date night with live music"'
@@ -493,6 +497,11 @@ export default function BrowsePage() {
               >
                 <Sparkles size={16} aria-hidden="true" />
               </button>
+              {awaitingAi && (
+                <p className="mt-1.5 text-xs text-blue-brand/80" data-testid="ai-search-hint">
+                  Press Enter to search with AI
+                </p>
+              )}
             </form>
           </div>
         </div>
@@ -598,27 +607,6 @@ export default function BrowsePage() {
             </CollapsibleSection>
           )
         })()}
-
-        {/* Sponsored — pulled out of the results grid into its own collapsible section */}
-        {!isLoading && filtered.length > 0 && (
-          <CollapsibleSection
-            title="Sponsored"
-            badge={
-              <span className="text-[10px] font-bold bg-gold-tint text-[#854F0B] px-1.5 py-0.5 rounded border border-gold-brand/25">
-                SPONSORED
-              </span>
-            }
-          >
-            <div className="bg-white rounded-card border border-gold-brand/25 px-5 py-4 flex items-center gap-4">
-              <div className="text-3xl">🏨</div>
-              <div className="flex-1">
-                <div className="font-semibold text-sm text-[#0D1B3E]">Stay close to the action</div>
-                <div className="text-xs text-gray-400 mt-0.5">Exclusive vtopia hotel rates in {cityName}. Book with your experiences.</div>
-              </div>
-              <button type="button" className="btn-primary text-xs px-4 py-2 flex-shrink-0">View Deal</button>
-            </div>
-          </CollapsibleSection>
-        )}
 
         {/* Error */}
         {error && (
