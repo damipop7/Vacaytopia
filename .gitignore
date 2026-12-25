@@ -48,3 +48,6 @@ Vtopia_Improvements.docx
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Menu batches for reading in a Claude Code session (scripts/fetchMenus.ts --export)
+.menus/
