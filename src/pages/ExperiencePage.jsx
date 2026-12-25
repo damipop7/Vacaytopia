@@ -14,6 +14,7 @@ import { usePersonalizedBlurb } from '../hooks/usePersonalizedBlurb'
 import VibeTagChips from '../components/ui/VibeTagChips'
 import { experiencePhoto, experienceGallery } from '../lib/photos'
 import PhotoLightbox from '../components/ui/PhotoLightbox'
+import MenuSection from '../components/experience/MenuSection'
 
 const TIME_OPTIONS = ['7:00 AM', '9:00 AM', '11:00 AM', '1:00 PM', '4:00 PM ✨']
 
@@ -648,6 +649,9 @@ function ExperiencePageInner({ id }) {
                 )}
               </div>
             )}
+
+            {/* Menu — from the venue's own website (scripts/fetchMenus.ts) */}
+            <MenuSection experienceId={exp.id} title={exp.title} />
 
             {/* What's included */}
             {exp.what_is_included?.length > 0 && (

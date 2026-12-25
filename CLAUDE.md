@@ -48,6 +48,7 @@ Run a single test file: `npx vitest run src/tests/highlights.test.js`
 - `tagExperiences.ts` — vibe tags + sentiment from Google reviews/attributes (free `--ai export` / `--import` path)
 - `listenBuzz.ts` — free social listening: reads KC food/lifestyle RSS feeds, reports which listings are mentioned and which recurring names Vtopia lacks; `--list-out` feeds the next step
 - `discoverExperiences.ts --list <json> [--dry-run]` — add specific named places; only inserts a name match that is open, has 10+ reviews and is within 60 km of KC (`src/lib/placeMatch.ts`)
+- `fetchMenus.ts` — **free** menus from each restaurant's own website into `experience_menus` (migration 038): schema.org data or menu text → items + prices; otherwise links to menu photos/PDFs (never copied). Respects robots.txt, 1 s per site, skips Yelp/DoorDash/social. Dry run by default; `--write` saves. Photo/PDF-only menus: `--export` → read `.menus/batch-NNN.json` in a Claude Code session → `.menus/result-NNN.json` → `--import <file> --write`. Parsing is in `src/lib/menuParse.ts` (tests: `menuParse.test.js`); the listing page shows it via `MenuSection`.
 - `fetchPlacePhotos.ts --ids a,b` — photos for specific rows only (without it, it processes every photo-less listing)
 
 Buzz → listings flow: `listenBuzz.ts --list-out f.json` → edit categories by hand → `discoverExperiences.ts --list f.json --dry-run` → without `--dry-run` → `fetchPlacePhotos.ts --ids` → `tagExperiences.ts --ids … --ai export --write` → `--import`.
