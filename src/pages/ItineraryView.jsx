@@ -47,14 +47,14 @@ function BookableExperiences({ cityKey, interests = [] }) {
           .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
           .eq("city", cityName).eq("is_active", true)
           .overlaps("tags", interestTags)
-          .order("is_featured", { ascending: false }).order("rating", { ascending: false }).limit(6);
+          .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
         if (!matchErr && matched && matched.length >= 3) { setExperiences(matched); setLoading(false); return; }
       }
       const { data: fallback } = await supabase
         .from("experiences")
         .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
         .eq("city", cityName).eq("is_active", true)
-        .order("is_featured", { ascending: false }).order("rating", { ascending: false }).limit(6);
+        .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
       setExperiences(fallback || []);
     } catch { setExperiences([]); }
     finally { setLoading(false); }

@@ -5,6 +5,7 @@ import { formatDistance, walkMinutes } from '../../lib/geo'
 import { isOpenNow } from '../../lib/openingHours'
 import VibeTagChips from '../ui/VibeTagChips'
 import { experienceGallery } from '../../lib/photos'
+import { displayRating } from '../../lib/rating'
 import PhotoCarousel from './PhotoCarousel'
 import { resolveCta, resolveCtaLabel, hasExternalCta } from '../../lib/experienceCta'
 
@@ -209,7 +210,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
   const {
     id, title, city, category,
     price_per_person, price_tier,
-    duration_label, rating, review_count,
+    duration_label,
     image_gradient, is_sponsored, _score, tags, hours, vibe_tags,
   } = experience
 
@@ -223,6 +224,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
   const isForYou      = showForYou && _score && _score >= 60
   const categoryPhoto = getPhotoUrl(category, city)
   const fallbackPhoto = getCategoryFallbackUrl(category)
+  const shownRating   = displayRating(experience)
   const gallery       = experienceGallery(experience)
 
   // Use DB price_tier if present; otherwise derive from price_per_person
@@ -302,8 +304,14 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         <div className="text-xs text-gray-400 mb-3 flex items-center gap-1.5 flex-wrap">
           <span className="flex items-center gap-0.5"><MapPin size={11} aria-hidden="true" />{city}</span>
           {duration_label && <><span>·</span><span className="flex items-center gap-0.5"><Clock size={11} aria-hidden="true" />{duration_label}</span></>}
-          {review_count > 0 && <><span>·</span><span>{review_count.toLocaleString()} reviews</span></>}
-          {rating > 0 && <><span>·</span><span className="flex items-center gap-0.5 text-gold-brand"><Star size={11} aria-hidden="true" fill="currentColor" />{rating}</span></>}
+          {shownRating && (
+            <><span>·</span>
+            <span className="flex items-center gap-0.5" data-testid="card-rating">
+              <Star size={11} aria-hidden="true" fill="currentColor" className="text-gold-brand" />
+              <span className="text-gold-brand font-semibold">{shownRating.value.toFixed(1)}</span>
+              {shownRating.count > 0 && <span>({shownRating.count.toLocaleString()}{shownRating.source === 'google' ? ' Google' : ''})</span>}
+            </span></>
+          )}
           {openStatus !== null && (
             <><span>·</span>
             <span className={`flex items-center gap-0.5 font-medium ${openStatus ? 'text-green-600' : 'text-red-400'}`}>

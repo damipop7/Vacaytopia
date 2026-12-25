@@ -28,12 +28,12 @@ describe('applyExperienceQuery', () => {
     expect(calls.some(([m]) => m === 'limit')).toBe(false)
   })
 
-  it('orders by rating (nulls last) then id, so results are stable', () => {
+  it('orders by Google rating (nulls last) then id, so results are stable', () => {
     const { q, calls } = fakeQuery()
     applyExperienceQuery(q, { limit: 6 })
     const orders = calls.filter(([m]) => m === 'order')
     expect(orders).toEqual([
-      ['order', 'rating', { ascending: false, nullsFirst: false }],
+      ['order', 'google_rating', { ascending: false, nullsFirst: false }],
       ['order', 'id', { ascending: true }],
     ])
     // the limit comes after the order, so it keeps the top-rated rows
