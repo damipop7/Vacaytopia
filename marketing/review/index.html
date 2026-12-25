@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vtopia video review</title>
+<meta name="claude:search" content="A review page for three short vertical marketing videos for Vtopia, a Kansas City travel app. Each video plays in a phone-shaped frame beside its post caption, a copy button and the facts it uses. The reviewer replies post or keep editing for each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7fc,#0a1530);--card:light-dark(#fff,#13224a);--ink:light-dark(#0d1b3e,#eef3fb);--muted:light-dark(#55627a,#a9b6cf);--blue:#034694;--gold:#F5A623;--line:light-dark(#dbe5f2,#22335e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:40px 20px 36px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Playfair Display",Georgia,serif;margin:0 0 12px}
+header p{margin:0;max-width:64ch;color:#d6e3f5}
+.how{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.how span{background:rgba(255,255,255,.12);border-radius:999px;padding:8px 16px;font-weight:600}
+.how b{color:var(--gold)}
+main{padding:32px 0 56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+article{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.phone{background:#0d1b3e;border-radius:28px;padding:8px;align-self:center;width:min(100%,300px)}
+video{display:block;width:100%;aspect-ratio:9/16;border-radius:22px;background:#000}
+.id{font-weight:700;color:var(--blue)}
+:root[data-theme=dark] .id{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .id{color:var(--gold)}}
+h2{font:700 24px/1.15 "Playfair Display",Georgia,serif;margin:2px 0 0}
+.meta{color:var(--muted);font-size:14px}
+.cap{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px}
+button{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#0d1b3e;cursor:pointer;align-self:flex-start}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{font-size:14px;color:var(--muted)}
+details ul{margin:8px 0 0;padding-left:18px}
+.reply{border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--muted)}
+.reply code{color:var(--ink);font-weight:700}
+footer{color:var(--muted);font-size:13px;padding:0 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Three pilot videos, ready for your call</h1>
+  <p>Built from Vtopia's live data on Dec 24, 2026. Ratings are Google's. Nothing posts until you say so.</p>
+  <div class="how"><span>Reply in chat: <b>post VT001</b></span><span>or <b>keep editing VT002: shorter hook</b></span></div>
+</div></header>
+<main><div class="wrap"><div class="grid" id="grid"></div></div></main>
+<footer><div class="wrap">AI voice: free Windows text-to-speech, labeled on screen. Google listing photos are not used; the app screens hide them. Logo is the website's wordmark until the new logo is ready.</div></footer>
+<script>
+{
+const videos = [
+  { id: 'VT001', title: "Type it like you'd text a friend", series: 'Vtopia does it for you', len: '19 s',
+    caption: "Planning a date night in KC? Type it the way you'd text a friend. Vtopia's AI search gets what you mean. Free at vtopia.world 💙 #kansascity #kc #datenight #kcfood #thingstodoinkc",
+    facts: ['Screens recorded on the live site, Dec 24, 2026', 'The AI read the search as "Budget-friendly date night spots with live music under $25"', 'Results list left out: it ranked a steakhouse near the top (bug noted in TODO.md)'] },
+  { id: 'VT002', title: '5 free things to do in KC', series: 'KC lists', len: '29 s',
+    caption: '5 free things to do in Kansas City 🌳 Save this for your next free day. More on vtopia.world #kansascity #kc #freethingstodo #thingstodoinkc #kcmo',
+    facts: ['Loose Park 4.8 (6,481), Kauffman Memorial Garden 4.8 (1,768), Burr Oak Woods 4.8 (1,591), Berkley Riverfront 4.6 (3,163), Penguin Park 4.5 (3,702)', 'WWI Museum, Powell Gardens and OP Arboretum left out: tagged free in our data but charge admission (data bug noted)'] },
+  { id: 'VT003', title: 'Got Chiefs tickets? Eat here first', series: 'Coming to KC', len: '30 s',
+    caption: 'Headed to Arrowhead? 5 spots near the stadium to eat before the game 🏈 Ratings from Google. Plan your whole game day on vtopia.world #chiefs #chiefskingdom #kansascity #kcbbq #arrowhead',
+    facts: ["Arthur Bryant's 4.2 (10,082), menu $5.50–25 from its website", 'PeachTree Cafeteria 4.1 (1,519), J\'s Fish & Chicken 4.1 (2,337), KC Burgers 4.5 (501), Johnny\'s Donuts 4.6 (540)', 'Distances are straight-line from the stadium, shown with ~'] },
+]
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+document.getElementById('grid').innerHTML = videos.map(v => `
+  <article>
+    <div class="phone"><video src="${v.id}.mp4" controls playsinline preload="metadata"></video></div>
+    <div><span class="id">${v.id}</span> <span class="meta">· ${esc(v.series)} · ${v.len}</span><h2>${esc(v.title)}</h2></div>
+    <div class="cap" id="cap-${v.id}">${esc(v.caption)}</div>
+    <button type="button" data-copy="${v.id}">Copy caption</button>
+    <details><summary>Facts used</summary><ul>${v.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>
+    <div class="reply">Reply <code>post ${v.id}</code> or <code>keep editing ${v.id}: …</code></div>
+  </article>`).join('')
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return
+  try { await navigator.clipboard.writeText(document.getElementById('cap-' + b.dataset.copy).textContent); b.textContent = 'Copied' }
+  catch { b.textContent = 'Select the text to copy' }
+  setTimeout(() => { b.textContent = 'Copy caption' }, 1800)
+})
+}
+</script>
+</body>
+</html>
