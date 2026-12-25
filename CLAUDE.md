@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Task tracker
+
+`TODO.md` (repo root) is the single list of bugs, security, features, workflows and research. Each PR updates it: move the line to **Done** with the PR number, or add what it found.
+
 ## Commands
 
 ```bash
