@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { supabase } from '../lib/supabase'
 import { HOME_CITY } from '../lib/cityConfig'
+import { ROLES, updateUserRole, deleteUser } from '../lib/adminUsers'
 
 // ── Tabs ────────────────────────────────────────────────────────────
 const TABS = [
@@ -567,12 +568,16 @@ function BookingsTab() {
 // ════════════════════════════════════════════════════════════════════
 // ── TAB: Users ──────────────────────────────────────────────────────
 // ════════════════════════════════════════════════════════════════════
-function UsersTab() {
+export function UsersTab() {
   const [rows, setRows]       = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch]   = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
   const [updating, setUpdating] = useState({})
+  const [confirmDelete, setConfirmDelete] = useState(null) // row id awaiting "Yes, delete"
+  const [deleting, setDeleting] = useState(null)
+  const [message, setMessage] = useState(null)             // { type: 'error' | 'ok', text }
+  const myId = useAuthStore(s => s.user?.id)
 
   useEffect(() => {
     async function load() {
@@ -588,10 +593,33 @@ function UsersTab() {
   }, [])
 
   async function updateRole(id, role) {
+    setMessage(null)
     setUpdating(u => ({ ...u, [id]: true }))
-    await supabase.from('profiles').update({ role }).eq('id', id)
-    setRows(r => r.map(x => x.id === id ? { ...x, role } : x))
-    setUpdating(u => ({ ...u, [id]: false }))
+    try {
+      const saved = await updateUserRole(supabase, id, role)
+      setRows(r => r.map(x => x.id === id ? { ...x, role: saved } : x))
+      setMessage({ type: 'ok', text: `Role saved: ${saved}.` })
+    } catch (e) {
+      // the row keeps its real (unchanged) role
+      setMessage({ type: 'error', text: e.message })
+    } finally {
+      setUpdating(u => ({ ...u, [id]: false }))
+    }
+  }
+
+  async function removeUser(row) {
+    setMessage(null)
+    setDeleting(row.id)
+    try {
+      await deleteUser(supabase, row.id)
+      setRows(r => r.filter(x => x.id !== row.id))
+      setMessage({ type: 'ok', text: `Deleted ${row.email || 'user'}.` })
+    } catch (e) {
+      setMessage({ type: 'error', text: e.message })
+    } finally {
+      setDeleting(null)
+      setConfirmDelete(null)
+    }
   }
 
   const ROLE_STYLE = {
@@ -645,13 +673,46 @@ function UsersTab() {
               value={r.role}
               onChange={e => updateRole(r.id, e.target.value)}
             >
-              <option value="user">user</option>
-              <option value="guide">guide</option>
-              <option value="admin">admin</option>
-              <option value="partner">partner</option>
+              {ROLES.map(role => <option key={role} value={role}>{role}</option>)}
             </select>
           )
       )
+    },
+    { key: 'delete', label: '', render: r => {
+        if (r.id === myId) return <span className="text-xs text-gray-300">You</span>
+        if (deleting === r.id) return <span className="text-xs text-gray-400">Deleting…</span>
+        if (confirmDelete === r.id) {
+          return (
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span className="text-xs text-red-600">Delete permanently?</span>
+              <button
+                type="button"
+                onClick={() => removeUser(r)}
+                className="text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-[7px] px-2 py-1"
+              >
+                Yes, delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="text-xs text-gray-500 hover:text-gray-700"
+              >
+                Cancel
+              </button>
+            </div>
+          )
+        }
+        return (
+          <button
+            type="button"
+            onClick={() => { setMessage(null); setConfirmDelete(r.id) }}
+            aria-label={`Delete ${r.email || 'user'}`}
+            className="text-xs font-semibold text-red-600 border border-red-200 hover:bg-red-50 rounded-[7px] px-2 py-1"
+          >
+            Delete
+          </button>
+        )
+      }
     },
   ]
 
@@ -665,7 +726,7 @@ function UsersTab() {
           onChange={e => setSearch(e.target.value)}
         />
         <div className="flex gap-1 flex-wrap">
-          {['all', 'user', 'guide', 'admin', 'partner'].map(r => (
+          {['all', ...ROLES].map(r => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
@@ -680,6 +741,19 @@ function UsersTab() {
           ))}
         </div>
       </div>
+
+      {message && (
+        <div
+          role={message.type === 'error' ? 'alert' : 'status'}
+          className={`rounded-[9px] px-4 py-2.5 text-sm border ${
+            message.type === 'error'
+              ? 'bg-red-50 border-red-200 text-red-700'
+              : 'bg-green-50 border-green-200 text-green-700'
+          }`}
+        >
+          {message.text}
+        </div>
+      )}
 
       <div className="bg-white rounded-card border border-blue-brand/10 p-6">
         <div className="flex items-center justify-between mb-4">
