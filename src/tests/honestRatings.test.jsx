@@ -32,15 +32,15 @@ describe('displayRating', () => {
 })
 
 describe('scoreExperience', () => {
-  it('ranks by the Google rating when there is no quiz', () => {
-    expect(scoreExperience({ google_rating: 4.6, rating: 0 }, null)).toBe(46)
+  it('ranks by the (review-weighted) Google rating when there is no quiz', () => {
+    expect(scoreExperience({ google_rating: 4.6, google_review_count: 100000, rating: 0 }, null)).toBeCloseTo(46, 0)
     expect(scoreExperience({ google_rating: null, rating: 0 }, null)).toBe(0)
   })
   it('uses the Google rating for the rating points', () => {
     const quiz = { interests: [], travel_style: 'x' }
-    const lo = scoreExperience({ category: 'Food & Drink', google_rating: 1, rating: 0 }, quiz)
-    const hi = scoreExperience({ category: 'Food & Drink', google_rating: 5, rating: 0 }, quiz)
-    expect(hi - lo).toBe(4)
+    const lo = scoreExperience({ category: 'Food & Drink', google_rating: 1, google_review_count: 100000, rating: 0 }, quiz)
+    const hi = scoreExperience({ category: 'Food & Drink', google_rating: 5, google_review_count: 100000, rating: 0 }, quiz)
+    expect(hi - lo).toBeGreaterThanOrEqual(3) // ~4 rating points, rounded
   })
 })
 

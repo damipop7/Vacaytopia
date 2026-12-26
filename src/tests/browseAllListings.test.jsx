@@ -36,7 +36,8 @@ describe('applyExperienceQuery', () => {
       ['order', 'google_rating', { ascending: false, nullsFirst: false }],
       ['order', 'id', { ascending: true }],
     ])
-    // the limit comes after the order, so it keeps the top-rated rows
+    // short lists skip places with few reviews; the limit comes after the order
+    expect(calls).toContainEqual(['gte', 'google_review_count', 50])
     const idx = m => calls.findIndex(([name]) => name === m)
     expect(idx('limit')).toBeGreaterThan(idx('order'))
     expect(calls).toContainEqual(['limit', 6])

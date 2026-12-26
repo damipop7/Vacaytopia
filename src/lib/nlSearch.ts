@@ -14,6 +14,7 @@
  */
 import { VIBE_TAGS, isVibeTag, vibeTagLabel, normalizeVibeTags } from './vibeTags'
 import { priceInfo, priceTierOf } from './price'
+import { rankScore } from './rating'
 
 export const NL_CATEGORIES = [
   'Food & Drink', 'Outdoors', 'Nightlife', 'Sports', 'Arts & Culture', 'Wellness',
@@ -269,8 +270,8 @@ export function rankNlResults<T extends RankableExperience>(rows: T[], f: NlFilt
     .map(r => ({ r, fit: nlBudgetFit(r as Record<string, unknown>, f.max_price) }))
     .filter(x => x.fit !== 'over')
     .map(({ r, fit }) => ({ ...r, _nlScore: nlMatchScore(r, f) - (fit === 'unknown' ? 5 : 0) }))
-    // ties: real (Google) rating first — Vtopia's own rating is 0 until it has reviews
-    .sort((a, b) => b._nlScore - a._nlScore || (Number(b.google_rating) || Number(b.rating) || 0) - (Number(a.google_rating) || Number(a.rating) || 0))
+    // ties: review-weighted Google rating (Vtopia's own rating is 0 until it has reviews)
+    .sort((a, b) => b._nlScore - a._nlScore || rankScore(b) - rankScore(a))
     .slice(0, limit)
 }
 
