@@ -401,10 +401,12 @@ export default function ItineraryResults() {
       // Persist to DB (non-fatal)
       try {
         const { data: { user } } = await supabase.auth.getUser();
+        // only signed-in owners can save (migration 041); a guest plan stays in this tab
+        if (!user) throw new Error("not signed in");
         const { data: saved } = await supabase
           .from("itineraries")
           .insert({
-            user_id: user?.id ?? null,
+            user_id: user.id,
             city: answers.city,
             start_date: answers.startDate,
             end_date: answers.endDate,

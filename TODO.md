@@ -23,10 +23,9 @@ Last updated: 2026-12-25
 - `[open]` 4 lint warnings (React hook dependencies).
 - `[open]` Polish: "topia" logo in the modal, globe faces Africa on load, white loading circle.
 - `[open]` Homepage fake stats, multi-city copy and "Airbnb-style" wording.
-- `[open]` Shared `/itinerary/:id` links may show "not found" to other people (owner-only RLS). Decide what a shared plan exposes (see Security #1).
 
 ## 🔒 Security
-1. `[open]` Itineraries: drop the dashboard policies "Public can read itineraries by id" and "Anyone can insert itineraries" → unguessable share token.
+1. `[wip #100]` Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
