@@ -45,7 +45,7 @@ describe('rankNlResults with a budget', () => {
     expect(out).toEqual(['Cheap jazz club', 'Unknown jazz bar'])
   })
   it('ties break on the Google rating', () => {
-    const out = rankNlResults([{ ...base, title: 'a', google_rating: 4.1 }, { ...base, title: 'b', google_rating: 4.9 }], f({})).map(r => r.title)
+    const out = rankNlResults([{ ...base, title: 'a', google_rating: 4.1, google_review_count: 500 }, { ...base, title: 'b', google_rating: 4.9, google_review_count: 500 }], f({})).map(r => r.title)
     expect(out).toEqual(['b', 'a'])
   })
 })

@@ -139,10 +139,10 @@ describe('nlOrExpression / applyNlFilters', () => {
 describe('rankNlResults', () => {
   it('puts full tag matches first, then keyword-in-title, then rating', () => {
     const rows = [
-      { id: 'a', title: 'Quiet Cafe', vibe_tags: ['chill'], rating: 4.9 },
-      { id: 'b', title: 'Jazz Club', vibe_tags: ['date-night', 'live-music'], rating: 4.1 },
-      { id: 'c', title: 'Blue Room Jazz', vibe_tags: ['live-music'], rating: 4.5 },
-      { id: 'd', title: 'Supper', vibe_tags: ['date-night'], rating: 4.8 },
+      { id: 'a', title: 'Quiet Cafe', vibe_tags: ['chill'], rating: 4.9, review_count: 1000 },
+      { id: 'b', title: 'Jazz Club', vibe_tags: ['date-night', 'live-music'], rating: 4.1, review_count: 1000 },
+      { id: 'c', title: 'Blue Room Jazz', vibe_tags: ['live-music'], rating: 4.5, review_count: 1000 },
+      { id: 'd', title: 'Supper', vibe_tags: ['date-night'], rating: 4.8, review_count: 1000 },
     ]
     const ranked = rankNlResults(rows, f({ vibe_tags: ['date-night', 'live-music'], keywords: ['jazz'] }))
     expect(ranked.map(r => r.id)).toEqual(['b', 'c', 'd', 'a'])
