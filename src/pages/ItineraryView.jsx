@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabase";
 import ExperienceCard from "../components/cards/ExperienceCard";
 import DayCard from "../components/itinerary/DayCard";
+import { fetchSharedItinerary } from "../lib/sharedItinerary";
 import { useItineraryExperiences } from "../hooks/useItineraryExperiences";
 import { CITY_LABELS, cityLabel } from "../lib/cities";
 
@@ -97,11 +98,7 @@ export default function ItineraryView() {
   const { data: slotExperiences } = useItineraryExperiences(record?.itinerary_data);
 
   async function fetchItinerary() {
-    const { data, error } = await supabase
-      .from("itineraries")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle(); // unknown id → null, not a 406
+    const { data, error } = await fetchSharedItinerary(supabase, id);
     if (error || !data) { setStatus("error"); return; }
     setRecord(data);
     setStatus("success");
