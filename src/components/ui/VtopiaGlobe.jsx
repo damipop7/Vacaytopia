@@ -191,13 +191,17 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
       {/* Loading shimmer */}
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-80 h-80 rounded-full bg-blue-tint animate-pulse flex items-center justify-center">
-            <div className="text-blue-brand font-display font-black text-xl">Loading globe...</div>
+          {/* dark like the hero (bg-blue-tint showed as a white disc) */}
+          <div data-testid="globe-loading" className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-blue-brand/40 to-[#0D1B3E]/60 border border-white/10 animate-pulse flex items-center justify-center">
+            <div className="text-white/70 font-display font-black text-lg">Loading globe…</div>
           </div>
         </div>
       )}
 
       {/* Globe */}
+      {/* hidden until handleGlobeReady has turned it to North America — it first
+          draws at 0°,0° (off Africa) and used to visibly jump */}
+      <div data-testid="globe-canvas" className={`transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
       <Suspense fallback={null}>
         <GlobeLazy
           ref={globeRef}
@@ -245,6 +249,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
           animateIn={true}
         />
       </Suspense>
+      </div>
 
       {/* City info card */}
       {activeCity && (

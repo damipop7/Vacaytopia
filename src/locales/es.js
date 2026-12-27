@@ -9,7 +9,7 @@ export default {
   'home.hero.h1.local':   'local.',
   'home.hero.h1.part2':   'Descubre como un',
   'home.hero.h1.explorer':'explorador.',
-  'home.hero.desc':       'Vtopia conecta tus pasiones y presupuesto con las mejores experiencias en cualquier ciudad — comida, eventos, naturaleza, vida nocturna y mucho más.',
+  'home.hero.desc':       'Vtopia conecta tus pasiones y presupuesto con las mejores experiencias en Kansas City — comida, eventos, naturaleza, vida nocturna y mucho más.',
   'home.hero.cta.browse': 'Buscar experiencias',
   'home.hero.cta.itinerary':'Crear mi itinerario →',
   'home.hero.cta.signup': 'Crear cuenta gratis',

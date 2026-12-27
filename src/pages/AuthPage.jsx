@@ -91,7 +91,8 @@ export default function AuthPage() {
       }
     }
     return () => { cancelled = true }
-  }, [])
+    // both are stable (store action, router navigate), so this still runs once
+  }, [navigate, signInWithIdToken])
 
   const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }))
 

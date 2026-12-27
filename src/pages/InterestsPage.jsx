@@ -207,7 +207,7 @@ export default function InterestsPage() {
                 Typical budget per experience
               </h2>
               <p className="text-xs text-gray-400 mb-6">
-                We’ll still show options above this — just ranked lower (Expedia-style flexibility).
+                We’ll still show options above this — just ranked lower.
               </p>
               <div className="flex justify-between text-xs text-gray-400 mb-2">
                 <span>$25</span>
@@ -296,7 +296,7 @@ export default function InterestsPage() {
               <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
                 Who usually travels with you?
               </h2>
-              <p className="text-xs text-gray-400 mb-4">Select any that apply (Airbnb-style party context).</p>
+              <p className="text-xs text-gray-400 mb-4">Select any that apply — it helps us suggest places that suit your group.</p>
               <div className="flex flex-wrap gap-2">
                 {QUIZ_GROUP_TYPES.map(g => (
                   <button

@@ -124,7 +124,8 @@ export default function SignUpGateModal() {
 
           <div className="relative z-10">
             <div className="flex justify-center mb-4">
-              <BrandMark />
+              {/* light variant: the default blue "v" vanished on this blue header */}
+              <BrandMark variant="light" className="text-2xl" />
             </div>
 
             {/* KC badge */}
