@@ -1,5 +1,5 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
-import { displayRating } from '../lib/rating'
+import { displayRating, rankScore, FEATURED_MIN_REVIEWS } from '../lib/rating'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
 
@@ -15,7 +15,8 @@ const WEIGHTS = {
 export { displayRating }
 
 export function scoreExperience(experience, quizAnswers, savedIds = []) {
-  const ratingValue = displayRating(experience)?.value ?? 0
+  // review-weighted, so a 5.0 from 4 reviews doesn't beat a 4.7 from thousands
+  const ratingValue = rankScore(experience)
   if (!quizAnswers) return ratingValue * 10
 
   let score = 0
@@ -127,7 +128,8 @@ export function applyExperienceQuery(query, { city, category, maxBudget, limit }
   if (category && category !== 'all')  q = q.eq('category', category)
   if (maxBudget && maxBudget < 500)    q = q.lte('price_per_person', maxBudget)
   q = q.order('google_rating', { ascending: false, nullsFirst: false }).order('id', { ascending: true })
-  if (limit) q = q.limit(limit)
+  // a short list (homepage) can't re-rank every row, so leave out places with few reviews
+  if (limit) q = q.gte('google_review_count', FEATURED_MIN_REVIEWS).limit(limit)
   return q
 }
 
@@ -164,7 +166,7 @@ export function useRecommendations(filters = {}) {
       if (!limit) return fetchAllPages(makeQuery)
       const { data, error } = await makeQuery()
       if (error) throw error
-      return data || []
+      return [...(data || [])].sort((a, b) => rankScore(b) - rankScore(a))
     },
     staleTime: 1000 * 60 * 5, // cache experiences for 5 min
     placeholderData: keepPreviousData, // keep old results visible while new city/filter loads

@@ -10,19 +10,15 @@ Last updated: 2026-12-25
 ---
 
 ## 🔥 Now
-- `[you]` **Merge PR #98 and approve migration 040** (18 paid places wrongly tagged free).
-- `[you]` **Merge PR #94 and redeploy `experience-chat` + `nl-search`.** AI chat and AI search have been failing on the live site since the #92 redeploy: the functions got Supabase's new public key, the site still sends the old one.
-- `[open]` **Homepage: show everything Vtopia does** (travel agent, AI search, menus, booking, group trips, guides, for businesses) in an appealing way.
 - `[you]` **Social videos:** watch the 3 pilots on the review page and reply **post** / **keep editing**; send the TikTok and Instagram handles; connect a free scheduler (Buffer) when ready.
 
 ## 🐛 Bugs
 - `[you]` **Check these "free" tags** (unsure whether they charge): Harry S Truman National Historic Site, Johnson County Historical Museum, Thomas Hart Benton Home, Shawnee Indian Mission, Grinter Place, Clay County Historical Museum. Tell me which charge and I'll fix them.
-- `[open]` Browse ranks tiny places first: raw Google rating puts a 5.0 with 4 reviews above Joe's KC with thousands. Use a review-count-weighted (Bayesian) score.
 - `[open]` Messy menu text on a few listings (The Brick add-on lines, some JINYA descriptions shown as dish names): re-read them in a session.
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
 - `[open]` 4 lint warnings (React hook dependencies).
 - `[open]` Polish: "topia" logo in the modal, globe faces Africa on load, white loading circle.
-- `[open]` Homepage fake stats, multi-city copy and "Airbnb-style" wording.
+- `[open]` Homepage multi-city copy and "Airbnb-style" wording (fake stats replaced in #96).
 - `[open]` Shared `/itinerary/:id` links may show "not found" to other people (owner-only RLS). Decide what a shared plan exposes (see Security #1).
 
 ## 🔒 Security
@@ -41,7 +37,7 @@ Last updated: 2026-12-25
 - `[you]` Switch AI chat from Claude Haiku 4.5 to Haiku 5.5 (~10× cheaper, slightly different voice)?
 
 ## ⚙️ Workflows to build
-- `[wip #97]` **Social short-video pipeline** (`marketing/`, plan in the Social Media Manager doc; 3 pilots rendered): Brain folder → weekly ideas from live data → script → Remotion render → review page → you say **post** / **keep editing** → scheduler → Monday report.
+- `[open]` **Social short-video pipeline** (built in #97; next: weekly ideas, scheduler, Monday report) — `marketing/`, plan in the Social Media Manager doc: Brain folder → weekly ideas from live data → script → Remotion render → review page → you say **post** / **keep editing** → scheduler → Monday report.
 - `[open]` **Weekly AI check:** ask ChatGPT / Claude / Gemini / Perplexity 20–50 KC travel questions; log whether Vtopia is named and which sites are cited.
 - `[open]` **Campaign IDs:** `?c=VT014` on every shared link, read at signup.
 - `[open]` Monthly data refresh: new places (`listenBuzz` → `discoverExperiences --list`), menus (`fetchMenus --refresh`), link check.
@@ -58,10 +54,10 @@ Last updated: 2026-12-25
 ---
 
 ## ✅ Done (recent)
-- #98 Browse honesty: fake hotel ad removed; AI search keeps "cheap" honest (unpriced $$$$ places dropped), no "0 experiences" while typing, full-width search on phones; migration 040 fixes 18 wrong free tags
+- #99 Ranking weighted by review count (a 5.0 from 4 reviews no longer tops Browse); "Top Rated" sort fixed (it sorted by Vtopia's own rating, 0 for all); homepage picks need 50+ reviews
+- #98 Browse honesty: fake hotel ad removed; AI search keeps "cheap" honest (unpriced $$$$ places dropped), no "0 experiences" while typing, full-width search on phones; migration 040 applied: 18 wrong free tags fixed
 - #97 Social video pipeline + 3 pilots
 - #96 Homepage shows every Vtopia function · #95 TODO.md · #94 AI key hotfix
-- #94 hotfix written: AI functions accept both public keys *(waiting on merge)*
 - #93 Honest prices: no more fake "Free"; menu ranges and Google price levels
 - #92 Rate limits + daily caps on every AI function (migration 039 applied, functions deployed)
 - #91 Free menus from restaurants' own websites (268 saved, 5,112 items)

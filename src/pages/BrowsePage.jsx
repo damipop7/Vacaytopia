@@ -7,6 +7,7 @@ import { useAuthStore } from '../store/authStore'
 import { useNearMe } from '../hooks/useNearMe'
 import { useNaturalSearch } from '../hooks/useNaturalSearch'
 import { describeNlFilters, looksLikeNaturalLanguage } from '../lib/nlSearch'
+import { rankScore } from '../lib/rating'
 import { useWeather } from '../hooks/useWeather'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
@@ -175,7 +176,8 @@ export default function BrowsePage() {
       if (nearMeActive)         return (a._distMi ?? 999) - (b._distMi ?? 999) // closest first
       if (sort === 'Price ↑')   return a.price_per_person - b.price_per_person
       if (sort === 'Price ↓')   return b.price_per_person - a.price_per_person
-      if (sort === 'Top Rated') return b.rating - a.rating
+      // review-weighted Google rating (Vtopia's own `rating` is 0 until it has reviews)
+      if (sort === 'Top Rated') return rankScore(b) - rankScore(a)
       if (nl.active)            return (b._nlScore ?? 0) - (a._nlScore ?? 0) // best NL match first
       return (b._score ?? 0) - (a._score ?? 0) // Recommended = by score
     })

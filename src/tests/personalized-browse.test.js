@@ -73,8 +73,8 @@ describe('scoreExperience — interest matching', () => {
   })
 
   it('falls back to rating-only score when no quiz answers', () => {
-    const exp = { id: '1', category: 'Food & Drink', price_per_person: 20, rating: 4.5 }
-    expect(scoreExperience(exp, null)).toBe(4.5 * 10)
+    const exp = { id: '1', category: 'Food & Drink', price_per_person: 20, rating: 4.5, review_count: 100000 }
+    expect(scoreExperience(exp, null)).toBeCloseTo(4.5 * 10, 0)
   })
 
   it('saved experiences get a bonus score', () => {
