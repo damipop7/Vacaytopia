@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabase";
 import ExperienceCard from "../components/cards/ExperienceCard";
 import DayCard from "../components/itinerary/DayCard";
+import BookableExperiences from "../components/itinerary/BookableExperiences";
 import { fetchSharedItinerary } from "../lib/sharedItinerary";
 import { useItineraryExperiences } from "../hooks/useItineraryExperiences";
 import { CITY_LABELS, cityLabel } from "../lib/cities";
@@ -14,80 +15,7 @@ const BUDGET_LABELS = {
   premium: "$350-500/day",
 };
 
-const INTEREST_TAG_MAP = {
-  food:      ["cuisine:american", "cuisine:burger", "cuisine:chicken", "cuisine:coffee_shop",
-               "cuisine:ethiopian", "cuisine:irish", "cuisine:italian", "cuisine:mexican",
-               "cuisine:sandwich", "cuisine:coffee_shop;pastry"],
-  outdoors:  ["leisure:park", "leisure:disc_golf_course", "leisure:golf_course", "tourism:attraction"],
-  nightlife: ["cuisine:irish"],
-  arts:      ["tourism:museum", "tourism:attraction"],
-  sports:    ["leisure:sports_centre", "sport:taekwondo", "sport:weightlifting;crossfit",
-               "leisure:disc_golf_course", "leisure:golf_course", "leisure:amusement_arcade"],
-  wellness:  ["leisure:sports_centre", "sport:taekwondo", "sport:weightlifting;crossfit"],
-  shopping:  ["tourism:attraction"],
-  music:     ["tourism:attraction"],
-};
 
-function BookableExperiences({ cityKey, interests = [] }) {
-  const [experiences, setExperiences] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const cityName = CITY_LABELS[cityKey];
-
-  useEffect(() => {
-    if (!cityName) { setLoading(false); return; }
-    fetchExperiences();
-  }, [cityKey]);
-
-  async function fetchExperiences() {
-    setLoading(true);
-    try {
-      const interestTags = interests.flatMap((i) => INTEREST_TAG_MAP[i] || []);
-      if (interestTags.length > 0) {
-        const { data: matched, error: matchErr } = await supabase
-          .from("experiences")
-          .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
-          .eq("city", cityName).eq("is_active", true)
-          .overlaps("tags", interestTags)
-          .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
-        if (!matchErr && matched && matched.length >= 3) { setExperiences(matched); setLoading(false); return; }
-      }
-      const { data: fallback } = await supabase
-        .from("experiences")
-        .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
-        .eq("city", cityName).eq("is_active", true)
-        .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
-      setExperiences(fallback || []);
-    } catch { setExperiences([]); }
-    finally { setLoading(false); }
-  }
-
-  if (!loading && experiences.length === 0) return null;
-
-  return (
-    <div className="mt-10">
-      <div className="flex items-end justify-between mb-6">
-        <div>
-          <div className="text-xs text-blue-400 uppercase tracking-widest font-semibold mb-1">Book directly through Vtopia</div>
-          <h2 className="text-xl font-bold text-white">Experiences in {cityName}</h2>
-          <p className="text-white/50 text-sm mt-1">Handpicked to match this itinerary — reserve your spot now</p>
-        </div>
-        <Link to={`/browse?city=${cityKey}`} className="hidden md:flex items-center gap-1.5 text-sm text-blue-400 hover:text-blue-300 transition flex-shrink-0">See all →</Link>
-      </div>
-      {loading ? (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-72 rounded-2xl bg-white/5 border border-white/10 animate-pulse" />)}
-        </div>
-      ) : (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {experiences.map((exp) => <ExperienceCard key={exp.id} experience={exp} />)}
-        </div>
-      )}
-      <div className="mt-5 md:hidden text-center">
-        <Link to={`/browse?city=${cityKey}`} className="text-sm text-blue-400 hover:text-blue-300 transition">See all →</Link>
-      </div>
-    </div>
-  );
-}
 
 export default function ItineraryView() {
   const { id } = useParams();

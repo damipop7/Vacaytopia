@@ -434,7 +434,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
             <div className="mt-4 p-4 bg-blue-tint rounded-[9px] border border-blue-brand/15">
               <div className="text-xs font-bold text-blue-brand mb-1">RECOMMENDATION ENGINE</div>
               <div className="text-xs text-gray-500">
-                Matches category, budget, city, travel style, ratings, and your saved list — same signals as Airbnb-style taste + Expedia-style trip context.
+                Matches category, budget, travel style, ratings and your saved list.
               </div>
             </div>
           </div>

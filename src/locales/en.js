@@ -16,7 +16,7 @@ export default {
   'home.hero.h1.local':   'local.',
   'home.hero.h1.part2':   'Discover like an',
   'home.hero.h1.explorer':'explorer.',
-  'home.hero.desc':       'Vtopia matches your passions and budget to the best experiences in any city — food, events, outdoors, nightlife, and so much more.',
+  'home.hero.desc':       'Vtopia matches your passions and budget to the best experiences in Kansas City — food, events, outdoors, nightlife, and so much more.',
   'home.hero.cta.browse': 'Find Experiences',
   'home.hero.cta.itinerary':'Build My Itinerary →',
   'home.hero.cta.signup': 'Create free account',

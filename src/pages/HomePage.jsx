@@ -248,7 +248,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-white/70 text-lg leading-relaxed mb-4 max-w-md">
-            Vtopia matches your passions and budget to the best experiences in any city — food, events, outdoors, nightlife, and so much more.
+            Vtopia matches your passions and budget to the best experiences in Kansas City — food, events, outdoors, nightlife, and so much more.
           </p>
           {weatherSubtitle && (
             <div className="flex items-center gap-2 mb-6">

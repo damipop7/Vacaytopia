@@ -16,12 +16,9 @@ Last updated: 2026-12-25
 - `[you]` **Check these "free" tags** (unsure whether they charge): Harry S Truman National Historic Site, Johnson County Historical Museum, Thomas Hart Benton Home, Shawnee Indian Mission, Grinter Place, Clay County Historical Museum. Tell me which charge and I'll fix them.
 - `[open]` Messy menu text on a few listings (The Brick add-on lines, some JINYA descriptions shown as dish names): re-read them in a session.
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
-- `[open]` 4 lint warnings (React hook dependencies).
-- `[open]` Polish: "topia" logo in the modal, globe faces Africa on load, white loading circle.
-- `[open]` Homepage multi-city copy and "Airbnb-style" wording (fake stats replaced in #96).
 
 ## 🔒 Security
-1. `[wip #100]` Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
+1. `[you]` **Approve migration 041** (PR #100 merged). Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
@@ -43,6 +40,7 @@ Last updated: 2026-12-25
 - `[open]` Monday metrics memo (signups, AI calls vs caps, photo budget, top listings).
 
 ## 🔬 Research / ideas (from the "Marketing Engineer" guide, 2026-12-24)
+- App-growth ideas for a free web app (from the App Growth Skills topics, 2026-12-26): see the Social Media Manager doc; top 3 = save-to-account nudge at the moment of value, "plan it with friends" invite from a finished itinerary, win-back email when a saved trip is near.
 - Free tool: **"What will dinner cost?"** calculator from real menu prices.
 - Answer pages: "Best BBQ in KC under $20", "Free things to do in KC this weekend" (the pages AI assistants cite).
 - "How did you first hear about us?" optional box at signup (one answer, no tracking).
@@ -53,6 +51,8 @@ Last updated: 2026-12-25
 ---
 
 ## ✅ Done (recent)
+- #101 Polish: modal logo shows the "v", globe fades in facing KC (no Africa jump), dark globe loader, "any city"/Airbnb-/Expedia-style copy removed, lint 0 warnings; itinerary "Top places" cards now show real rating/price/photo, ranked by review-weighted rating, honest heading
+- #100 Itineraries private: share links read one plan via `get_shared_itinerary()` (migration 041 pending)
 - #99 Ranking weighted by review count (a 5.0 from 4 reviews no longer tops Browse); "Top Rated" sort fixed (it sorted by Vtopia's own rating, 0 for all); homepage picks need 50+ reviews
 - #98 Browse honesty: fake hotel ad removed; AI search keeps "cheap" honest (unpriced $$$$ places dropped), no "0 experiences" while typing, full-width search on phones; migration 040 applied: 18 wrong free tags fixed
 - #97 Social video pipeline + 3 pilots

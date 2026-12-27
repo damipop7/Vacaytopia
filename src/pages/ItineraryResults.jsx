@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useImportItineraryAsGroupTrip } from "../hooks/useTrip";
 import ExperienceCard from "../components/cards/ExperienceCard";
 import DayCard from "../components/itinerary/DayCard";
+import BookableExperiences from "../components/itinerary/BookableExperiences";
 import { useItineraryExperiences } from "../hooks/useItineraryExperiences";
 import { useWeather } from "../hooks/useWeather";
 import WeatherWidget from "../components/ui/WeatherWidget";
@@ -21,44 +22,33 @@ export function itineraryCacheKey(answers) {
   return `${answers?.city}|${answers?.startDate}|${answers?.endDate}|${answers?.budget}`;
 }
 
-const INTEREST_TAG_MAP = {
-  food:      ["cuisine:american", "cuisine:burger", "cuisine:chicken", "cuisine:coffee_shop",
-               "cuisine:ethiopian", "cuisine:irish", "cuisine:italian", "cuisine:mexican",
-               "cuisine:sandwich", "cuisine:coffee_shop;pastry"],
-  outdoors:  ["leisure:park", "leisure:disc_golf_course", "leisure:golf_course", "tourism:attraction"],
-  nightlife: ["cuisine:irish"],
-  arts:      ["tourism:museum", "tourism:attraction"],
-  sports:    ["leisure:sports_centre", "sport:taekwondo", "sport:weightlifting;crossfit",
-               "leisure:disc_golf_course", "leisure:golf_course", "leisure:amusement_arcade"],
-  wellness:  ["leisure:sports_centre", "sport:taekwondo", "sport:weightlifting;crossfit"],
-  shopping:  ["tourism:attraction"],
-  music:     ["tourism:attraction"],
-};
+
+// Progress messages while the plan is generated (module-level so effects don't depend on them)
+const LOADING_STAGES = [
+  { label: "Researching neighborhoods...", target: 15 },
+  { label: "Finding hidden gems...", target: 35 },
+  { label: "Curating restaurants and bars...", target: 55 },
+  { label: "Building your day-by-day plan...", target: 72 },
+  { label: "Optimizing for your budget...", target: 85 },
+  { label: "Adding insider tips...", target: 94 },
+  { label: "Almost ready...", target: 98 },
+];
 
 function LoadingScreen({ city, streamedHeadline, isRetrying }) {
   const [progress, setProgress] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
-  const stages = [
-    { label: "Researching neighborhoods...", target: 15 },
-    { label: "Finding hidden gems...", target: 35 },
-    { label: "Curating restaurants and bars...", target: 55 },
-    { label: "Building your day-by-day plan...", target: 72 },
-    { label: "Optimizing for your budget...", target: 85 },
-    { label: "Adding insider tips...", target: 94 },
-    { label: "Almost ready...", target: 98 },
-  ];
   useEffect(() => {
     const interval = setInterval(() => {
       setProgress((prev) => {
-        const stage = stages[stageIndex] || stages[stages.length - 1];
-        if (prev >= stage.target) setStageIndex((s) => Math.min(s + 1, stages.length - 1));
+        const stage = LOADING_STAGES[stageIndex] || LOADING_STAGES[LOADING_STAGES.length - 1];
+        if (prev >= stage.target) setStageIndex((s) => Math.min(s + 1, LOADING_STAGES.length - 1));
         const increment = prev < 60 ? 1.2 : prev < 85 ? 0.6 : 0.15;
         return Math.min(prev + increment, 98);
       });
     }, 200);
     return () => clearInterval(interval);
   }, [stageIndex]);
-  const currentStage = stages[Math.min(stageIndex, stages.length - 1)];
+  const currentStage = LOADING_STAGES[Math.min(stageIndex, LOADING_STAGES.length - 1)];
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col items-center justify-center gap-8 px-4">
       <div className="relative w-24 h-24">
@@ -102,66 +92,6 @@ function LoadingScreen({ city, streamedHeadline, isRetrying }) {
   );
 }
 
-function BookableExperiences({ cityKey, interests = [] }) {
-  const [experiences, setExperiences] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const cityName = cityLabel(cityKey);
-
-  useEffect(() => {
-    if (!cityName) { setLoading(false); return; }
-    fetchExperiences();
-  }, [cityKey]);
-
-  async function fetchExperiences() {
-    setLoading(true);
-    try {
-      const interestTags = interests.flatMap((i) => INTEREST_TAG_MAP[i] || []);
-      if (interestTags.length > 0) {
-        const { data: matched, error: matchErr } = await supabase
-          .from("experiences")
-          .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
-          .eq("city", cityName).eq("is_active", true)
-          .overlaps("tags", interestTags)
-          .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
-        if (!matchErr && matched && matched.length >= 3) { setExperiences(matched); setLoading(false); return; }
-      }
-      const { data: fallback } = await supabase
-        .from("experiences")
-        .select(`id, title, city, category, price_per_person, duration_label, rating, review_count, image_emoji, image_gradient, is_sponsored, tags, source, lat, lng, website, address`)
-        .eq("city", cityName).eq("is_active", true)
-        .order("is_featured", { ascending: false }).order("google_rating", { ascending: false, nullsFirst: false }).limit(6);
-      setExperiences(fallback || []);
-    } catch { setExperiences([]); }
-    finally { setLoading(false); }
-  }
-
-  if (!loading && experiences.length === 0) return null;
-
-  return (
-    <div className="mt-10">
-      <div className="flex items-end justify-between mb-6">
-        <div>
-          <div className="text-xs text-blue-400 uppercase tracking-widest font-semibold mb-1">Book directly through Vtopia</div>
-          <h2 className="text-xl font-bold text-white">Experiences in {cityName}</h2>
-          <p className="text-white/50 text-sm mt-1">Handpicked to match your itinerary — reserve your spot now</p>
-        </div>
-        <Link to={`/browse?city=${cityKey}`} className="hidden md:flex items-center gap-1.5 text-sm text-blue-400 hover:text-blue-300 transition flex-shrink-0">See all →</Link>
-      </div>
-      {loading ? (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-72 rounded-2xl bg-white/5 border border-white/10 animate-pulse" />)}
-        </div>
-      ) : (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {experiences.map((exp) => <ExperienceCard key={exp.id} experience={exp} />)}
-        </div>
-      )}
-      <div className="mt-5 md:hidden text-center">
-        <Link to={`/browse?city=${cityKey}`} className="text-sm text-blue-400 hover:text-blue-300 transition">See all experiences in {cityName} →</Link>
-      </div>
-    </div>
-  );
-}
 
 
 /** Running cost total — sums cost strings from day slots */
@@ -607,7 +537,7 @@ export default function ItineraryResults() {
               </div>
             )}
 
-            <BookableExperiences cityKey={answers.city} interests={answers.interests || []} />
+            <BookableExperiences cityKey={answers.city} interests={answers.interests || []} allLink />
           </div>
         )}
         {activeTab === "hotels" && (
