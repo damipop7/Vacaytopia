@@ -531,7 +531,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
       )}
 
       {/* District carousel — swipe/scroll to fly between districts */}
-      <div className="absolute z-10 left-0 right-0 bottom-0 md:right-[376px] pb-3 pt-6 bg-gradient-to-t from-white/90 to-transparent">
+      <div className={`absolute z-10 left-0 right-0 bottom-0 md:right-[376px] pb-3 pt-6 bg-gradient-to-t to-transparent ${dark ? 'from-[#0A1530]/90' : 'from-white/90'}`}>
         <div className="flex items-center gap-1 px-2">
           <button type="button" onClick={() => step(-1)} aria-label="Previous district" className="hidden md:flex explore-round"><ChevronLeft size={18} /></button>
           <div

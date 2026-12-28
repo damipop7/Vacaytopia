@@ -128,3 +128,11 @@ describe('3D explorer dark mode', () => {
     expect(css).toMatch(/\.vt-explorer\[data-theme='dark'\] \.maplibregl-ctrl-group/)
   })
 })
+
+describe('dark map details', () => {
+  it('recolours black runways and fades the district cards into navy', () => {
+    expect(MAP_THEMES.dark.base['aeroway-runway']['line-color']).not.toBe('#000')
+    const src = readFileSync('src/components/explore/CityExplorer3D.jsx', 'utf8')
+    expect(src).toMatch(/dark \? 'from-\[#0A1530\]\/90' : 'from-white\/90'/)
+  })
+})
