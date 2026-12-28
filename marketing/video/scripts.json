@@ -10,7 +10,7 @@
         { "say": "Stop scrolling ten apps to plan a date night.", "scene": { "type": "hook", "text": "Stop scrolling 10 apps to plan a date night." } },
         { "say": "On Vtopia, just type it the way you'd text a friend.", "scene": { "type": "screen", "img": "vt001/1-browse.png", "typing": "cheap date night with live music", "focusY": 0.5 } },
         { "say": "It gets what you mean. Date night. Live music. Under twenty-five dollars.", "scene": { "type": "screen", "img": "vt001/3-results.png", "focusY": 0.68, "zoom": 1.35 } },
-        { "say": "Kansas City, planned for you. Free at vtopia dot world.", "scene": { "type": "end", "text": "Kansas City, planned for you." } }
+        { "say": "Kansas City, planned for you. Free at Vtopia dot world.", "scene": { "type": "end", "text": "Kansas City, planned for you." } }
       ]
     },
     {

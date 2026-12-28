@@ -131,7 +131,7 @@ function StripePaymentForm({ total, onSuccess, onBack, bookingId }) {
         <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Payment</h2>
         <div className="bg-blue-tint rounded-[9px] p-4 mb-5 text-sm text-blue-brand font-medium flex items-center gap-2">
           <span>🔒</span>
-          <span>Payments processed securely by Stripe. vtopia never stores your card details.</span>
+          <span>Payments processed securely by Stripe. Vtopia never stores your card details.</span>
         </div>
 
         {/* Stripe's hosted PaymentElement — handles card, Apple Pay, Google Pay */}
@@ -236,7 +236,7 @@ export default function BookingPage() {
 
   const copyBookingSummary = useCallback(() => {
     const lines = [
-      `vtopia booking — ${exp?.title}`,
+      `Vtopia booking — ${exp?.title}`,
       `${exp?.city} · ${date} · ${time}`,
       `${adults} guests · $${total.toFixed(2)}`,
       booking?.booking_reference ? `Ref: ${booking.booking_reference}` : '',

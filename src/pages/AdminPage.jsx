@@ -308,7 +308,7 @@ function OverviewTab() {
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Total Revenue"   value={fmt$(stats.revenue)}    sub="confirmed bookings"    accent="text-blue-brand" />
-        <StatCard label="Commission Earned" value={fmt$(stats.commission)} sub="vtopia's cut"         accent="text-gold-brand" />
+        <StatCard label="Commission Earned" value={fmt$(stats.commission)} sub="Vtopia's cut"         accent="text-gold-brand" />
         <StatCard label="Active Listings" value={stats.expCount ?? 0}    sub="experiences live"      />
         <StatCard label="Total Users"     value={stats.userCount ?? 0}   sub="registered accounts"  />
       </div>

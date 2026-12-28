@@ -21,10 +21,10 @@ export type VideoProps = { id: string; lines: Line[]; durations: number[] }
 export const lineFrames = (d: number) => Math.max(Math.round((d + PAD) * FPS), Math.round(1.6 * FPS))
 export const totalFrames = (durations: number[]) => durations.reduce((n, d) => n + lineFrames(d), 0)
 
-/** The site's wordmark: "v" in brand blue, "topia" in gold (placeholder until the new logo). */
+/** The wordmark: "Vtopia" (always a capital V: utopia + V for vacation), V blue (white on dark), "topia" gold, bold sans like the site logo. */
 const Wordmark = ({ size, light }: { size: number; light?: boolean }) => (
-  <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: size, letterSpacing: -1, lineHeight: 1 }}>
-    <span style={{ color: light ? '#fff' : BLUE }}>v</span><span style={{ color: GOLD }}>topia</span>
+  <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: size, letterSpacing: "-0.04em", lineHeight: 1 }}>
+    <span style={{ color: light ? '#fff' : BLUE }}>V</span><span style={{ color: GOLD }}>topia</span>
   </div>
 )
 
