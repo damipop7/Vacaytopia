@@ -38,7 +38,9 @@ describe('logo components', () => {
 
 describe('site icons', () => {
   it('favicon and committed assets match the generator (route on blue, named Vtopia)', () => {
-    for (const [path, svg] of Object.entries(FILES)) expect(read(path), path).toBe(svg)
+    for (const [path, svg] of Object.entries(FILES)) expect(read(path).replace(/
+/g, '
+'), path).toBe(svg) // CRLF checkouts on Windows
     const fav = read('public/favicon.svg')
     expect(fav).toContain('#034694')
     expect(fav).toContain('aria-label="Vtopia"')
