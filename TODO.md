@@ -13,12 +13,11 @@ Last updated: 2026-12-25
 - `[you]` **Social videos:** watch the 3 pilots on the review page and reply **post** / **keep editing**; send the TikTok and Instagram handles; connect a free scheduler (Buffer) when ready.
 
 ## 🐛 Bugs
-- `[you]` **Check these "free" tags** (unsure whether they charge): Harry S Truman National Historic Site, Johnson County Historical Museum, Thomas Hart Benton Home, Shawnee Indian Mission, Grinter Place, Clay County Historical Museum. Tell me which charge and I'll fix them.
 - `[open]` Messy menu text on a few listings (The Brick add-on lines, some JINYA descriptions shown as dish names): re-read them in a session.
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
 
 ## 🔒 Security
-1. `[you]` **Approve migration 041** (PR #100 merged). Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
+1. `[you]` **Run migrations 041 + 042 in the Supabase SQL Editor** (Windows Smart App Control now blocks the Supabase CLI here). Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
@@ -51,6 +50,7 @@ Last updated: 2026-12-25
 ---
 
 ## ✅ Done (recent)
+- #102 Free tags, round 2: Johnson County Museum + Benton Home → paid (migration 042); Truman Site, Shawnee Mission, Grinter Place, Clay County Museum checked and free
 - #101 Polish: modal logo shows the "v", globe fades in facing KC (no Africa jump), dark globe loader, "any city"/Airbnb-/Expedia-style copy removed, lint 0 warnings; itinerary "Top places" cards now show real rating/price/photo, ranked by review-weighted rating, honest heading
 - #100 Itineraries private: share links read one plan via `get_shared_itinerary()` (migration 041 pending)
 - #99 Ranking weighted by review count (a 5.0 from 4 reviews no longer tops Browse); "Top Rated" sort fixed (it sorted by Vtopia's own rating, 0 for all); homepage picks need 50+ reviews

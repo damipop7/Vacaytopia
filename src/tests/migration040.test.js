@@ -20,3 +20,17 @@ describe('migration 040: paid places no longer tagged free', () => {
     for (const t of ['Loose Park', 'Penguin Park', 'Berkley Riverfront', 'Burr Oak Woods']) expect(sql).not.toContain(t)
   })
 })
+
+describe('migration 042: two more paid places', () => {
+  const sql042 = readFileSync('supabase/migrations/042_fix_more_free_tags.sql', 'utf8')
+  it('moves the Johnson County Museum and Benton Home to paid, by exact title', () => {
+    expect(sql042).toMatch(/WHERE experience_type = 'cultural_free'\s+AND title IN/)
+    expect(sql042).toContain("'Johnson County Historical Museum'")
+    expect(sql042).toContain("'Thomas Hart Benton Home and Studio State Historic Site'")
+    expect(sql042).not.toMatch(/DELETE|DROP|ilike/i)
+  })
+  it('leaves the places that are genuinely free', () => {
+    const update = sql042.slice(sql042.indexOf('UPDATE'))
+    for (const t of ['Truman', 'Shawnee Indian Mission', 'Grinter', 'Clay County']) expect(update).not.toContain(t)
+  })
+})
