@@ -17,7 +17,7 @@ Last updated: 2026-12-25
 - `[open]` 17 dead venue websites (`validateLinks.ts` report).
 
 ## 🔒 Security
-1. `[you]` **Run migrations 041 + 042 in the Supabase SQL Editor** (Windows Smart App Control now blocks the Supabase CLI here). Itineraries: anyone could list all 32 saved plans (owner id, dates, budget, interests) and insert rows. Migration 041 drops the open policies; share links read one plan via `get_shared_itinerary()` (no user id).
+1. `[you]` **Run migration 042 in the Supabase SQL Editor** (Windows Smart App Control blocks the Supabase CLI here). 041 is applied and verified 2026-12-27: the public key lists no itineraries; share links use `get_shared_itinerary()`.
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
@@ -48,12 +48,14 @@ Last updated: 2026-12-25
 - Later: premium concierge tier, native apps, more cities one at a time.
 
 ---
+- Design refs (X post, 2026-12-27): after the logo is picked, write our own `DESIGN.md` brand guide (colors, type, logo use, tone) for every page and video to follow — styles.refero.design shows the format; use it for structure, never copy another product's look. Polish CTAs and the footer with cta.gallery / footer.design as inspiration. Skip shader libraries (the 250 KB first-load budget and the globe already cover the 'wow').
 
 ## ✅ Done (recent)
-- #104 New logo D4a (dotted-v trip route; compass → KC skyline → palm): header/footer/modals use the plain route mark + DM Sans "Vtopia" wordmark (always a capital V: utopia + V for vacation; copy fixed site-wide) (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); brand is city-free ("Explore like a local", titles/manifest; "Now in Kansas City" only as availability) since more cities are planned; old purple `generateAssets.ts` removed; `scripts/brandAssets.mjs` regenerates them
+- #104 New logo D4a (dotted-v trip route; compass → suitcase → palm): header/footer/modals use the plain route mark + DM Sans "Vtopia" wordmark (always a capital V: utopia + V for vacation; copy fixed site-wide) (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); brand is city-free ("Explore like a local", titles/manifest; "Now in Kansas City" only as availability) since more cities are planned; old purple `generateAssets.ts` removed; `scripts/brandAssets.mjs` regenerates them
+- #103 Videos round 2: Kokoro voice (free, local) replaces Windows Zira, tighter pacing, "Vtopia" always said vee-TOH-pee-uh (`marketing/video/pronounce.mjs`); logo concepts canvas
 - #102 Free tags, round 2: Johnson County Museum + Benton Home → paid (migration 042); Truman Site, Shawnee Mission, Grinter Place, Clay County Museum checked and free
 - #101 Polish: modal logo shows the "v", globe fades in facing KC (no Africa jump), dark globe loader, "any city"/Airbnb-/Expedia-style copy removed, lint 0 warnings; itinerary "Top places" cards now show real rating/price/photo, ranked by review-weighted rating, honest heading
-- #100 Itineraries private: share links read one plan via `get_shared_itinerary()` (migration 041 pending)
+- #100 Itineraries private: share links read one plan via `get_shared_itinerary()` (migration 041 applied 2026-12-27)
 - #99 Ranking weighted by review count (a 5.0 from 4 reviews no longer tops Browse); "Top Rated" sort fixed (it sorted by Vtopia's own rating, 0 for all); homepage picks need 50+ reviews
 - #98 Browse honesty: fake hotel ad removed; AI search keeps "cheap" honest (unpriced $$$$ places dropped), no "0 experiences" while typing, full-width search on phones; migration 040 applied: 18 wrong free tags fixed
 - #97 Social video pipeline + 3 pilots

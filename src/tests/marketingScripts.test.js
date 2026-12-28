@@ -48,3 +48,19 @@ describe('marketing stays out of the website build', () => {
     expect(bad).toEqual([])
   })
 })
+
+describe('voiceover', () => {
+  it('says Vtopia as vee-TOH-pee-uh everywhere, captions keep the spelling', async () => {
+    const { forSpeech, SPOKEN_NAME } = await import('../../marketing/video/pronounce.mjs')
+    expect(SPOKEN_NAME).toBe('Veetopia')
+    expect(forSpeech('Free at vtopia dot world.')).toBe('Free at Veetopia dot world.')
+    expect(forSpeech('Go to vtopia.world')).toBe('Go to Veetopia dot world')
+    expect(forSpeech('Plan it on Vtopia. VTOPIA!')).toBe('Plan it on Veetopia. Veetopia!')
+    for (const v of videos) for (const l of v.lines) expect(forSpeech(l.say)).not.toMatch(/vtopia/i)
+  })
+  it('uses the free local Kokoro voice through the pronunciation map', () => {
+    const tts = readFileSync('marketing/video/tts.mjs', 'utf8')
+    expect(tts).toMatch(/kokoro-js/)
+    expect(tts).toMatch(/forSpeech\(line\.say\)/)
+  })
+})
