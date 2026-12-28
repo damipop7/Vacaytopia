@@ -52,7 +52,7 @@ if (process.argv[1]?.endsWith('brandAssets.mjs')) {
 <body style="margin:0;width:1200px;height:630px;background:${BLUE};display:flex;align-items:center;justify-content:center;gap:56px;font-family:'DM Sans',sans-serif">
 ${svg(compass(WHITE, BLUE)).replace('<svg ', '<svg width="300" height="300" ')}
 <div style="display:flex;flex-direction:column;gap:22px">
-<div style="font-weight:700;font-size:150px;line-height:.9;letter-spacing:-0.04em"><span style="color:#fff">v</span><span style="color:${GOLD}">topia</span></div>
+<div style="font-weight:700;font-size:150px;line-height:.9;letter-spacing:-0.04em"><span style="color:#fff">V</span><span style="color:${GOLD}">topia</span></div>
 <div style="font-weight:500;font-size:40px;color:#fff">Discover Kansas City like a local</div>
 <div style="font-weight:500;font-size:28px;color:#C9D8EE">vtopia.world</div></div></body></html>`, { waitUntil: 'networkidle' })
   await page.evaluate(() => document.fonts.ready)

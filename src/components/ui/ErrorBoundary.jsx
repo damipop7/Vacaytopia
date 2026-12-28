@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component {
     if (import.meta.env.VITE_SENTRY_DSN) {
       Sentry.captureException(error, { extra: info })
     } else {
-      console.error('vtopia Error:', error, info)
+      console.error('Vtopia error:', error, info)
     }
   }
 

@@ -138,7 +138,7 @@ export default function InterestsPage() {
       <div className="max-w-lg mx-auto">
         <div className="text-center mb-8">
           <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">
-            Personalise your vtopia
+            Personalise your Vtopia
           </div>
           <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-2">
             Interest questionnaire

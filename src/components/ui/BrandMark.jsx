@@ -1,6 +1,6 @@
 /**
  * Inline logo that scales with the surrounding text size (className like "text-2xl"):
- * route mark + "vtopia" wordmark. Use variant="light" on dark backgrounds.
+ * route mark + "Vtopia" wordmark. Use variant="light" on dark backgrounds.
  * Accessible name: "Vtopia".
  */
 import { RouteMark } from './LogoMark'

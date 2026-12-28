@@ -324,7 +324,7 @@ export default function AuthPage() {
           )}
 
           <p className="text-center text-xs text-gray-400 mt-3">
-            {tab === 'signup' ? 'Already have an account? ' : 'New to vtopia? '}
+            {tab === 'signup' ? 'Already have an account? ' : 'New to Vtopia? '}
             <button type="button" className="text-blue-brand font-semibold hover:underline" onClick={() => setTab(tab === 'signup' ? 'login' : 'signup')}>
               {tab === 'signup' ? 'Sign in' : 'Create account'}
             </button>

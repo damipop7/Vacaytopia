@@ -19,9 +19,9 @@ describe('logo components', () => {
       unmount()
     }
   })
-  it('wordmark: lowercase vtopia, v blue (white on dark), topia gold, DM Sans bold', () => {
+  it('wordmark: Vtopia with a capital V (utopia + V for vacation), V blue (white on dark), topia gold, DM Sans bold', () => {
     const { container, rerender } = render(<BrandMark />)
-    const v = () => [...container.querySelectorAll('span')].find(s => s.textContent === 'v')
+    const v = () => [...container.querySelectorAll('span')].find(s => s.textContent === 'V')
     expect(v().className).toContain('text-blue-brand')
     expect([...container.querySelectorAll('span')].find(s => s.textContent === 'topia').className).toContain('text-gold-brand')
     expect(v().parentElement.className).toMatch(/font-sans font-bold/)
@@ -56,5 +56,17 @@ describe('site icons', () => {
     for (const f of ['src/components/ui/VtopiaLogo.jsx', 'src/components/ui/BrandMark.jsx']) {
       expect(read(f)).not.toMatch(/font-display/)
     }
+  })
+})
+
+describe('the name is always written Vtopia', () => {
+  // Utopia with a V for vacation: capital V in copy. Domains/handles (vtopia.world, @vtopia…) and code ids stay lowercase.
+  it('no lowercase "vtopia" in user-facing page and component text', async () => {
+    const { readdirSync } = await import('node:fs')
+    const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'tests' ? [] : walk(`${d}/${e.name}`)) : [`${d}/${e.name}`])
+    const bad = walk('src').filter(f => /\.(jsx|js)$/.test(f)).flatMap(f =>
+      read(f).split('\n').map((l, i) => [f, i + 1, l]).filter(([, , l]) =>
+        /\bvtopia\b/.test(l.replace(/vtopia\.world|@vtopia|vtopia[-_:]|[-_]vtopia|'vtopia'|"vtopia"|=vtopia/g, ''))))
+    expect(bad.map(([f, n]) => `${f}:${n}`)).toEqual([])
   })
 })

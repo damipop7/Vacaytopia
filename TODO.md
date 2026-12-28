@@ -50,7 +50,7 @@ Last updated: 2026-12-25
 ---
 
 ## ✅ Done (recent)
-- #104 New logo D4a (dotted-v trip route; compass → KC skyline → palm): header/footer/modals use the plain route mark + DM Sans wordmark (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); `scripts/brandAssets.mjs` regenerates them
+- #104 New logo D4a (dotted-v trip route; compass → KC skyline → palm): header/footer/modals use the plain route mark + DM Sans "Vtopia" wordmark (always a capital V: utopia + V for vacation; copy fixed site-wide) (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); `scripts/brandAssets.mjs` regenerates them
 - #102 Free tags, round 2: Johnson County Museum + Benton Home → paid (migration 042); Truman Site, Shawnee Mission, Grinter Place, Clay County Museum checked and free
 - #101 Polish: modal logo shows the "v", globe fades in facing KC (no Africa jump), dark globe loader, "any city"/Airbnb-/Expedia-style copy removed, lint 0 warnings; itinerary "Top places" cards now show real rating/price/photo, ranked by review-weighted rating, honest heading
 - #100 Itineraries private: share links read one plan via `get_shared_itinerary()` (migration 041 pending)

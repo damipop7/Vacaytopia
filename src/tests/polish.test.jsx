@@ -12,7 +12,7 @@ describe('signup modal logo', () => {
   it('uses the light wordmark on the blue header, so the "v" shows', () => {
     expect(read('src/components/ui/SignUpGateModal.jsx')).toMatch(/<BrandMark variant="light"/)
     const { container } = render(<BrandMark variant="light" />)
-    expect([...container.querySelectorAll('span')].find(s => s.textContent === 'v').className).toContain('text-white')
+    expect([...container.querySelectorAll('span')].find(s => s.textContent === 'V').className).toContain('text-white')
   })
 })
 
