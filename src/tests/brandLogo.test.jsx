@@ -1,0 +1,59 @@
+/** Logo D4a (chosen 2026-12-27): route mark in the UI, full mark only at large sizes, no Vite leftovers. */
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import VtopiaLogo from '../components/ui/VtopiaLogo'
+import BrandMark from '../components/ui/BrandMark'
+import { CompassMark } from '../components/ui/LogoMark'
+import { FILES } from '../../scripts/brandAssets.mjs'
+
+const read = p => readFileSync(p, 'utf8')
+
+describe('logo components', () => {
+  it('header logo is named "Vtopia" and uses the plain route mark (small sizes)', () => {
+    for (const size of ['sm', 'md', 'lg']) {
+      const { unmount } = render(<VtopiaLogo size={size} />)
+      expect(screen.getByRole('img', { name: 'Vtopia' })).toBeInTheDocument()
+      expect(screen.getByTestId('route-mark')).toBeInTheDocument()
+      expect(screen.queryByTestId('compass-mark')).toBeNull()
+      unmount()
+    }
+  })
+  it('wordmark: lowercase vtopia, v blue (white on dark), topia gold, DM Sans bold', () => {
+    const { container, rerender } = render(<BrandMark />)
+    const v = () => [...container.querySelectorAll('span')].find(s => s.textContent === 'v')
+    expect(v().className).toContain('text-blue-brand')
+    expect([...container.querySelectorAll('span')].find(s => s.textContent === 'topia').className).toContain('text-gold-brand')
+    expect(v().parentElement.className).toMatch(/font-sans font-bold/)
+    rerender(<BrandMark variant="light" />)
+    expect(v().className).toContain('text-white')
+    expect(screen.getByRole('img', { name: 'Vtopia' })).toBeInTheDocument()
+  })
+  it('the full compass mark puts cut-outs in the background color on dark', () => {
+    const { container } = render(<CompassMark tone="onDark" bg="#0D1B3E" />)
+    expect(container.innerHTML).toContain('#0D1B3E')
+    expect(container.innerHTML).toContain('#F5A623')
+  })
+})
+
+describe('site icons', () => {
+  it('favicon and committed assets match the generator (route on blue, named Vtopia)', () => {
+    for (const [path, svg] of Object.entries(FILES)) expect(read(path), path).toBe(svg)
+    const fav = read('public/favicon.svg')
+    expect(fav).toContain('#034694')
+    expect(fav).toContain('aria-label="Vtopia"')
+    expect(fav).not.toMatch(/863bff|7e14ff/i) // Vite's purple bolt is gone
+  })
+  it('manifest and page point at the new icons', () => {
+    const m = JSON.parse(read('public/site.webmanifest'))
+    const srcs = m.icons.map(i => i.src)
+    expect(srcs).toEqual(expect.arrayContaining(['/favicon.svg', '/icon-192.png', '/icon-512.png']))
+    expect(read('index.html')).toContain('"logo": "https://www.vtopia.world/icon-512.png"')
+    expect(read('index.html')).toContain('DM+Sans:wght@400;500;600;700')
+  })
+  it('no component still draws the old serif wordmark', () => {
+    for (const f of ['src/components/ui/VtopiaLogo.jsx', 'src/components/ui/BrandMark.jsx']) {
+      expect(read(f)).not.toMatch(/font-display/)
+    }
+  })
+})
