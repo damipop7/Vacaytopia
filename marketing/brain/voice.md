@@ -1,5 +1,8 @@
 # Voice — how Vtopia sounds
 
+**Name rule:** always write **Vtopia** — capital V, never "vtopia" or "VTopia". It's utopia with a V for vacation, said vee-TOH-pee-uh. Lowercase only in the web address and handles (vtopia.world, @vtopiaexperiences).
+**Brand is city-free:** the logo, tagline ("Explore like a local"), bios and end cards never say Kansas City — more cities are coming. A video about KC places can name KC in its content.
+
 Friendly local who knows every spot. Short sentences. Specific over hype. A little playful.
 Numbers and names, not adjectives.
 

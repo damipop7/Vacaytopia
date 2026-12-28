@@ -228,7 +228,7 @@ export default function AppLayout() {
           used to sit on <main>, which left the footer's last row behind the nav. */}
       <footer className="bg-[#0D1B3E] text-white/60 text-xs pt-6 pb-[calc(1.5rem+3.5rem+env(safe-area-inset-bottom))] md:pb-6 px-6 flex flex-wrap items-center justify-between gap-3 mt-auto">
         <VtopiaLogo size="sm" variant="light" />
-        <span>© {new Date().getFullYear()} vtopia. We never sell your data.</span>
+        <span>© {new Date().getFullYear()} Vtopia. We never sell your data.</span>
         <div className="flex gap-4">
           <Link to="/list-your-experience" className="hover:text-gold-brand transition-colors">List your experience</Link>
           <Link to="/become-a-guide" className="hover:text-gold-brand transition-colors">Become a guide</Link>

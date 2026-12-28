@@ -515,7 +515,7 @@ function ExperiencePageInner({ id }) {
                     </>
                   )
                 })()}
-                {/* Google rating — preferred over vtopia rating when available */}
+                {/* Google rating — preferred over Vtopia rating when available */}
                 {exp.google_rating > 0 ? (
                   <><span>·</span><span className="text-gold-brand font-semibold">★ {Number(exp.google_rating).toFixed(1)}{exp.google_review_count > 0 && <span className="text-gray-400 font-normal"> ({Number(exp.google_review_count).toLocaleString()} Google reviews)</span>}</span></>
                 ) : exp.rating > 0 ? (
