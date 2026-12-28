@@ -48,6 +48,7 @@ Last updated: 2026-12-25
 - Later: premium concierge tier, native apps, more cities one at a time.
 
 ---
+- Design refs (X post, 2026-12-27): after the logo is picked, write our own `DESIGN.md` brand guide (colors, type, logo use, tone) for every page and video to follow — styles.refero.design shows the format; use it for structure, never copy another product's look. Polish CTAs and the footer with cta.gallery / footer.design as inspiration. Skip shader libraries (the 250 KB first-load budget and the globe already cover the 'wow').
 
 ## ✅ Done (recent)
 - #103 Videos round 2: Kokoro voice (free, local) replaces Windows Zira, tighter pacing, "Vtopia" always said vee-TOH-pee-uh (`marketing/video/pronounce.mjs`); logo concepts canvas; site favicon is still Vite's default bolt — swap when a logo is picked
