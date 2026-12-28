@@ -38,9 +38,7 @@ describe('logo components', () => {
 
 describe('site icons', () => {
   it('favicon and committed assets match the generator (route on blue, named Vtopia)', () => {
-    const lf = t => t.replace(/
-/g, '
-') // CRLF checkouts on Windows
+    const lf = t => t.split(String.fromCharCode(13)).join('') // CRLF checkouts on Windows
     for (const [path, svg] of Object.entries(FILES)) expect(lf(read(path)), path).toBe(svg)
     const fav = read('public/favicon.svg')
     expect(fav).toContain('#034694')
