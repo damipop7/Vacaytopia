@@ -44,6 +44,16 @@ h1, h2, h3, h4 {
   .explore-round {
     @apply items-center justify-center w-9 h-9 rounded-full bg-white border border-blue-brand/15 text-blue-brand shadow-sm hover:border-blue-brand flex-shrink-0;
   }
+  /* dark map: chips and MapLibre's own controls go navy */
+  .vt-explorer[data-theme='dark'] .explore-chip {
+    @apply bg-[#0D1B3E]/90 text-white border-white/15 hover:border-gold-brand
+           aria-pressed:bg-gold-brand aria-pressed:text-[#0D1B3E] aria-pressed:border-gold-brand;
+  }
+  .vt-explorer[data-theme='dark'] .maplibregl-ctrl-group { background: #0D1B3E; }
+  .vt-explorer[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: rgb(255 255 255 / 0.15); }
+  .vt-explorer[data-theme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+  .vt-explorer[data-theme='dark'] .maplibregl-ctrl-attrib { background: rgb(13 27 62 / 0.8); color: #C9D6EE; }
+  .vt-explorer[data-theme='dark'] .maplibregl-ctrl-attrib a { color: #C9D6EE; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 
