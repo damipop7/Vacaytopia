@@ -70,3 +70,17 @@ describe('the name is always written Vtopia', () => {
     expect(bad.map(([f, n]) => `${f}:${n}`)).toEqual([])
   })
 })
+
+describe('logo D4a mark', () => {
+  it('bottom stop is the suitcase (skyline replaced 2026-12-28)', () => {
+    const mark = read('public/brand/vtopia-mark-on-white.svg')
+    expect(mark).toContain('M14.7 18.5 V33 M25.3 18.5 V33') // suitcase straps
+    expect(mark).not.toContain('width="5.8"') // skyline bars gone
+    expect(read('src/components/ui/LogoMark.jsx')).toContain('suitcase at the bottom stop')
+  })
+  it('videos and the brand rules use the capital-V name', () => {
+    expect(read('marketing/video/src/Video.tsx')).toMatch(/>V<\/span><span style=\{\{ color: GOLD \}\}>topia/)
+    expect(read('CLAUDE.md')).toMatch(/The name is Vtopia/)
+    expect(read('marketing/brain/voice.md')).toMatch(/always write \*\*Vtopia\*\*/)
+  })
+})

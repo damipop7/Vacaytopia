@@ -60,6 +60,8 @@ Buzz → listings flow: `listenBuzz.ts --list-out f.json` → edit categories by
 
 ## Key conventions
 
+**The name is Vtopia** — always a capital V in copy, logo, emails, videos and posts: it's *utopia* with a **V for vacation**. Said "vee-TOH-pee-uh". Only domains, handles and code ids are lowercase (`vtopia.world`, `@vtopiaexperiences`). `src/tests/brandLogo.test.jsx` fails on lowercase "vtopia" in `src/` text. Logo: D4a dotted-v route (compass → suitcase → palm), files and generator in `scripts/brandAssets.mjs`; UI sizes use the plain route (`src/components/ui/LogoMark.jsx`).
+
 **Profiles are private** (migration 035): a user reads only their own `profiles` row, admins read all. Never embed `profiles(...)` outside the admin dashboard — public reviewer names come from the `review_authors` view (first/last name + avatar, review authors only) via `attachReviewAuthors()`. `src/tests/profilesPrivacy.test.js` enforces this.
 
 **Ratings:** `rating`/`review_count` are Vtopia's own (0 until Vtopia has reviews); the real public rating is `google_rating`/`google_review_count`. Rank and display with `displayRating()` (`src/lib/rating.js`), never invent values — the old `sync-osm-places` function did and was removed (migration 037 cleared its numbers; `src/tests/honestRatings.test.jsx`).

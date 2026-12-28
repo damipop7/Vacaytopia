@@ -1,4 +1,4 @@
-// Writes the logo files in public/ (logo D4a, chosen 2026-12-27) and renders the PNG icons.
+// Writes the logo files in public/ (logo D4a, chosen 2026-12-27; suitcase replaced the skyline 2026-12-28) and renders the PNG icons.
 // Run: node scripts/brandAssets.mjs   (PNG step needs Playwright's Chromium, already used by e2e tests)
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -10,13 +10,15 @@ const route = (dot, cut) =>
   `<circle cx="16" cy="30" r="8" fill="${dot}"/><circle cx="50" cy="86" r="8" fill="${dot}"/>` +
   `<circle cx="84" cy="30" r="12" fill="${GOLD}"/><circle cx="84" cy="30" r="4.5" fill="${cut}"/>`
 const palm = `<g transform="translate(49.4 5) scale(.6)"><path d="M47 47 Q48 36 52 26 M52 26 Q43 16 35 28 M52 26 Q47 13 38 13 M52 26 Q56 12 64 14 M52 26 Q60 17 66 29" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 50 Q50 40 63 50 Z" fill="${BLUE}"/></g>`
+// Suitcase at the bottom stop (centre 50,78), drawn in gold with straps/handle in the cut-out colour.
+const suitcase = cut => `<g transform="translate(30 54)"><path d="M16 19 V16 Q16 14 18 14 H22 Q24 14 24 16 V19" fill="none" stroke="${cut}" stroke-width="2.4"/><rect x="9.5" y="18.5" width="21" height="14.5" rx="2.6" fill="${GOLD}"/><path d="M14.7 18.5 V33 M25.3 18.5 V33" stroke="${cut}" stroke-width="2.2"/></g>`
 const compass = (stop, cut) =>
   [[32.3, 46.2], [37.7, 55.8], [62.3, 55.8], [67.7, 46.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${stop}"/>`).join('') +
   `<circle cx="20" cy="24" r="18" fill="${stop}"/><circle cx="50" cy="78" r="18" fill="${stop}"/><circle cx="80" cy="24" r="18" fill="${GOLD}"/>` +
   [[20, 10.4], [33.6, 24], [20, 37.6], [6.4, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${cut}"/>`).join('') +
   `<g transform="rotate(45 20 24)"><path d="M20 10.5 L25.2 24 H14.8 Z" fill="${GOLD}"/><path d="M20 37.5 L25.2 24 H14.8 Z" fill="${cut}"/></g>` +
   `<circle cx="20" cy="24" r="1.9" fill="${stop}"/>` +
-  `<rect x="40" y="75" width="5.8" height="13" rx="1" fill="${cut}"/><rect x="47.1" y="66" width="5.8" height="22" rx="1" fill="${cut}"/><rect x="54.2" y="71" width="5.8" height="17" rx="1" fill="${cut}"/>` + palm
+  suitcase(cut) + palm
 const svg = (body, label = 'Vtopia') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${label}"><title>${label}</title>${body}</svg>\n`
 // App icon: blue tile, mark at ~78% of the tile. radius: 22% for favicons; 0 for PNGs the OS masks itself.
 // [cx, cy] = the mark's visual centre, so it sits centred on the tile.

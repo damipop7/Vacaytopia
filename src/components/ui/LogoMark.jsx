@@ -3,7 +3,7 @@
  *
  * RouteMark  — the plain dotted-v trip route: start stop, bottom stop, gold destination.
  *              Use at 48 px and below (all UI sizes); the pictures blur when small.
- * CompassMark — D4a, the full mark: compass at the first stop, KC skyline at the bottom,
+ * CompassMark — D4a, the full mark: compass at the first stop, suitcase at the bottom (replaced the KC skyline 2026-12-28),
  *              palm at the gold destination. Use above 48 px (social, hero, print).
  *
  * Both are decorative here (aria-hidden): the wrapper that shows them carries the
@@ -43,9 +43,11 @@ export function CompassMark({ tone = 'onLight', bg = BRAND_BLUE, size = 96, clas
         <path d="M20 37.5 L25.2 24 H14.8 Z" fill={cut} />
       </g>
       <circle cx="20" cy="24" r="1.9" fill={stop} />
-      <rect x="40" y="75" width="5.8" height="13" rx="1" fill={cut} />
-      <rect x="47.1" y="66" width="5.8" height="22" rx="1" fill={cut} />
-      <rect x="54.2" y="71" width="5.8" height="17" rx="1" fill={cut} />
+      <g transform="translate(30 54)">{/* suitcase at the bottom stop */}
+        <path d="M16 19 V16 Q16 14 18 14 H22 Q24 14 24 16 V19" fill="none" stroke={cut} strokeWidth="2.4" />
+        <rect x="9.5" y="18.5" width="21" height="14.5" rx="2.6" fill={BRAND_GOLD} />
+        <path d="M14.7 18.5 V33 M25.3 18.5 V33" stroke={cut} strokeWidth="2.2" />
+      </g>
       <g transform="translate(49.4 5) scale(.6)">
         <path d="M47 47 Q48 36 52 26 M52 26 Q43 16 35 28 M52 26 Q47 13 38 13 M52 26 Q56 12 64 14 M52 26 Q60 17 66 29" fill="none" stroke={BRAND_BLUE} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M37 50 Q50 40 63 50 Z" fill={BRAND_BLUE} />
