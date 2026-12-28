@@ -64,3 +64,16 @@ describe('voiceover', () => {
     expect(tts).toMatch(/forSpeech\(line\.say\)/)
   })
 })
+
+describe('voice audition sets', () => {
+  it('has an upbeat set with more voices, a faster pace and the spoken name', async () => {
+    const { SETS } = await import('../../marketing/video/samples.mjs')
+    expect(SETS.hype.voices.length).toBeGreaterThan(SETS.calm.voices.length)
+    expect(SETS.hype.speed).toBeGreaterThan(SETS.calm.speed)
+    for (const s of Object.values(SETS)) {
+      expect(s.text).toContain('Veetopia')
+      expect(s.text).not.toMatch(/vtopia/i)
+    }
+    expect(SETS.hype.text).toMatch(/!/)
+  })
+})
