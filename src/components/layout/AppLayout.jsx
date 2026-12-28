@@ -6,7 +6,7 @@ import BrandMark from '../ui/BrandMark'
 import VtopiaLogo from '../ui/VtopiaLogo'
 import BottomNav from './BottomNav'
 import LanguageSelector from '../ui/LanguageSelector'
-import { Heart, Sparkles, Sliders, Settings, LogOut, LayoutDashboard, Menu, X } from 'lucide-react'
+import { Heart, Users, Sliders, Settings, LogOut, LayoutDashboard, Menu, X } from 'lucide-react'
 
 export default function AppLayout() {
   const { user, profile, signOut } = useAuthStore()
@@ -86,17 +86,12 @@ export default function AppLayout() {
           <VtopiaLogo size="md" variant="dark" />
         </Link>
 
-        <div className="hidden md:flex items-center gap-1 flex-1">
-          <NavLink to="/browse"    label="Browse"        active={location.pathname.startsWith('/browse')} />
-          <NavLink to="/feed"      label="For You"       active={location.pathname === '/feed'} />
-          <NavLink to="/explore"   label="3D Map"        active={location.pathname === '/explore'} />
-          <NavLink to="/itinerary" label="AI Itinerary"  active={location.pathname.startsWith('/itinerary')} icon={<Sparkles size={14} aria-hidden="true" />} />
-          {user && (
-            <NavLink to="/interests" label="Interests" active={location.pathname === '/interests'} />
-          )}
-          {user && (
-            <NavLink to="/trips" label="Plan with Friends" active={location.pathname.startsWith('/trips')} />
-          )}
+        <div className="hidden md:flex items-center gap-1 flex-1" data-testid="main-menu">
+          <NavLink to="/browse"    label="Browse"       active={location.pathname.startsWith('/browse')} />
+          <NavLink to="/feed"      label="For You"      active={location.pathname === '/feed'} />
+          <NavLink to="/explore"   label="3D Map"       active={location.pathname === '/explore'} />
+          <NavLink to="/interests" label="Interests"    active={location.pathname === '/interests'} />
+          <NavLink to="/itinerary" label="AI Itinerary" active={location.pathname.startsWith('/itinerary')} />
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
@@ -147,6 +142,7 @@ export default function AppLayout() {
                     <DropItem label="My Profile"       icon={<Settings size={14} />}     onClick={() => handleNavItem(() => navigate('/profile'))} />
                     <DropItem label="Booking History"    icon={<Heart size={14} />}         onClick={() => handleNavItem(() => navigate('/profile', { state: { tab: 'history' } }))} />
                     <DropItem label="Personalise feed" icon={<Sliders size={14} />}       onClick={() => handleNavItem(() => navigate('/interests'))} />
+                    <DropItem label="Plan with Friends" icon={<Users size={14} />}       onClick={() => handleNavItem(() => navigate('/trips'))} />
 
                     {isAdmin && (
                       <>
@@ -195,9 +191,11 @@ export default function AppLayout() {
             </div>
             <nav className="flex flex-col p-4 gap-1 flex-1 overflow-y-auto">
               {[
-                { to: '/browse',    label: 'Browse experiences' },
+                { to: '/browse',    label: 'Browse' },
+                { to: '/feed',      label: 'For You' },
+                { to: '/explore',   label: '3D Map' },
+                { to: '/interests', label: 'Interests' },
                 { to: '/itinerary', label: 'AI Itinerary' },
-                ...(user ? [{ to: '/interests', label: 'My interests' }] : []),
                 ...(user ? [{ to: '/trips',     label: 'Plan with Friends' }] : []),
                 ...(user ? [{ to: '/profile',   label: 'Profile' }] : []),
               ].map(({ to, label }) => (
