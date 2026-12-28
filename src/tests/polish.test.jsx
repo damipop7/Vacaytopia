@@ -1,5 +1,5 @@
 /** Polish bugs from the 2026-12-23 walkthrough + itinerary picks showing blank cards. */
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { render } from '@testing-library/react'
 import BrandMark from '../components/ui/BrandMark'

@@ -5,7 +5,7 @@ import {
 } from 'remotion'
 
 export const FPS = 30
-const PAD = 0.35 // seconds of air after each line
+const PAD = 0.18 // seconds of air after each line
 const BLUE = '#034694', GOLD = '#F5A623', NAVY = '#0D1B3E', TINT = '#EEF4FB'
 const SERIF = 'Georgia, "Times New Roman", serif'
 const SANS = '"Segoe UI", "Helvetica Neue", Arial, sans-serif'
