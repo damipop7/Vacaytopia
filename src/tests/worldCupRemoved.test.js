@@ -41,7 +41,7 @@ describe('World Cup removed', () => {
       ...walk(resolve(root, 'supabase/functions'), ['.ts']),
       resolve(root, 'index.html'),
       resolve(root, 'public/site.webmanifest'),
-      resolve(root, 'scripts/generateAssets.ts'), // regenerates public/og-image.png
+      resolve(root, 'scripts/brandAssets.mjs'), // regenerates public/og-image.png
     ]
     const appJsx = resolve(root, 'src/App.jsx')
     const hits = []

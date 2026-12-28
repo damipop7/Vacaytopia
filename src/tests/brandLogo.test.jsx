@@ -84,3 +84,20 @@ describe('logo D4a mark', () => {
     expect(read('marketing/brain/voice.md')).toMatch(/always write \*\*Vtopia\*\*/)
   })
 })
+
+describe('the brand names no city (more cities are planned)', () => {
+  const CITY = /Kansas City|\bKC\b/
+  it('logo files, link preview generator and manifest are city-free', () => {
+    for (const [path, svg] of Object.entries(FILES)) expect(svg, path).not.toMatch(CITY)
+    expect(read('scripts/brandAssets.mjs')).not.toMatch(CITY)
+    expect(read('public/site.webmanifest')).not.toMatch(CITY)
+    expect(read('src/components/ui/LogoMark.jsx').replace(/replaced the KC skyline/, '')).not.toMatch(CITY)
+  })
+  it('page titles are city-free; descriptions only say where it is live ("Now in …")', () => {
+    const html = read('index.html')
+    for (const m of html.matchAll(/<title>([^<]*)<\/title>|(?:og|twitter):title" content="([^"]*)"/g)) expect(m[1] ?? m[2]).not.toMatch(CITY)
+    for (const m of html.matchAll(/(?:name="description"|og:description|twitter:description)" content="([^"]*)"/g)) {
+      expect(m[1].replace(/Now in Kansas City\.$/, '')).not.toMatch(CITY)
+    }
+  })
+})

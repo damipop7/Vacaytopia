@@ -1,7 +1,7 @@
 {
-  "name": "Vtopia — Discover Kansas City",
+  "name": "Vtopia — Explore Like a Local",
   "short_name": "Vtopia",
-  "description": "Handpicked Kansas City experiences, with AI-powered itineraries.",
+  "description": "Handpicked local experiences, with AI-powered itineraries.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
