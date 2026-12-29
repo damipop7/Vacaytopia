@@ -7,7 +7,6 @@ import { useAuthStore } from '../store/authStore'
 import { useNearMe } from '../hooks/useNearMe'
 import { useNaturalSearch } from '../hooks/useNaturalSearch'
 import { describeNlFilters, looksLikeNaturalLanguage } from '../lib/nlSearch'
-import { rankScore } from '../lib/rating'
 import { useWeather } from '../hooks/useWeather'
 import WeatherWidget from '../components/ui/WeatherWidget'
 import ExperienceCard from '../components/cards/ExperienceCard'
@@ -16,6 +15,10 @@ import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
 import { loadBrowseState, saveBrowseState } from '../lib/browseSession'
+import {
+  SORT_OPTIONS, EMPTY_FILTERS, matchesFilters, sortExperiences, vibeOptions, countActiveFilters,
+} from '../lib/experienceFilters'
+import FilterPanel from '../components/ui/FilterPanel'
 import { Clock, SlidersHorizontal, X, Navigation, Box, Sparkles } from 'lucide-react'
 
 
@@ -32,7 +35,7 @@ const CATEGORIES = [
 /** Cards rendered per "Show more" step: all listings are scored, only a page is drawn. */
 export const BROWSE_PAGE_SIZE = 24
 
-const SORTS = ['Recommended', 'Price ↑', 'Price ↓', 'Top Rated']
+const SORTS = SORT_OPTIONS
 
 const RADIUS_OPTIONS = [
   { label: 'Walk (½ mi)', value: 0.5 },
@@ -58,6 +61,7 @@ export default function BrowsePage() {
   const [sort,     setSort]     = useState(saved?.sort ?? 'Recommended')
   const [search,   setSearch]   = useState(saved?.search ?? '')
   const [openNow,       setOpenNow]       = useState(saved?.openNow ?? false)
+  const [filters,       setFilters]       = useState(saved?.filters ?? EMPTY_FILTERS) // price, rating, neighborhood, vibes
   const [mobileFilters, setMobileFilters] = useState(false)
   const [radius,        setRadius]        = useState(null)  // miles, null = any
   const pillBarRef  = useRef(null)
@@ -68,7 +72,7 @@ export default function BrowsePage() {
   const [goodForToday, setGoodForToday] = useState(saved?.goodForToday ?? false)
 
   // "Show more" paging; starts over whenever a filter, sort or search changes
-  const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius].join('|')
+  const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius, JSON.stringify(filters)].join('|')
   const [paging, setPaging] = useState({ key: filterKey, count: saved?.count ?? BROWSE_PAGE_SIZE })
   if (paging.key !== filterKey) {
     // Filters changed: start over (adjusting state during render, so going back
@@ -122,7 +126,7 @@ export default function BrowsePage() {
     : null
   const snapshot = useRef(null)
   useEffect(() => {
-    snapshot.current = { search, category, budget, sort, openNow, goodForToday, count: visibleCount, nl: nlSnapshot }
+    snapshot.current = { search, category, budget, sort, openNow, goodForToday, filters, count: visibleCount, nl: nlSnapshot }
     saveBrowseState({ ...snapshot.current, scrollY: window.scrollY })
   })
   useEffect(() => {
@@ -183,7 +187,7 @@ export default function BrowsePage() {
   const awaitingAi = !nl.active && looksLikeNaturalLanguage(search)
 
   // Client-side search + sort on top of server results
-  const filtered = withDistance
+  const matched = withDistance
     .filter(e => category === 'all' || e.category === category)
     // same rule the server query used: under $500, listings without a price are hidden
     .filter(e => budget >= 500 || (e.price_per_person != null && Number(e.price_per_person) <= budget))
@@ -206,15 +210,17 @@ export default function BrowsePage() {
       if (radius !== null && e._distMi > radius) return false
       return true
     })
-    .sort((a, b) => {
-      if (nearMeActive)         return (a._distMi ?? 999) - (b._distMi ?? 999) // closest first
-      if (sort === 'Price ↑')   return a.price_per_person - b.price_per_person
-      if (sort === 'Price ↓')   return b.price_per_person - a.price_per_person
-      // review-weighted Google rating (Vtopia's own `rating` is 0 until it has reviews)
-      if (sort === 'Top Rated') return rankScore(b) - rankScore(a)
-      if (nl.active)            return (b._nlScore ?? 0) - (a._nlScore ?? 0) // best NL match first
-      return (b._score ?? 0) - (a._score ?? 0) // Recommended = by score
-    })
+    .filter(e => matchesFilters(e, filters))
+
+  // Near Me with the default sort means closest first; any other sort still applies.
+  // Ties (and Recommended) fall back to the AI match on AI search, else the personal score.
+  const effectiveSort = nearMeActive && sort === 'Recommended' ? 'Nearest' : sort
+  const filtered = sortExperiences(
+    matched, effectiveSort,
+    nl.active ? (a, b) => (b._nlScore ?? 0) - (a._nlScore ?? 0) : (a, b) => (b._score ?? 0) - (a._score ?? 0),
+  )
+  const vibeChoices = vibeOptions(source)
+  const activeFilterCount = countActiveFilters(filters)
 
   // IDs shown in "Personalized for you" — excluded from main grid to avoid duplicates
   let personalizedIds = new Set()
@@ -283,25 +289,11 @@ export default function BrowsePage() {
           </div>
         </div>
 
-        {/* Sort */}
-        <div>
-          <div className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-2">Sort by</div>
-          <div className="flex flex-wrap gap-1.5">
-            {SORTS.map(s => (
-              <button
-                key={s}
-                onClick={() => setSort(s)}
-                className={`px-2.5 py-1 rounded-pill text-xs font-semibold transition-all ${
-                  sort === s
-                    ? 'bg-blue-brand text-white'
-                    : 'border border-blue-brand/15 text-gray-500 hover:border-blue-brand hover:text-blue-brand'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Sort + price, rating, neighborhood, vibe */}
+        <FilterPanel
+          sort={sort} onSort={setSort} sortOptions={SORTS} disabledSorts={nearMeActive ? [] : ['Nearest']}
+          filters={filters} onFilters={setFilters} vibeChoices={vibeChoices} idPrefix="side"
+        />
       </aside>
 
       {/* ── Mobile filter drawer ── */}
@@ -338,19 +330,13 @@ export default function BrowsePage() {
               <input type="range" min={0} max={500} step={5} value={budget}
                 onChange={e => setBudget(Number(e.target.value))} className="w-full accent-[#034694]" />
             </div>
-            <div>
-              <div className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-2">Sort by</div>
-              <div className="flex flex-wrap gap-2">
-                {SORTS.map(s => (
-                  <button key={s} onClick={() => { setSort(s); setMobileFilters(false) }}
-                    className={`min-h-[44px] px-4 py-2 rounded-pill text-sm font-semibold transition-all ${
-                      sort === s ? 'bg-blue-brand text-white' : 'border border-blue-brand/15 text-gray-500'
-                    }`}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <FilterPanel
+              big sort={sort} onSort={setSort} sortOptions={SORTS} disabledSorts={nearMeActive ? [] : ['Nearest']}
+              filters={filters} onFilters={setFilters} vibeChoices={vibeChoices} idPrefix="drawer"
+            />
+            <button type="button" onClick={() => setMobileFilters(false)} className="btn-primary w-full mt-6">
+              Show {filtered.length} experience{filtered.length !== 1 ? 's' : ''}
+            </button>
           </div>
         </div>
       )}
@@ -411,7 +397,7 @@ export default function BrowsePage() {
               className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-pill border border-blue-brand/15 text-gray-500 text-xs font-semibold bg-white hover:border-blue-brand hover:text-blue-brand transition-all"
             >
               <SlidersHorizontal size={13} />
-              Filters
+              Filters{activeFilterCount > 0 && <span className="ml-0.5 bg-blue-brand text-white rounded-full px-1.5 text-[10px]" aria-label={`${activeFilterCount} active`}>{activeFilterCount}</span>}
             </button>
           </div>
 
@@ -709,7 +695,7 @@ export default function BrowsePage() {
             </div>
             <button
               onClick={() => {
-                if (nearMeActive) { setRadius(null) } else { setCategory('all'); setBudget(500); setSearch(''); nl.clear() }
+                if (nearMeActive) { setRadius(null) } else { setCategory('all'); setBudget(500); setSearch(''); setFilters(EMPTY_FILTERS); nl.clear() }
               }}
               className="btn-primary text-sm"
             >

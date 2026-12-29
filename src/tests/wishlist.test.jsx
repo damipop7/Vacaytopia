@@ -20,7 +20,7 @@ vi.mock('../lib/supabase', () => ({
   supabase: {
     from: (table) => ({
       select: () => ({
-        eq: () => Promise.resolve({ data: db.saved, error: null }),
+        eq: () => ({ order: () => Promise.resolve({ data: db.saved, error: null }) }),
       }),
       insert: (row) => {
         db.calls.push(['insert', table, row])

@@ -6,7 +6,7 @@ import { labelInterests, labelStyle, labelGroups } from '../lib/travelQuiz'
 import { useWishlist } from '../hooks/useWishlist'
 import { useBookings } from '../hooks/useBookings'
 import { useMyTrips } from '../hooks/useTrip'
-import ExperienceCard from '../components/cards/ExperienceCard'
+import SavedList from '../components/profile/SavedList'
 import { supabase } from '../lib/supabase'
 
 const TABS = ['wishlist','history','preferences','settings']
@@ -241,9 +241,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
                 {[1,2,3].map(i => <div key={i} className="h-48 bg-blue-tint rounded-card animate-pulse" />)}
               </div>
             ) : wishlist.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {wishlist.map(exp => exp && <ExperienceCard key={exp.id} experience={exp} />)}
-              </div>
+              <SavedList wishlist={wishlist} />
             ) : (
               <div className="text-center py-12">
                 <div className="text-4xl mb-3">♡</div>

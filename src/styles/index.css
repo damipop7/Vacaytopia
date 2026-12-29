@@ -41,6 +41,8 @@ h1, h2, h3, h4 {
            px-3 py-2 rounded-pill border border-blue-brand/15 shadow-sm hover:border-blue-brand
            aria-pressed:bg-blue-brand aria-pressed:text-white aria-pressed:border-blue-brand;
   }
+  .explore-chip[data-active] { @apply bg-blue-brand text-white border-blue-brand; }
+  .vt-explorer[data-theme='dark'] .explore-chip[data-active] { @apply bg-gold-brand text-[#0D1B3E] border-gold-brand; }
   .explore-round {
     @apply items-center justify-center w-9 h-9 rounded-full bg-white border border-blue-brand/15 text-blue-brand shadow-sm hover:border-blue-brand flex-shrink-0;
   }

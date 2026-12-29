@@ -29,8 +29,11 @@ describe('where ranking happens', () => {
     expect(scoreExperience(joes, null)).toBeGreaterThan(scoreExperience(tiny, null))
   })
   it('Top Rated sorts by rankScore, not Vtopia\'s own rating (0 for everyone)', () => {
-    const src = readFileSync('src/pages/BrowsePage.jsx', 'utf8')
-    expect(src).toMatch(/sort === 'Top Rated'\) return rankScore\(b\) - rankScore\(a\)/)
-    expect(src).not.toMatch(/b\.rating - a\.rating/)
+    // Browse sorts through the shared sorter
+    const page = readFileSync('src/pages/BrowsePage.jsx', 'utf8')
+    expect(page).toMatch(/sortExperiences\(/)
+    expect(page).not.toMatch(/b\.rating - a\.rating/)
+    const lib = readFileSync('src/lib/experienceFilters.js', 'utf8')
+    expect(lib).toMatch(/'Top Rated': \(a, b\) => rankScore\(b\) - rankScore\(a\)/)
   })
 })
