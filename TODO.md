@@ -51,7 +51,7 @@ Last updated: 2026-12-25
 - Design refs (X post, 2026-12-27): after the logo is picked, write our own `DESIGN.md` brand guide (colors, type, logo use, tone) for every page and video to follow — styles.refero.design shows the format; use it for structure, never copy another product's look. Polish CTAs and the footer with cta.gallery / footer.design as inspiration. Skip shader libraries (the 250 KB first-load budget and the globe already cover the 'wow').
 
 ## ✅ Done (recent)
-- #108 Videos round 3: upbeat lines (exclamations, faster 1.2×), rendered in af_sarah and af_jessica for the pick; VT001 end card "Explore like a local.", end cards say "Free · Now in Kansas City"
+- #108 Videos round 3: upbeat lines (exclamations, faster 1.2×), af_sarah picked (default in tts.mjs); VT001 end card "Explore like a local.", end cards say "Free · Now in Kansas City"
 - #107 Menu: Browse · For You · 3D Map · Interests · AI Itinerary (no sparkle icon); Interests shown to everyone (guests sign in first); Plan with Friends moved to the account menu and the phone drawer
 - #106 3D map dark mode: Light/Dark chip, starts from the device setting, choice kept on the device only; OpenFreeMap dark tinted Vtopia navy, buildings/pins/controls recoloured; camera stays put on switch
 - #105 Upbeat voice round: 13 Kokoro voices (9 new) read a punchier line at speed 1.2 (`node samples.mjs hype`) for picking a livelier video voice

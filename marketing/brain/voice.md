@@ -26,4 +26,4 @@ Scripts keep the spelling "Vtopia"; `video/pronounce.mjs` makes the voice say it
 
 ## AI voice
 Kokoro (free, open-source, runs on this PC, no account): `cd video && node tts.mjs [voice] [speed]`.
-Upbeat by default (founder, 2026-12-28: the calm voices sounded unenthusiastic): `af_sarah` or `af_jessica` at 1.2×. Kokoro has no emotion setting, so write the energy into the line: short sentences, exclamation marks, "Okay!", "Trust me!", "Let's go!". Facts stay exactly as checked. Always label "AI voice".
+Upbeat by default (founder, 2026-12-28: the calm voices sounded unenthusiastic): `af_sarah` at 1.2× (picked 2026-12-28; `af_jessica` is the backup). Kokoro has no emotion setting, so write the energy into the line: short sentences, exclamation marks, "Okay!", "Trust me!", "Let's go!". Facts stay exactly as checked. Always label "AI voice".
