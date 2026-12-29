@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import maplibregl from 'maplibre-gl'
 import { labelUserLocation } from '../../lib/mapA11y'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Play, Pause, Layers, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Play, Pause, Layers, Moon, Sun, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   KC_DISTRICTS, KC_OVERVIEW_CAMERA, GLOBE_HANDOFF_CAMERA, getDistrict, groupByDistrict, districtFor,
   districtCamera, fractionalIndex, interpolateCamera, easeInOutCubic,
@@ -16,8 +16,8 @@ import {
 import { vibeTagLabel, topVibeTags } from '../../lib/vibeTags'
 import { formatDistance } from '../../lib/geo'
 import { experiencePhoto } from '../../lib/photos'
+import { themeFor, initialMapDark, saveMapDark, applyBaseTheme } from '../../lib/mapTheme'
 
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 const TOUR_MS = 7000
 // Fly-tos pick their own duration from distance: nearby districts are a short
 // glide, far ones a longer arc. Lower speed = slower, calmer.
@@ -29,7 +29,8 @@ const MAX_STOPS = 10
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-function addVtopiaLayers(map, data) {
+function addVtopiaLayers(map, data, theme) {
+  applyBaseTheme(map, theme)
   const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id
 
   // 3D buildings, tinted by height in Vtopia blue
@@ -38,16 +39,16 @@ function addVtopiaLayers(map, data) {
     id: 'vt-buildings', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
     paint: {
       'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5],
-        0, '#E8EEF7', 30, '#B7C8E2', 90, '#5F82BA', 180, BLUE],
+        ...theme.buildings],
       'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 5],
       'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-      'fill-extrusion-opacity': 0.88,
+      'fill-extrusion-opacity': theme.buildingOpacity,
     },
   }, firstSymbol)
 
   map.addSource('vt-districts', { type: 'geojson', data: data.districts, generateId: true })
   map.addLayer({ id: 'vt-district-fill', type: 'fill', source: 'vt-districts',
-    paint: { 'fill-color': GOLD, 'fill-opacity': ['case', ['boolean', ['feature-state', 'active'], false], 0.14, 0.04] } }, firstSymbol)
+    paint: { 'fill-color': GOLD, 'fill-opacity': ['case', ['boolean', ['feature-state', 'active'], false], theme.districtFill[1], theme.districtFill[0]] } }, firstSymbol)
   map.addLayer({ id: 'vt-district-line', type: 'line', source: 'vt-districts',
     paint: { 'line-color': GOLD, 'line-width': ['case', ['boolean', ['feature-state', 'active'], false], 2.5, 1], 'line-dasharray': [2, 2] } }, firstSymbol)
 
@@ -63,14 +64,14 @@ function addVtopiaLayers(map, data) {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 5, 17, 9],
       'circle-stroke-color': ['case',
         ['boolean', ['feature-state', 'selected'], false], GOLD,
-        ['boolean', ['feature-state', 'nearby'], false], BLUE, '#ffffff'],
+        ['boolean', ['feature-state', 'nearby'], false], theme.nearbyStroke, theme.pointStroke],
       'circle-stroke-width': ['case',
         ['boolean', ['feature-state', 'selected'], false], 4,
         ['boolean', ['feature-state', 'nearby'], false], 3, 1.2],
     } })
 
   map.addLayer({ id: 'vt-route-stops', type: 'circle', source: 'vt-route', filter: ['==', ['get', 'kind'], 'stop'],
-    paint: { 'circle-color': GOLD, 'circle-radius': 11, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } })
+    paint: { 'circle-color': GOLD, 'circle-radius': 11, 'circle-stroke-color': theme.stopStroke, 'circle-stroke-width': 2 } })
   map.addLayer({ id: 'vt-route-numbers', type: 'symbol', source: 'vt-route', filter: ['==', ['get', 'kind'], 'stop'],
     layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
     paint: { 'text-color': '#0D1B3E' } })
@@ -91,6 +92,9 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   const [touring, setTouring] = useState(false)
   const [is3D, setIs3D] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
+  const [dark, setDark] = useState(() => initialMapDark())
+  const darkRef = useRef(dark)
+  const liveData = useRef({ experiences: [], stops: [] }) // what the map shows, for a style swap
 
   const byId = useMemo(() => new Map(experiences.map(e => [e.id, e])), [experiences])
   const index = useMemo(() => buildSpatialIndex(experiences), [experiences])
@@ -105,7 +109,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     if (!containerRef.current) return
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: STYLE_URL,
+      style: themeFor(darkRef.current).style,
       ...(introFromGlobe && !prefersReducedMotion() ? GLOBE_HANDOFF_CAMERA : KC_OVERVIEW_CAMERA),
       maxPitch: 70,
       attributionControl: { compact: true },
@@ -121,7 +125,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
         districts: districtsToGeoJSON(),
         points: experiencesToGeoJSON([]),
         route: routeToGeoJSON([]),
-      })
+      }, themeFor(darkRef.current))
       map.on('click', 'vt-points', e => {
         const id = e.features?.[0]?.properties?.id
         if (id) { setTouring(false); setSelectedId(id); setPanelOpen(true) }
@@ -162,6 +166,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   // points data
   useEffect(() => {
     if (!ready) return
+    liveData.current.experiences = experiences
     mapRef.current.getSource('vt-points')?.setData(experiencesToGeoJSON(experiences))
   }, [ready, experiences])
 
@@ -207,8 +212,34 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   // route line
   useEffect(() => {
     if (!ready) return
+    liveData.current.stops = route.stops
     mapRef.current.getSource('vt-route')?.setData(routeToGeoJSON(route.stops))
   }, [ready, route])
+
+  // light/dark: swap the base style, then put Vtopia's layers, data and highlights back
+  // (the camera stays where it is)
+  useEffect(() => {
+    if (darkRef.current === dark) return
+    darkRef.current = dark
+    saveMapDark(dark)
+    const map = mapRef.current
+    if (!map) return
+    const theme = themeFor(dark)
+    map.setStyle(theme.style, { diff: false })
+    map.once('style.load', () => {
+      if (mapRef.current !== map) return
+      addVtopiaLayers(map, {
+        districts: districtsToGeoJSON(),
+        points: experiencesToGeoJSON(liveData.current.experiences),
+        route: routeToGeoJSON(liveData.current.stops),
+      }, theme)
+      const { selectedId: sel, nearbyIds, activeDistrict: act } = stateRef.current
+      if (sel) map.setFeatureState({ source: 'vt-points', id: sel }, { selected: true })
+      for (const id of nearbyIds) map.setFeatureState({ source: 'vt-points', id }, { nearby: true })
+      const di = KC_DISTRICTS.findIndex(d => d.slug === act)
+      if (di >= 0) map.setFeatureState({ source: 'vt-districts', id: di }, { active: true })
+    })
+  }, [dark])
 
   // keep the carousel's centered card in sync with the active district
   useEffect(() => {
@@ -333,6 +364,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
     <div
       className="vt-explorer relative w-full h-full overflow-hidden"
       data-testid="city-explorer"
+      data-theme={dark ? 'dark' : 'light'}
       data-panel={(district || selected || route.stops.length > 0) ? (panelOpen ? 'open' : 'collapsed') : undefined}
     >
       {/* MapLibre forces position:relative on its container, so the sizing lives on a wrapper */}
@@ -351,6 +383,10 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
         </button>
         <button type="button" onClick={toggle3D} className="explore-chip" aria-pressed={is3D}>
           <Layers size={14} aria-hidden="true" /> {is3D ? '3D' : '2D'}
+        </button>
+        <button type="button" onClick={() => setDark(d => !d)} className="explore-chip" aria-pressed={dark}
+          aria-label="Dark map" title={dark ? 'Switch to light map' : 'Switch to dark map'}>
+          {dark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />} {dark ? 'Dark' : 'Light'}
         </button>
       </div>
 
@@ -495,7 +531,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
       )}
 
       {/* District carousel — swipe/scroll to fly between districts */}
-      <div className="absolute z-10 left-0 right-0 bottom-0 md:right-[376px] pb-3 pt-6 bg-gradient-to-t from-white/90 to-transparent">
+      <div className={`absolute z-10 left-0 right-0 bottom-0 md:right-[376px] pb-3 pt-6 bg-gradient-to-t to-transparent ${dark ? 'from-[#0A1530]/90' : 'from-white/90'}`}>
         <div className="flex items-center gap-1 px-2">
           <button type="button" onClick={() => step(-1)} aria-label="Previous district" className="hidden md:flex explore-round"><ChevronLeft size={18} /></button>
           <div
