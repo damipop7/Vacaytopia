@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Link, Navigate, useNavigationType } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
@@ -15,6 +15,7 @@ import CollapsibleSection from '../components/ui/CollapsibleSection'
 import { HOME_CITY, HOME_CITY_SLUG } from '../lib/cityConfig'
 import { QUIZ_INTERESTS } from '../lib/travelQuiz'
 import { distanceMi } from '../lib/geo'
+import { loadBrowseState, saveBrowseState } from '../lib/browseSession'
 import { Clock, SlidersHorizontal, X, Navigation, Box, Sparkles } from 'lucide-react'
 
 
@@ -49,11 +50,14 @@ export default function BrowsePage() {
   const city = HOME_CITY
 
   // All hooks must be called before any early return (Rules of Hooks)
-  const [category, setCategory] = useState('all')
-  const [budget,   setBudget]   = useState(500)
-  const [sort,     setSort]     = useState('Recommended')
-  const [search,   setSearch]   = useState('')
-  const [openNow,       setOpenNow]       = useState(false)
+  // Coming back from a listing: start from the search the visitor left (this tab only)
+  const [saved] = useState(() => loadBrowseState())
+  const cameBack = useNavigationType() === 'POP' // browser/app Back, not a fresh menu click
+  const [category, setCategory] = useState(saved?.category ?? 'all')
+  const [budget,   setBudget]   = useState(saved?.budget ?? 500)
+  const [sort,     setSort]     = useState(saved?.sort ?? 'Recommended')
+  const [search,   setSearch]   = useState(saved?.search ?? '')
+  const [openNow,       setOpenNow]       = useState(saved?.openNow ?? false)
   const [mobileFilters, setMobileFilters] = useState(false)
   const [radius,        setRadius]        = useState(null)  // miles, null = any
   const pillBarRef  = useRef(null)
@@ -61,11 +65,11 @@ export default function BrowsePage() {
 
   const { status: nearStatus, coords: nearCoords, request: requestNear, clear: clearNear } = useNearMe()
   const nearMeActive = nearStatus === 'granted'
-  const [goodForToday, setGoodForToday] = useState(false)
+  const [goodForToday, setGoodForToday] = useState(saved?.goodForToday ?? false)
 
   // "Show more" paging; starts over whenever a filter, sort or search changes
   const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius].join('|')
-  const [paging, setPaging] = useState({ key: filterKey, count: BROWSE_PAGE_SIZE })
+  const [paging, setPaging] = useState({ key: filterKey, count: saved?.count ?? BROWSE_PAGE_SIZE })
   if (paging.key !== filterKey) {
     // Filters changed: start over (adjusting state during render, so going back
     // to an earlier filter combination doesn't restore its old depth)
@@ -105,6 +109,36 @@ export default function BrowsePage() {
   // listing server-side and replaces the base results until cleared.
   const nl = useNaturalSearch(city)
   const isLoading = baseLoading || nl.status === 'loading'
+
+  // Restore a saved AI search (database only, no new AI call)
+  const restoreNl = nl.restore
+  useEffect(() => {
+    if (saved?.nl) restoreNl(saved.nl)
+  }, [saved, restoreNl])
+
+  // Remember the search, filters, depth and scroll for when the visitor comes back
+  const nlSnapshot = nl.status === 'done' ? { query: nl.query, filters: nl.filters, source: nl.source }
+    : nl.status === 'loading' && saved?.nl?.query === nl.query ? saved.nl // still restoring
+    : null
+  const snapshot = useRef(null)
+  useEffect(() => {
+    snapshot.current = { search, category, budget, sort, openNow, goodForToday, count: visibleCount, nl: nlSnapshot }
+    saveBrowseState({ ...snapshot.current, scrollY: window.scrollY })
+  })
+  useEffect(() => {
+    // scroll position is read when leaving (clicking a card unmounts this page)
+    const save = () => saveBrowseState({ ...snapshot.current, scrollY: window.scrollY })
+    window.addEventListener('pagehide', save)
+    return () => { save(); window.removeEventListener('pagehide', save) }
+  }, [])
+  // ...and put the visitor back where they were once the results are drawn
+  const scrolledBack = useRef(!cameBack || !saved?.scrollY)
+  useEffect(() => {
+    if (scrolledBack.current || isLoading) return
+    if (saved.nl && nl.status !== 'done') return
+    scrolledBack.current = true
+    requestAnimationFrame(() => window.scrollTo(0, saved.scrollY))
+  }, [isLoading, saved, nl.status])
   const source = nl.active ? nl.results : experiences
 
   function submitSearch(e) {

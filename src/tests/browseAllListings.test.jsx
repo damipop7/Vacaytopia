@@ -140,6 +140,7 @@ function renderBrowse() {
 describe('BrowsePage', () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn() // not implemented in jsdom
+    sessionStorage.clear() // Browse remembers the last search per tab
     recsArgs.length = 0
     mockExperiences = makeExperiences(60)
   })

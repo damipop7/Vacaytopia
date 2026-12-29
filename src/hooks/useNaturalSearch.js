@@ -10,7 +10,8 @@ import {
  * Ask Claude (via the nl-search edge function) to turn a sentence into
  * filters, then query every active listing with them. Falls back to the
  * rule-based parser when the function is unreachable, so search never breaks.
- * Nothing is persisted: the query lives in component state only.
+ * Nothing is stored on a server. BrowsePage keeps the last search in sessionStorage
+ * (this tab only) so coming back from a listing restores it via restore().
  */
 export async function interpretQuery(query, invoke = (body) => supabase.functions.invoke('nl-search', { body })) {
   const q = String(query ?? '').slice(0, NL_MAX_QUERY_LEN)
@@ -58,10 +59,28 @@ export function useNaturalSearch(city) {
     }
   }, [city])
 
+  // Coming back to Browse: re-run the saved filters against the database.
+  // No AI call, so it costs nothing and doesn't count against the AI limits.
+  const restore = useCallback(async ({ query, filters, source }) => {
+    const id = ++runId.current
+    const clean = sanitizeNlFilters(filters)
+    setState(s => ({ ...s, status: 'loading', query }))
+    try {
+      const results = await fetchNlResults(clean, city)
+      if (id !== runId.current) return null
+      setState({ status: 'done', query, filters: clean, source, results })
+      return clean
+    } catch {
+      if (id !== runId.current) return null
+      setState(s => ({ ...s, status: 'error', results: [] }))
+      return null
+    }
+  }, [city])
+
   const clear = useCallback(() => {
     runId.current++
     setState({ status: 'idle', query: '', filters: null, source: null, results: [] })
   }, [])
 
-  return { ...state, active: state.status !== 'idle', run, clear }
+  return { ...state, active: state.status !== 'idle', run, restore, clear }
 }
