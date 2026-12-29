@@ -89,7 +89,7 @@ const End = ({ text }: { text: string }) => {
       <div style={{ transform: `scale(${0.85 + s * 0.15})`, opacity: s }}><Wordmark size={190} light /></div>
       <div style={{ fontFamily: SERIF, fontWeight: 700, color: '#fff', fontSize: 74, marginTop: 50, lineHeight: 1.15, opacity: pop(f, fps, 6) }}>{text}</div>
       <div style={{ marginTop: 60, background: GOLD, color: NAVY, fontFamily: SANS, fontWeight: 700, fontSize: 54, padding: '24px 56px', borderRadius: 70, opacity: pop(f, fps, 12) }}>vtopia.world</div>
-      <div style={{ fontFamily: SANS, color: 'rgba(255,255,255,0.65)', fontSize: 38, marginTop: 34, opacity: pop(f, fps, 16) }}>Free · Kansas City</div>
+      <div style={{ fontFamily: SANS, color: 'rgba(255,255,255,0.65)', fontSize: 38, marginTop: 34, opacity: pop(f, fps, 16) }}>Free · Now in Kansas City</div>
     </AbsoluteFill>
   )
 }

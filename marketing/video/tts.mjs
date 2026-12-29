@@ -1,11 +1,11 @@
 // Free, local AI voiceover with Kokoro (Apache-2.0 open model, runs on the CPU, no account).
 // One WAV per script line + src/durations.json. Videos using it must carry an "AI voice" label.
-// Usage: node tts.mjs [voice] [speed]   e.g. node tts.mjs af_heart 1.1
+// Usage: node tts.mjs [voice] [speed]   e.g. node tts.mjs af_sarah 1.2
 import { KokoroTTS } from 'kokoro-js'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { forSpeech } from './pronounce.mjs'
 
-const [voice = 'af_heart', speed = '1.1'] = process.argv.slice(2)
+const [voice = 'af_sarah', speed = '1.2'] = process.argv.slice(2)
 const { videos } = JSON.parse(readFileSync('scripts.json', 'utf8'))
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' })
 mkdirSync('public/vo', { recursive: true })
