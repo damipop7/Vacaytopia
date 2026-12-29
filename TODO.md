@@ -52,6 +52,7 @@ Last updated: 2026-12-25
 
 ## ✅ Done (recent)
 - #109 Browse keeps your search: typed or AI search, filters, "Show more" depth and scroll come back after opening a listing (sessionStorage, this tab only, 6 h); AI searches restore from saved filters with no second AI call
+- #108 Videos round 3: upbeat lines (exclamations, faster 1.2×), af_sarah picked (default in tts.mjs); VT001 end card "Explore like a local.", end cards say "Free · Now in Kansas City"
 - #107 Menu: Browse · For You · 3D Map · Interests · AI Itinerary (no sparkle icon); Interests shown to everyone (guests sign in first); Plan with Friends moved to the account menu and the phone drawer
 - #106 3D map dark mode: Light/Dark chip, starts from the device setting, choice kept on the device only; OpenFreeMap dark tinted Vtopia navy, buildings/pins/controls recoloured; camera stays put on switch
 - #105 Upbeat voice round: 13 Kokoro voices (9 new) read a punchier line at speed 1.2 (`node samples.mjs hype`) for picking a livelier video voice

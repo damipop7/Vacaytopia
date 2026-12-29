@@ -36,6 +36,18 @@ describe('pilot scripts', () => {
     expect(capture).toMatch(/place-photo/) // capture hides listing photos
     expect(capture).toMatch(/Stay close to the action/) // and the placeholder hotel ad
   })
+  it('lines sound upbeat: every video has exclamations', () => {
+    for (const v of videos) expect(v.lines.filter(l => l.say.includes('!')).length, v.id).toBeGreaterThanOrEqual(3)
+  })
+  it('uses the picked voice, af_sarah at 1.2x, by default', () => {
+    expect(readFileSync('marketing/video/tts.mjs', 'utf8')).toMatch(/voice = 'af_sarah', speed = '1.2'/)
+  })
+  it('end cards are city-free brand lines', () => {
+    for (const v of videos) expect(v.lines.at(-1).scene.text, v.id).not.toMatch(/kansas city|KC/i)
+    expect(videos[0].lines.at(-1).scene.text).toBe('Explore like a local.')
+    expect(video).toMatch(/Now in Kansas City/) // city only as availability
+    expect(video).not.toMatch(/Free · Kansas City/)
+  })
   it('the AI voice is labeled on screen', () => {
     expect(video).toMatch(/>AI voice</)
   })
