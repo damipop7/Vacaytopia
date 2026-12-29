@@ -52,6 +52,7 @@ Last updated: 2026-12-25
 
 ## ✅ Done (recent)
 - #107 Menu: Browse · For You · 3D Map · Interests · AI Itinerary (no sparkle icon); Interests shown to everyone (guests sign in first); Plan with Friends moved to the account menu and the phone drawer
+- #105 Upbeat voice round: 13 Kokoro voices (9 new) read a punchier line at speed 1.2 (`node samples.mjs hype`) for picking a livelier video voice
 - #104 New logo D4a (dotted-v trip route; compass → suitcase → palm): header/footer/modals use the plain route mark + DM Sans "Vtopia" wordmark (always a capital V: utopia + V for vacation; copy fixed site-wide) (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); brand is city-free ("Explore like a local", titles/manifest; "Now in Kansas City" only as availability) since more cities are planned; old purple `generateAssets.ts` removed; `scripts/brandAssets.mjs` regenerates them
 - #103 Videos round 2: Kokoro voice (free, local) replaces Windows Zira, tighter pacing, "Vtopia" always said vee-TOH-pee-uh (`marketing/video/pronounce.mjs`); logo concepts canvas
 - #102 Free tags, round 2: Johnson County Museum + Benton Home → paid (migration 042); Truman Site, Shawnee Mission, Grinter Place, Clay County Museum checked and free
