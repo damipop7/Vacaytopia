@@ -51,6 +51,7 @@ Last updated: 2026-12-25
 - Design refs (X post, 2026-12-27): after the logo is picked, write our own `DESIGN.md` brand guide (colors, type, logo use, tone) for every page and video to follow — styles.refero.design shows the format; use it for structure, never copy another product's look. Polish CTAs and the footer with cta.gallery / footer.design as inspiration. Skip shader libraries (the 250 KB first-load budget and the globe already cover the 'wow').
 
 ## ✅ Done (recent)
+- #107 Menu: Browse · For You · 3D Map · Interests · AI Itinerary (no sparkle icon); Interests shown to everyone (guests sign in first); Plan with Friends moved to the account menu and the phone drawer
 - #106 3D map dark mode: Light/Dark chip, starts from the device setting, choice kept on the device only; OpenFreeMap dark tinted Vtopia navy, buildings/pins/controls recoloured; camera stays put on switch
 - #105 Upbeat voice round: 13 Kokoro voices (9 new) read a punchier line at speed 1.2 (`node samples.mjs hype`) for picking a livelier video voice
 - #104 New logo D4a (dotted-v trip route; compass → suitcase → palm): header/footer/modals use the plain route mark + DM Sans "Vtopia" wordmark (always a capital V: utopia + V for vacation; copy fixed site-wide) (accessible name "Vtopia"); favicon, app icons, link-preview image replaced (all were Vite's purple bolt); brand is city-free ("Explore like a local", titles/manifest; "Now in Kansas City" only as availability) since more cities are planned; old purple `generateAssets.ts` removed; `scripts/brandAssets.mjs` regenerates them
