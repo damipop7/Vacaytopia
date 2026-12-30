@@ -85,7 +85,7 @@ const HELP_SECTIONS = [
       },
       {
         q: 'How do I download or delete my data?',
-        a: 'Go to Profile → Settings and choose "Download my data" or "Delete account".',
+        a: 'Go to Profile → Account and choose "Download my data" or "Delete account".',
         link: { to: '/profile', label: 'Open your profile' },
       },
     ],

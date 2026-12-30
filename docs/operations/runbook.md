@@ -63,8 +63,8 @@ Supabase's free plan pauses a project after a stretch with no database activity.
 
 ## Someone asks for their data or account deletion
 
-- **Download my data:** Profile → Settings → **Download my data** gives the visitor a JSON file.
-- **Delete account:** Profile → Settings → **Delete account**.
+- **Download my data:** Profile → Account → **Download my data** gives the visitor a JSON file.
+- **Delete account:** Profile → Account → **Delete account**.
   - If they have bookings, it can't delete automatically: bookings are payment records.
   - In that case, reply within 30 days and remove what you can by hand.
 - What we hold and how long we keep it is listed in [../legal/data-inventory.md](../legal/data-inventory.md).
