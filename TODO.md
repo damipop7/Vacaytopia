@@ -21,6 +21,9 @@ Last updated: 2026-12-25
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
+5. `[open]` **Privacy promises vs. the site:** Profile → Settings "Download my data" does nothing, there's no "Delete account", and "Change email" / "Reset password" / "Upgrade ★" are dead buttons. Next PR builds them and rewrites the Privacy page (processors: Anthropic, Google, Resend, Sentry, Formspree, OpenFreeMap).
+6. `[open]` Clear the World Cup-era `ticket_alerts` emails (feature ended; nothing deletes them).
+7. `[you]` Have a lawyer review the Privacy Policy and Terms before taking payments at scale (`docs/legal/data-inventory.md` is the fact sheet).
 
 ## ✨ Features
 - `[open]` **Menus, step 3 (free):** read the 89 photo/PDF menus in a Claude Code session (`fetchMenus.ts --export` / `--import`).
@@ -51,6 +54,7 @@ Last updated: 2026-12-25
 - Design refs (X post, 2026-12-27): after the logo is picked, write our own `DESIGN.md` brand guide (colors, type, logo use, tone) for every page and video to follow — styles.refero.design shows the format; use it for structure, never copy another product's look. Polish CTAs and the footer with cta.gallery / footer.design as inspiration. Skip shader libraries (the 250 KB first-load budget and the globe already cover the 'wow').
 
 ## ✅ Done (recent)
+- #111 Documentation: README, CONTRIBUTING, SECURITY, LICENSE (proprietary), PR template, `docs/` (architecture, development, data model, edge functions, deployment, runbook, 7 decision records, data inventory, product overview for investors, venue & guide guide), changelog caught up #10–#110; site: Help & FAQ page (`/help`, footer, sitemap), Terms add listing-information and AI sections; `docs.test.jsx` checks doc links, secrets and the name
 - #110 Sort + filter: Browse gets price level (Free/$–$$$$), rating (4.0+/4.5+), neighborhood and vibe filters plus Most reviewed / Nearest / A–Z sorts (shared `src/lib/experienceFilters.js`, one `FilterPanel` for sidebar + phone drawer, kept with the saved search); Price sort no longer puts unknown prices first; Saved list gets sort (recently saved, rating, price, A–Z) + category/price filters; 3D map gets a category filter. Review fixes: "Personalized for you" now obeys the filters (picked from the filtered list, so no matching card is hidden), Nearest falls back to Recommended when Near Me is off, the phone drawer stays open after a category pick
 - #109 Browse keeps your search: typed or AI search, filters, "Show more" depth and scroll come back after opening a listing (sessionStorage, this tab only, 6 h); AI searches restore from saved filters with no second AI call
 - #108 Videos round 3: upbeat lines (exclamations, faster 1.2×), af_sarah picked (default in tts.mjs); VT001 end card "Explore like a local.", end cards say "Free · Now in Kansas City"

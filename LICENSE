@@ -1,0 +1,22 @@
+Copyright (c) 2026 Vtopia. All rights reserved.
+
+This repository and everything in it (source code, data, designs, logos,
+videos and documentation) is proprietary. The code is visible to the public,
+but it is not open source.
+
+You may read the code. You may not copy, modify, distribute, sublicense,
+host, sell, or use it or any part of it to build another product or service
+without prior written permission from the owner of Vtopia.
+
+The Vtopia name and logo are trademarks of Vtopia and may not be used
+without permission.
+
+Third-party libraries in package.json keep their own licenses. Listing data
+from Google Places and other providers stays subject to those providers'
+terms.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Permission requests: hello@vtopia.world

@@ -1,10 +1,147 @@
-# Vtopia — Full Development Timeline
+# Changelog
+
+All notable changes to Vtopia, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Vtopia ships continuously from `main`, so entries are grouped by month and link to their pull request (`#123`) instead of version numbers.
 
 > **Stack:** React 19 · React Router 7 · Vite 8 · Tailwind CSS · Supabase (PostgreSQL + Auth + Edge Functions) · Stripe · Claude Haiku
-> **Target launch:** FIFA World Cup 2026 Kansas City
 > **Repository:** https://github.com/damipop7/Vacaytopia
 
+## Unreleased
+
+### Docs
+- Documentation set: README, CONTRIBUTING, SECURITY, LICENSE, architecture, development, data model, edge functions, deployment, runbook, decision records, data inventory, product overview, partner guide
+- **site:** Help & FAQ page at `/help`; Terms updated (listing information, AI features)
+
+## December 2026
+
+### Added
+- **browse:** Sorting and filtering for Browse, Saved and the 3D map (#110)
+- **browse:** Keep the search when you open a listing and come back (#109)
+- **marketing:** Upbeat videos (round 3) (#108)
+- **nav:** Menu is Browse, For You, 3D Map, Interests, AI Itinerary (#107)
+- **explore:** Dark mode for the 3D map (#106)
+- **marketing:** Upbeat voice audition (13 voices) (#105)
+- **brand:** New Vtopia logo (D4a) + favicon, app icons, link preview (#104)
+- **marketing:** Livelier free AI voice + vee-topia pronunciation (#103)
+- **marketing:** Social short-video pipeline + 3 pilot videos (#97)
+- **home:** "Everything in one place" section showing all Vtopia does (#96)
+- **security:** Rate limits and daily caps on every AI function (#92)
+- **menus:** Free menus from each restaurant's own website (#91)
+- **photos:** Click to enlarge — full-screen photo viewer (#88)
+- **data:** Free buzz listening over KC food & lifestyle RSS (#84)
+- **photos:** Fresh Google listing photos via place-photo edge function (#80)
+- **auth:** Password reset — "Forgot password?" emails a link to /reset-password (#78)
+- **feed:** TikTok/Atmosfy-style "For You" feed on the recommendation engine (#69)
+- **explore:** Smoother globe→3D handoff, scroll-scrubbed districts; Browse → 3D map; fix Near Me (#67)
+- **explore:** Interactive 3D Kansas City map — districts, nearby spots, route planning (#66)
+- **data:** Targeted discovery for places local press talks about (#64)
+- **search:** Natural-language search on Browse (#63)
+- **tags:** Vibe tags + review sentiment for KC experiences (#62)
+- Remove World Cup 2026 pages now the tournament is over (#61)
+- Make Vtopia Kansas City only (#60)
+- **scripts:** Optional ENRICH_CITY scope for enrichExperiences.ts (#57)
+- **itinerary:** Right next step per stop + travel time between stops (#56)
+
+### Fixed
+- **data:** Two more paid places tagged free (migration 042) (#102)
+- Polish bugs, honest itinerary picks, lint to zero (#101)
+- **security:** Itineraries no longer readable or insertable by anyone (#100)
+- **browse:** Rank by review-weighted rating; fix Top Rated sort (#99)
+- **browse:** Remove fake hotel ad; honest AI search budget; fix wrong free tags (#98)
+- **ai:** Accept the site's anon key after Supabase's key change (#94)
+- **prices:** Stop calling unknown prices "Free" (#93)
+- **data:** Remove sync-osm-places and its made-up ratings; rank by Google rating (#90)
+- **db:** Drop user_metadata admin policy; let anon evaluate is_admin() (#87)
+- **privacy:** Profiles are private; reviewer names via review_authors (#86)
+- **admin:** Set role actually saves; delete users; block self-promotion (#85)
+- **browse:** Rank and search every KC listing, not an arbitrary 40 (#82)
+- **auth:** Email signup shows "check your inbox" instead of a blank form (#81)
+- **a11y:** Label the phone filter sheet's close button (#79)
+- **layout:** Footer links hidden behind the phone bottom nav (#77)
+- Pages opened with an unknown id say "not found" without Supabase errors (#76)
+- **globe:** Self-host the earth texture instead of loading it from unpkg.com (#75)
+- **layout:** Controls hidden under other elements on the 3D map, concierge and phone header (#74)
+- **wishlist:** Signed-out heart goes to sign in; failed saves are reported (#73)
+- **a11y:** Keyboard-usable cards, labelled menu close, auth switch, photo picker (#72)
+- **explore:** Hide button collapses the 3D map details panel (#70)
+- **browse:** 3D Map button opens /explore; unblock Near Me location (#68)
+- **deps:** Patch react-router + ws; guard the Near Me header (#59)
+- **ops:** Keep Supabase awake with a daily DB heartbeat (#58)
+- **browse:** Stop showing a fake booking CTA on walk-up/walk-in cards (#51)
+- **browse:** Make the Near Me denied banner actionable (#50)
+
+### Performance
+- 4x smaller first load; globe, Leaflet and Stripe off the critical path (#83)
+
+### Tests
+- **e2e:** Site crawler that clicks every control + full-site test plan (#71)
+
+### Docs
+- TODO.md tracker (bugs, security, features, workflows, research) (#95)
+
+### Maintenance
+- **security:** Keep personal files out of git; drop fake admin password gate (#89)
+
+## September 2026
+
+### Added
+- **browse:** Collapsible Personalized for you / Sponsored sections (#54)
+- **itinerary:** Rate-limit generate-itinerary edge function per user (#52)
+- **data:** Derive cuisine tags from Google Places during enrichment (#49)
+
+### Fixed
+- **scripts:** EnrichExperiences.ts writes were silently no-ops (#55)
+- **near-me:** Stop misreporting geolocation timeouts as permission denial (#53)
+- **admin:** Stop sending Bearer undefined to review-submission/operator-report (#46)
+
+### Maintenance
+- Gitignore Playwright/Vitest test output (#48)
+- Keep Supabase project alive with a scheduled health ping (#47)
+
+## June 2026
+
+### Added
+- Email capture + itinerary OG tags + KC mode env vars (#43)
+
+### Fixed
+- **admin:** Show all users by querying profiles directly instead of RPC (#42)
+- **security:** Harden edge functions, plug prompt injection, lock CORS, escape email HTML (#41)
+
+## May 2026
+
+### Added
+- **itinerary:** 'Plan with friends' directly imports itinerary to group trip (#35)
+- **profile+nav:** Unify My Trips — single destination, no duplicates (#34)
+- **trip:** Split empty slot into Suggest vs Add-own; My Trips nav link (#33)
+- **experience:** Opening hours badge + Google rating (#31)
+- **trip:** Calendar grid view for trip dashboard (#29)
+- **experience:** Personalized 'About this experience' blurb via Claude (#28)
+- **trip:** Map view for trip dashboard with day-coloured pins (#27)
+- **cta:** Solo-to-group upgrade — turn AI itinerary into a group trip (#26)
+- **trip:** Drag-and-drop reordering of experiences within a time slot (#25)
+- **ai:** Experience concierge chat, FAQ intake, operator monthly reports (#17)
+- **guides:** Become-a-guide form + admin review tab (#16)
+- **ui:** VtopiaLogo, Airbnb-style polish, browse city fix, review submission (#14)
+- **itinerary:** Streaming generation, back-navigation cache, JWT rate-limit (#13)
+- **auth:** Replace Supabase OAuth proxy with Google Identity Services (#10)
+
+### Fixed
+- **tests:** Skip edge function tests when no user JWT is configured (#37)
+- **trip:** Add dark background to TripDashboard and MyTripsPage (#32)
+- **links:** Precise link validation, graceful unverified degradation (#30)
+- **highlights:** Parse OSM-format tags for readable experience chips (#24)
+- **itinerary:** Abort hung generation after 55s + halve max_tokens (#11)
+
+### Tests
+- Add Playwright E2E suite + Vitest unit tests for affiliates, quiz labels, city config (#12)
+
+### Maintenance
+- Consolidate post-WC migration docs, remove scattered TODOs (#15)
+
 ---
+
+# Sprint history (May 2026, PRs #1–#9)
+
+The detailed sprint notes below were written at the time and are kept as they were.
 
 ## 2026-05-07 — Sprint 1 · Security, Performance & World Cup Foundation (PR #1)
 
