@@ -8,6 +8,7 @@ import { useBookings } from '../hooks/useBookings'
 import { useMyTrips } from '../hooks/useTrip'
 import SavedList from '../components/profile/SavedList'
 import { supabase } from '../lib/supabase'
+import AccountSettings from '../components/profile/AccountSettings'
 
 const TABS = ['wishlist','history','preferences','settings']
 
@@ -103,13 +104,6 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({})
   const [saveError, setSaveError] = useState('')
-  const [prefs, setPrefs] = useState({
-    'Experience recommendations': true,
-    'Booking confirmations': true,
-    'Price drop alerts': true,
-    'Personalised recommendations': true,
-    'Activity tracking': true,
-  })
   // Review state: map of booking.id → { open: bool, submitted: bool, msg: string }
   const [reviewStates, setReviewStates] = useState({})
   // Set of booking IDs already reviewed (fetched on load)
@@ -439,72 +433,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
         )}
 
         {/* SETTINGS */}
-        {tab === 'settings' && (
-          <div className="space-y-4">
-            {[
-              {title:'Notifications', rows:[
-                {name:'Experience recommendations', desc:'Weekly personalised picks'},
-                {name:'Booking confirmations', desc:'Email alerts when bookings confirm'},
-                {name:'Price drop alerts', desc:'Notify when saved experiences drop in price'},
-              ]},
-              {title:'Privacy & Data', rows:[
-                {name:'Personalised recommendations', desc:'Use browsing behaviour to improve suggestions'},
-                {name:'Activity tracking', desc:'Track saves and clicks to tune your feed'},
-              ]},
-            ].map(section => (
-              <div key={section.title} className="bg-white rounded-card border border-blue-brand/10 p-6">
-                <h2 className="font-display font-bold text-lg text-navy mb-4">{section.title}</h2>
-                <div className="flex flex-col divide-y divide-blue-brand/8">
-                  {section.rows.map(row => (
-                    <div key={row.name} className="flex items-center justify-between py-3.5 gap-4">
-                      <div>
-                        <div className="font-semibold text-sm text-navy">{row.name}</div>
-                        <div className="text-xs text-gray-400 mt-0.5">{row.desc}</div>
-                      </div>
-                      <label className="relative inline-block w-10 h-5 flex-shrink-0 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={prefs[row.name] ?? true}
-                          onChange={e => setPrefs(p => ({ ...p, [row.name]: e.target.checked }))}
-                          className="sr-only peer"
-                        />
-                        <div className="w-10 h-5 bg-blue-brand/15 rounded-full peer peer-checked:bg-blue-brand transition-colors" />
-                        <div className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow" />
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-navy mb-4">Account</h2>
-              <div className="divide-y divide-blue-brand/8">
-                <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-navy">Email</div><div className="text-xs text-gray-400">{user?.email}</div></div>
-                  <button className="btn-outline text-xs px-3 py-1.5">Change</button>
-                </div>
-                <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-navy">Password</div><div className="text-xs text-gray-400">Last changed recently</div></div>
-                  <button className="btn-outline text-xs px-3 py-1.5">Reset</button>
-                </div>
-                <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-navy">Subscription</div><div className="text-xs text-gray-400">Free plan</div></div>
-                  <button className="btn-primary text-xs px-3 py-1.5">Upgrade ★</button>
-                </div>
-              </div>
-              <div className="mt-4 p-4 bg-red-50 rounded-[9px] border border-red-200">
-                <div className="text-xs font-bold text-red-700 mb-2">⚠ Danger Zone</div>
-                <button className="text-xs font-semibold text-red-500 border border-red-200 rounded-pill px-3 py-1.5 hover:bg-red-100 transition-colors">Download my data</button>
-              </div>
-            </div>
-
-            <div className="p-4 bg-blue-tint rounded-card border border-blue-brand/10 text-center">
-              <div className="text-xs font-bold text-blue-brand mb-1">🔒 DATA PROMISE</div>
-              <div className="text-xs text-gray-500">Your data is yours. We never sell it. All data is encrypted. Full GDPR compliance.</div>
-            </div>
-          </div>
-        )}
+        {tab === 'settings' && <AccountSettings />}
       </div>
     </div>
   )
