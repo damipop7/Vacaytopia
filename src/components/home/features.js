@@ -7,7 +7,7 @@ const FOOD = encodeURIComponent('Food & Drink')
 
 export const TRAVELER_FEATURES = [
   {
-    id: 'itinerary', size: 'hero', icon: 'Sparkles', tag: 'AI travel agent', preview: 'itinerary',
+    id: 'itinerary', size: 'hero', icon: 'Route', tag: 'AI travel agent', preview: 'itinerary',
     title: 'Your whole trip, planned in seconds',
     body: 'Answer a few questions and get a day-by-day plan with real places, the time between stops and what to book.',
     cta: 'Plan my trip', to: '/itinerary',

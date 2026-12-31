@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, ThumbsDown, Sparkles, Share2, Navigation, Info, Footprints } from 'lucide-react'
-import { MapPinCheck } from 'lucide-react'
+import { Heart, ThumbsDown, ThumbsUp, Share2, Navigation, Info, Footprints, MapPinCheck } from 'lucide-react'
 import { topVibeTags } from '../../lib/vibeTags'
 import { isOpenNow } from '../../lib/openingHours'
 import { districtFor, getDistrict } from '../../lib/districts'
@@ -110,7 +109,7 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
           <Heart size={24} fill={liked ? '#F5A623' : 'none'} stroke={liked ? '#F5A623' : 'currentColor'} />
         </RailButton>
         <RailButton label="More like this" onClick={() => onSignal(exp, 'more', true)}>
-          <Sparkles size={22} />
+          <ThumbsUp size={22} />
         </RailButton>
         <RailButton label="Not for me" onClick={() => onSignal(exp, 'hide', true)}>
           <ThumbsDown size={22} />
