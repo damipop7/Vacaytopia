@@ -18,4 +18,10 @@ describe('CI workflow', () => {
     expect(yml).not.toMatch(/secrets\./)
     expect(yml).toMatch(/permissions:\s*\n\s*contents: read/)
   })
+
+  it('only uses placeholder Supabase values, never a real project', () => {
+    expect(yml).toContain('VITE_SUPABASE_URL: http://127.0.0.1:54321')
+    expect(yml).not.toMatch(/supabase\.co/)
+    expect(yml).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}/) // a real anon key is a JWT
+  })
 })

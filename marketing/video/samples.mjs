@@ -23,7 +23,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const name = process.argv[2] || 'calm'
   const set = SETS[name]
   if (!set) throw new Error(`unknown set ${name}: ${Object.keys(SETS).join(', ')}`)
-  const { KokoroTTS } = await import('kokoro-js')
+  const { KokoroTTS } = await import(/* @vite-ignore */ 'kokoro-js') // own package.json in marketing/video; vite-ignore keeps the root tests from resolving it
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' })
   mkdirSync(`samples/${name}`, { recursive: true })
   for (const voice of set.voices) {

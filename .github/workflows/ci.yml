@@ -19,6 +19,11 @@ jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Placeholders, not secrets: the Supabase client refuses to load without a URL
+    # and key, but unit tests mock every call, so nothing is ever sent here.
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_ANON_KEY: ci-placeholder-not-a-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
