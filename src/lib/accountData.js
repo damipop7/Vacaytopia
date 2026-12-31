@@ -16,6 +16,7 @@ export const EXPORT_TABLES = [
   ['profile', 'profiles', 'id'],
   ['interest_quiz', 'quiz_results', 'user_id'],
   ['saved_places', 'wishlists', 'user_id'],
+  ['places_been', 'experience_visits', 'user_id'],
   ['itineraries', 'itineraries', 'user_id'],
   ['bookings', 'bookings', 'user_id'],
   ['reviews', 'reviews', 'user_id'],

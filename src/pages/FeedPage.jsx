@@ -6,9 +6,11 @@ import FeedCard from '../components/feed/FeedCard'
 import { useFeedPool } from '../hooks/useFeedPool'
 import { useUserPrefs } from '../hooks/useRecommendations'
 import { useWishlist } from '../hooks/useWishlist'
+import { useVisits } from '../hooks/useVisits'
 import { useAuthStore } from '../store/authStore'
 import {
   nextBatch, applySignal, dwellSignal, emptyProfile, loadSession, saveSession, clearSession,
+  historyProfile, combineProfiles,
 } from '../lib/feedEngine'
 import { buildSpatialIndex, nearby } from '../lib/proximity'
 
@@ -20,6 +22,18 @@ export default function FeedPage() {
   const { data: pool = [], isLoading, error } = useFeedPool()
   const prefs = useUserPrefs()
   const { isSaved, toggleSave } = useWishlist()
+  const { canSync, visits, hasBeen, markVisited, unmarkVisited } = useVisits()
+  const [visitPrompt, setVisitPrompt] = useState(null) // the place just marked "Been here"
+
+  // "Been here" history (synced, explicit): places you've been leave the feed,
+  // places like the ones you loved move up. Rebuilt from the saved choices.
+  const byId = useMemo(() => new Map(pool.map(e => [e.id, e])), [pool])
+  const history = useMemo(() => historyProfile(visits, byId), [visits, byId])
+  const feedPrefs = useMemo(() => ({
+    ...prefs,
+    visitedIds: new Set(visits.keys()),
+    loved: [...visits].filter(([, v]) => v.loved === true).map(([id]) => byId.get(id)).filter(Boolean),
+  }), [prefs, visits, byId])
 
   const session = useMemo(() => loadSession(), [])
   const profileRef = useRef(session.profile)
@@ -58,10 +72,10 @@ export default function FeedPage() {
   const more = useCallback((current, n) => {
     const exclude = new Set([...seenRef.current, ...current.map(e => e.id)])
     return nextBatch(pool, {
-      profile: profileRef.current, prefs, seen: exclude,
+      profile: combineProfiles(history, profileRef.current), prefs: feedPrefs, seen: exclude,
       recent: current.slice(-3).map(e => e.category), position: current.length,
     }, n)
-  }, [pool, prefs])
+  }, [pool, feedPrefs, history])
 
   // first cards once the pool arrives (and after a reset)
   useEffect(() => {
@@ -145,6 +159,39 @@ export default function FeedPage() {
     }
   }
 
+  async function beenHere(exp) {
+    if (!canSync) { setToast('Sign in to keep track of places you’ve been'); return }
+    try {
+      if (hasBeen(exp.id)) {
+        await unmarkVisited(exp.id)
+        setVisitPrompt(null)
+        setToast('Removed from places you’ve been')
+      } else {
+        await markVisited(exp.id)
+        setVisitPrompt(exp)
+      }
+    } catch {
+      setToast('Couldn’t save that. Try again.')
+    }
+  }
+
+  async function answerVisit(exp, loved) {
+    setVisitPrompt(null)
+    try {
+      await markVisited(exp.id, loved)
+      signal(exp, loved ? 'like' : 'hide')
+      setToast(loved ? 'Noted — more places like this' : 'Noted — fewer like this')
+    } catch {
+      setToast('Couldn’t save that. Try again.')
+    }
+  }
+
+  useEffect(() => {
+    if (!visitPrompt) return
+    const t = setTimeout(() => setVisitPrompt(null), 8000)
+    return () => clearTimeout(t)
+  }, [visitPrompt])
+
   async function share(exp) {
     const url = `${window.location.origin}/experience/${exp.id}`
     try {
@@ -193,6 +240,8 @@ export default function FeedPage() {
                   onSignal={signal}
                   onLike={like}
                   onShare={share}
+                  beenHere={hasBeen(exp.id)}
+                  onBeenHere={beenHere}
                 />
               </div>
             ))}
@@ -214,7 +263,15 @@ export default function FeedPage() {
           </Link>
         )}
 
-        {toast && (
+        {visitPrompt && (
+          <div role="group" aria-label="How was it?" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-white text-navy px-3 py-2 rounded-pill shadow-lg text-xs font-semibold">
+            <span className="pl-1">Been here. How was it?</span>
+            <button type="button" onClick={() => answerVisit(visitPrompt, true)} className="px-2.5 py-1 rounded-pill bg-blue-brand text-white">Loved it</button>
+            <button type="button" onClick={() => answerVisit(visitPrompt, false)} className="px-2.5 py-1 rounded-pill bg-blue-tint text-blue-brand">Not for me</button>
+          </div>
+        )}
+
+        {toast && !visitPrompt && (
           <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 text-xs font-semibold bg-white text-navy px-4 py-2 rounded-pill shadow-lg">
             {toast}
           </div>

@@ -10,7 +10,9 @@
  *
  * Privacy: the profile is implicit behaviour, so it lives only in this browser
  * tab (sessionStorage) and is gone when the tab closes. Nothing here is sent to
- * a server. Explicit likes are saved separately through the wishlist.
+ * a server. Explicit choices are saved separately: likes through the wishlist,
+ * "Been here" (+ loved it / not for me) through experience_visits (migration
+ * 044, signed-in users only). Those explicit choices feed historyProfile().
  */
 import { scoreExperience } from '../hooks/useRecommendations'
 import { normalizeVibeTags, vibeTagLabel } from './vibeTags'
@@ -55,6 +57,38 @@ export function applySignal(profile, exp, signal) {
   return { cats, tags, signals: profile.signals + 1 }
 }
 
+/**
+ * Taste from places the user marked "Been here": loved = like, not for me = hide,
+ * no answer = opened. `visits` = Map(experience id → { loved }), `byId` = Map of
+ * listings. Built fresh each time from the saved choices, never stored.
+ */
+export function historyProfile(visits, byId) {
+  let p = emptyProfile()
+  for (const [id, v] of visits ?? []) {
+    const exp = byId.get(id)
+    if (!exp) continue
+    p = applySignal(p, exp, v.loved === true ? 'like' : v.loved === false ? 'hide' : 'open')
+  }
+  return p
+}
+
+/** Session taste on top of history taste (both kept within the same bounds). */
+export function combineProfiles(a, b) {
+  const sum = (x, y) => {
+    const out = { ...x }
+    for (const [k, v] of Object.entries(y)) out[k] = clamp((out[k] ?? 0) + v)
+    return out
+  }
+  return { cats: sum(a.cats, b.cats), tags: sum(a.tags, b.tags), signals: a.signals + b.signals }
+}
+
+/** A loved place this listing is like (same category and a shared vibe), or null. */
+export function lovedMatch(exp, loved = []) {
+  const tags = new Set(normalizeVibeTags(exp.vibe_tags))
+  return loved.find(l => l.id !== exp.id && l.category === exp.category
+    && normalizeVibeTags(l.vibe_tags).some(t => tags.has(t))) ?? null
+}
+
 /** How well `exp` matches the session taste, in (-1, 1). */
 export function tasteScore(profile, exp) {
   const c = profile.cats[exp.category] ?? 0
@@ -76,12 +110,15 @@ export function rankScore(exp, { profile, prefs }) {
   const taste = tasteScore(profile, exp)
   // the more signals, the more the session taste counts (TikTok warms up fast)
   const tasteWeight = Math.min(0.45, 0.1 + profile.signals * 0.035)
-  return (1 - tasteWeight) * (0.6 * baseScore(exp, prefs) + 0.4 * qualityScore(exp)) + tasteWeight * (taste + 1) / 2
+  const lovedBoost = lovedMatch(exp, prefs?.loved) ? 0.08 : 0
+  return (1 - tasteWeight) * (0.6 * baseScore(exp, prefs) + 0.4 * qualityScore(exp)) + tasteWeight * (taste + 1) / 2 + lovedBoost
 }
 
 /** Short, honest reason this card is here. */
 export function reasonFor(exp, { profile, prefs, explore }) {
   if (explore) return 'Something new for you'
+  const twin = lovedMatch(exp, prefs?.loved)
+  if (twin) return `Because you loved ${twin.title}`
   const tags = normalizeVibeTags(exp.vibe_tags)
   const topTag = tags.map(t => [t, profile.tags[t] ?? 0]).sort((a, b) => b[1] - a[1])[0]
   if (topTag && topTag[1] >= 0.6) return `Because you like ${vibeTagLabel(topTag[0]).toLowerCase()}`
@@ -99,7 +136,10 @@ export function reasonFor(exp, { profile, prefs, explore }) {
  */
 export function nextBatch(pool, { profile = emptyProfile(), prefs = {}, seen = new Set(), recent = [], position = 0 }, n = 4, rng = Math.random) {
   const hidden = new Set(Object.entries(profile.cats).filter(([, v]) => v <= -2.5).map(([k]) => k))
-  let candidates = pool.filter(e => !seen.has(e.id))
+  // places marked "Been here" leave the feed (unless that's all that's left)
+  const been = prefs.visitedIds ?? new Set()
+  let candidates = pool.filter(e => !seen.has(e.id) && !been.has(e.id))
+  if (!candidates.length) candidates = pool.filter(e => !seen.has(e.id))
   // categories the visitor keeps rejecting drop out — unless that's all that's left
   const visible = candidates.filter(e => !hidden.has(e.category))
   if (visible.length) candidates = visible
