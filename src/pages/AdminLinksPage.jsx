@@ -52,7 +52,7 @@ export default function AdminLinksPage() {
     <div className="max-w-6xl mx-auto px-6 py-8" style={{ background: 'var(--bg)' }}>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 className="font-display font-bold text-2xl text-[#0D1B3E]">Link Status Dashboard</h1>
+          <h1 className="font-display font-bold text-2xl text-navy">Link Status Dashboard</h1>
           <p className="text-sm text-gray-400 mt-1">Run <code className="bg-gray-100 px-1 rounded text-xs">npx tsx --env-file=.env scripts/validateLinks.ts</code> to refresh</p>
         </div>
         <button onClick={load} className="btn-outline text-sm">Refresh</button>
@@ -93,7 +93,7 @@ export default function AdminLinksPage() {
                   <tr key={exp.id} className="hover:bg-blue-tint/50 transition-colors">
                     <td className="px-4 py-3">
                       <a href={`/experience/${exp.id}`} target="_blank" rel="noopener noreferrer"
-                        className="font-medium text-[#0D1B3E] hover:text-blue-brand transition-colors">
+                        className="font-medium text-navy hover:text-blue-brand transition-colors">
                         {exp.title}
                       </a>
                       <div className="text-xs text-gray-400">{exp.city}</div>

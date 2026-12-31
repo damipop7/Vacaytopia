@@ -54,7 +54,7 @@ export default function ResetPasswordPage() {
   } else if (linkError || !user) {
     body = (
       <div className="text-center">
-        <h1 className="font-display font-bold text-xl text-[#0D1B3E] mb-2">Reset link not valid</h1>
+        <h1 className="font-display font-bold text-xl text-navy mb-2">Reset link not valid</h1>
         <p className="text-gray-500 text-sm mb-6">
           {linkError || 'This reset link has expired or was already used.'} Ask for a new one from the sign-in page.
         </p>
@@ -64,14 +64,14 @@ export default function ResetPasswordPage() {
   } else if (done) {
     body = (
       <div className="text-center" role="status">
-        <h1 className="font-display font-bold text-xl text-[#0D1B3E] mb-2">Password updated</h1>
+        <h1 className="font-display font-bold text-xl text-navy mb-2">Password updated</h1>
         <p className="text-gray-500 text-sm">You’re signed in. Taking you to Browse…</p>
       </div>
     )
   } else {
     body = (
       <form onSubmit={save} noValidate>
-        <h1 className="font-display font-bold text-xl text-[#0D1B3E] mb-1 text-center">Set a new password</h1>
+        <h1 className="font-display font-bold text-xl text-navy mb-1 text-center">Set a new password</h1>
         <p className="text-gray-400 text-sm mb-6 text-center">for {user.email}</p>
 
         {error && (

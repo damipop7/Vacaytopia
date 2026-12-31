@@ -50,7 +50,7 @@ export default function PrivacyPage() {
 
         <div className="mb-10">
           <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">Legal</div>
-          <h1 className="font-display font-black text-4xl text-[#0D1B3E] mb-3">Privacy Policy</h1>
+          <h1 className="font-display font-black text-4xl text-navy mb-3">Privacy Policy</h1>
           <p className="text-gray-400 text-sm">Last updated: April 2026 · Effective immediately</p>
         </div>
 
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
                 borderBottomWidth: '1.5px',
               }}
             >
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">
+              <h2 className="font-display font-bold text-lg text-navy mb-3">
                 {i + 1}. {section.title}
               </h2>
               <p className="text-sm text-gray-500 leading-relaxed">{section.body}</p>

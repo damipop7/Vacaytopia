@@ -55,7 +55,7 @@ function StatCard({ label, value, sub, accent }) {
   return (
     <div className="bg-white rounded-card border border-blue-brand/10 p-5 flex flex-col gap-1">
       <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">{label}</span>
-      <span className={`text-3xl font-display font-bold ${accent ?? 'text-[#0D1B3E]'}`}>{value}</span>
+      <span className={`text-3xl font-display font-bold ${accent ?? 'text-navy'}`}>{value}</span>
       {sub && <span className="text-xs text-gray-400">{sub}</span>}
     </div>
   )
@@ -91,7 +91,7 @@ function Table({ cols, rows, empty = 'No records found.' }) {
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-blue-brand/5 hover:bg-blue-tint/30 transition-colors">
               {cols.map(c => (
-                <td key={c.key} className="py-3 pr-4 text-[#0D1B3E] align-middle">
+                <td key={c.key} className="py-3 pr-4 text-navy align-middle">
                   {c.render ? c.render(row) : row[c.key] ?? '—'}
                 </td>
               ))}
@@ -174,7 +174,7 @@ function ExperienceModal({ exp, onClose, onSaved }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(3,70,148,0.18)' }}>
       <div className="bg-white rounded-card shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-display text-xl font-bold text-[#0D1B3E]">
+          <h2 className="font-display text-xl font-bold text-navy">
             {isNew ? 'New Experience' : 'Edit Experience'}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
@@ -314,7 +314,7 @@ function OverviewTab() {
       </div>
 
       <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-        <h3 className="font-display font-bold text-[#0D1B3E] mb-4">Recent Bookings</h3>
+        <h3 className="font-display font-bold text-navy mb-4">Recent Bookings</h3>
         <Table cols={cols} rows={recentBookings} empty="No bookings yet." />
       </div>
     </div>
@@ -369,7 +369,7 @@ function ExperiencesTab() {
     { key: 'emoji',    label: '',            render: r => <span className="text-2xl">{r.image_emoji || '🗺️'}</span> },
     { key: 'title',    label: 'Title',       render: r => (
         <div>
-          <div className="font-semibold text-[#0D1B3E] text-sm">{truncate(r.title, 32)}</div>
+          <div className="font-semibold text-navy text-sm">{truncate(r.title, 32)}</div>
           <div className="text-xs text-gray-400">{r.city} · {r.category}</div>
         </div>
       )
@@ -889,7 +889,7 @@ function SubmissionsTab({ onPendingCount }) {
                 <div className="flex items-start gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[#0D1B3E] text-sm">{row.business_name}</span>
+                      <span className="font-semibold text-navy text-sm">{row.business_name}</span>
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${SUBMISSION_STATUS_STYLES[row.status]}`}>
                         {row.status}
                       </span>
@@ -947,7 +947,7 @@ function SubmissionsTab({ onPendingCount }) {
                 {/* Inline review form */}
                 {reviewing?.id === row.id && (
                   <div className="mt-3 p-4 border border-blue-brand/15 rounded-[10px] flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-[#0D1B3E]">Review: <span className="text-blue-brand">{row.title}</span></p>
+                    <p className="text-sm font-semibold text-navy">Review: <span className="text-blue-brand">{row.title}</span></p>
                     <textarea
                       className="input-field resize-none text-sm"
                       rows={3}
@@ -993,7 +993,7 @@ function DetailField({ label, value }) {
   return (
     <div>
       <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">{label}</div>
-      <div className="text-sm text-[#0D1B3E]">{value ?? '—'}</div>
+      <div className="text-sm text-navy">{value ?? '—'}</div>
     </div>
   )
 }
@@ -1085,7 +1085,7 @@ function GuideApplicationsTab({ onPendingCount }) {
                 <div className="flex items-start gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[#0D1B3E] text-sm">{row.first_name} {row.last_name}</span>
+                      <span className="font-semibold text-navy text-sm">{row.first_name} {row.last_name}</span>
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${SUBMISSION_STATUS_STYLES[row.status]}`}>
                         {row.status}
                       </span>
@@ -1131,7 +1131,7 @@ function GuideApplicationsTab({ onPendingCount }) {
 
                 {reviewing?.id === row.id && (
                   <div className="mt-3 p-4 border border-blue-brand/15 rounded-[10px] flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-[#0D1B3E]">
+                    <p className="text-sm font-semibold text-navy">
                       Review: <span className="text-blue-brand">{row.first_name} {row.last_name}</span>
                     </p>
                     <textarea
@@ -1277,7 +1277,7 @@ function ClaimsTab({ onPendingCount }) {
                 <div className="flex items-start gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[#0D1B3E] text-sm">
+                      <span className="font-semibold text-navy text-sm">
                         {row.experiences?.image_emoji} {row.experiences?.title ?? 'Unknown experience'}
                       </span>
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${SUBMISSION_STATUS_STYLES[row.status]}`}>
@@ -1322,7 +1322,7 @@ function ClaimsTab({ onPendingCount }) {
 
                 {reviewing?.id === row.id && (
                   <div className="mt-3 p-4 border border-blue-brand/15 rounded-[10px] flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-[#0D1B3E]">
+                    <p className="text-sm font-semibold text-navy">
                       Review claim: <span className="text-blue-brand">{row.experiences?.title}</span>
                     </p>
                     <p className="text-xs text-gray-400">
@@ -1383,7 +1383,7 @@ function SummaryPill({ label, value, accent }) {
     <div className={`flex items-center gap-2 px-4 py-2 rounded-pill border text-sm ${
       accent
         ? 'bg-gold-tint border-gold-brand/20 text-gold-dark'
-        : 'bg-white border-blue-brand/10 text-[#0D1B3E]'
+        : 'bg-white border-blue-brand/10 text-navy'
     }`}>
       <span className="text-gray-400 text-xs">{label}</span>
       <span className="font-semibold">{value}</span>
@@ -1418,7 +1418,7 @@ function ContractPreviewModal({ contract, onClose, onSend, sending }) {
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-blue-brand/8">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0D1B3E]">Contract Preview</h2>
+            <h2 className="font-display text-lg font-bold text-navy">Contract Preview</h2>
             <p className="text-xs text-gray-400 mt-0.5">
               {contract.business_name} · {TIER_CONFIG[contract.contract_tier]?.label} · {TIER_CONFIG[contract.contract_tier]?.price}
             </p>
@@ -1436,7 +1436,7 @@ function ContractPreviewModal({ contract, onClose, onSend, sending }) {
         {/* Footer actions */}
         <div className="flex items-center justify-between gap-3 p-6 border-t border-blue-brand/8">
           <div className="text-xs text-gray-400">
-            To: <span className="font-medium text-[#0D1B3E]">{contract.contact_email}</span>
+            To: <span className="font-medium text-navy">{contract.contact_email}</span>
           </div>
           <div className="flex gap-3">
             <button onClick={onClose}
@@ -1501,7 +1501,7 @@ function GenerateModal({ exp, onClose, onGenerated }) {
       <div className="bg-white rounded-card shadow-2xl w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0D1B3E]">Generate Ad Contract</h2>
+            <h2 className="font-display text-lg font-bold text-navy">Generate Ad Contract</h2>
             <p className="text-xs text-gray-400 mt-0.5 truncate max-w-xs">{exp.title} · {exp.city}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
@@ -1540,7 +1540,7 @@ function GenerateModal({ exp, onClose, onGenerated }) {
                   className={`p-3 rounded-[9px] border-2 text-left transition-colors ${
                     form.tier === key ? 'border-blue-brand bg-blue-tint' : 'border-blue-brand/10 hover:border-blue-brand/30'
                   }`}>
-                  <div className="text-xs font-bold text-[#0D1B3E]">{cfg.label}</div>
+                  <div className="text-xs font-bold text-navy">{cfg.label}</div>
                   <div className="text-[11px] text-blue-brand font-semibold mt-0.5">{cfg.price}</div>
                   <div className="text-[10px] text-gray-400 mt-0.5">{cfg.days} days</div>
                 </button>
@@ -1549,7 +1549,7 @@ function GenerateModal({ exp, onClose, onGenerated }) {
           </div>
 
           {/* Tier summary */}
-          <div className="bg-blue-tint rounded-[9px] p-3 text-xs text-[#0D1B3E]">
+          <div className="bg-blue-tint rounded-[9px] p-3 text-xs text-navy">
             <span className="font-semibold">{tier?.label}:</span>{' '}
             {form.tier === 'starter'  && 'Sponsored badge + priority listing in category — 30-day campaign'}
             {form.tier === 'featured' && 'Homepage spotlight + category #1 pin — 60-day campaign'}
@@ -1728,7 +1728,7 @@ function AdContractsTab() {
                     const latestStatus = expContracts[0]?.status
                     return (
                       <tr key={exp.id} className="border-b border-blue-brand/5 hover:bg-blue-tint/30 transition-colors">
-                        <td className="py-3 pr-4 font-medium text-[#0D1B3E] max-w-[200px]">
+                        <td className="py-3 pr-4 font-medium text-navy max-w-[200px]">
                           <div className="truncate">{exp.title}</div>
                           <div className="text-xs text-gray-400">{exp.city}</div>
                         </td>
@@ -1808,7 +1808,7 @@ function AdContractsTab() {
                     const tier = TIER_CONFIG[c.contract_tier]
                     return (
                       <tr key={c.id} className="border-b border-blue-brand/5 hover:bg-blue-tint/30 transition-colors">
-                        <td className="py-3 pr-4 font-medium text-[#0D1B3E]">
+                        <td className="py-3 pr-4 font-medium text-navy">
                           <div className="max-w-[180px] truncate">{c.business_name}</div>
                           <div className="text-xs text-gray-400">{c.experiences?.city || '—'}</div>
                         </td>
@@ -1817,7 +1817,7 @@ function AdContractsTab() {
                             {tier?.label ?? c.contract_tier}
                           </span>
                         </td>
-                        <td className="py-3 pr-4 font-semibold text-[#0D1B3E]">{fmt$(c.monthly_value)}/mo</td>
+                        <td className="py-3 pr-4 font-semibold text-navy">{fmt$(c.monthly_value)}/mo</td>
                         <td className="py-3 pr-4 text-xs text-gray-500 max-w-[160px]">
                           <div className="truncate">{c.contact_name || '—'}</div>
                           <div className="truncate text-gray-400">{c.contact_email}</div>
@@ -1902,7 +1902,7 @@ export default function AdminPage() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#0D1B3E]">Admin Dashboard</h1>
+          <h1 className="font-display text-3xl font-bold text-navy">Admin Dashboard</h1>
           <p className="text-gray-400 text-sm mt-1">
             Signed in as <span className="font-semibold text-blue-brand">{profile.email}</span>
           </p>

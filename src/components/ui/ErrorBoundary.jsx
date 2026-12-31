@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
         >
           <div className="max-w-md">
             <div className="text-5xl mb-5">🌊</div>
-            <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-3">
+            <h1 className="font-display font-black text-2xl text-navy mb-3">
               Something went wrong
             </h1>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">

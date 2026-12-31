@@ -31,7 +31,7 @@ export default function WeatherWidget({
           width={24} height={24}
           className={theme === 'dark' ? 'opacity-80' : ''}
         />
-        <span className={`font-bold text-sm ${theme === 'dark' ? 'text-white' : 'text-[#0D1B3E]'}`}>
+        <span className={`font-bold text-sm ${theme === 'dark' ? 'text-white' : 'text-navy'}`}>
           {today.tempHigh}°
         </span>
         <span className={`text-xs capitalize ${theme === 'dark' ? 'text-white/50' : 'text-gray-400'}`}>
@@ -70,7 +70,7 @@ export default function WeatherWidget({
           width={28} height={28}
         />
         <div>
-          <div className={`text-xs font-bold leading-none ${theme === 'dark' ? 'text-white' : 'text-[#0D1B3E]'}`}>
+          <div className={`text-xs font-bold leading-none ${theme === 'dark' ? 'text-white' : 'text-navy'}`}>
             {day.tempHigh}° / {day.tempLow}°
           </div>
           <div className={`text-[10px] capitalize mt-0.5 ${theme === 'dark' ? 'text-white/40' : 'text-gray-400'}`}>
@@ -114,7 +114,7 @@ export default function WeatherWidget({
                   Rain
                 </span>
               )}
-              <span className={`text-xs font-bold ${theme === 'dark' ? 'text-white' : 'text-[#0D1B3E]'}`}>
+              <span className={`text-xs font-bold ${theme === 'dark' ? 'text-white' : 'text-navy'}`}>
                 {day.tempHigh}°
               </span>
               <span className={`text-[10px] ${theme === 'dark' ? 'text-white/30' : 'text-gray-300'}`}>

@@ -72,10 +72,10 @@ export default function ListExperiencePage() {
       </Helmet>
       <div className="max-w-lg mx-auto px-6 py-20 text-center">
         <div className="text-5xl mb-4">🎉</div>
-        <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-3">You're on the list</h1>
+        <h1 className="font-display font-black text-2xl text-navy mb-3">You're on the list</h1>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           We'll review your submission within 48 hours and reach out to{' '}
-          <strong className="text-[#0D1B3E]">{form.operator_email}</strong> to confirm.
+          <strong className="text-navy">{form.operator_email}</strong> to confirm.
         </p>
         <button
           onClick={() => { setForm(EMPTY); setStatus('idle') }}
@@ -102,17 +102,17 @@ export default function ListExperiencePage() {
             <div className="inline-block bg-gold-brand text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
               Kansas City
             </div>
-            <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">
+            <h1 className="font-display font-black text-3xl text-navy mb-3 leading-tight">
               List your experience on Vtopia
             </h1>
             <p className="text-gray-500 text-sm leading-relaxed max-w-lg">
               Vtopia is the AI travel guide for Kansas City, helping visitors and locals find
               and book things to do. Listings are{' '}
-              <strong className="text-[#0D1B3E]">free to submit</strong>.
+              <strong className="text-navy">free to submit</strong>.
             </p>
             <div className="flex flex-wrap gap-3 mt-5">
               {['✓ Free to list', '✓ Reviewed within 48 hrs', '✓ Cancel anytime'].map(t => (
-                <span key={t} className="text-xs text-[#0D1B3E] bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-full font-medium">{t}</span>
+                <span key={t} className="text-xs text-navy bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-full font-medium">{t}</span>
               ))}
             </div>
           </div>
@@ -121,7 +121,7 @@ export default function ListExperiencePage() {
 
             {/* Operator info */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Your contact info</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Your contact info</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Your name *</label>
@@ -155,7 +155,7 @@ export default function ListExperiencePage() {
 
             {/* Experience details */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Experience details</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Experience details</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Experience title *</label>
@@ -241,7 +241,7 @@ export default function ListExperiencePage() {
 
             {/* Links */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Links</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Links</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Your website</label>

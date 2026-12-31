@@ -56,7 +56,7 @@ export default function LocalClock({
     return (
       <div className={`flex items-center gap-2 text-sm ${theme === 'light' ? 'text-gray-500' : 'text-white/60'}`}>
         <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse flex-shrink-0" />
-        <span className={`font-semibold ${theme === 'light' ? 'text-[#0D1B3E]' : 'text-white'}`}>{label}</span>
+        <span className={`font-semibold ${theme === 'light' ? 'text-navy' : 'text-white'}`}>{label}</span>
         <span>{time} {tzAbbr}</span>
       </div>
     )
@@ -71,7 +71,7 @@ export default function LocalClock({
           theme === 'dark' ? 'text-white/40' : 'text-gray-400'
         }`}>{label} Local Time</span>
       </div>
-      <div className={`font-bold text-xl leading-none ${theme === 'dark' ? 'text-white' : 'text-[#0D1B3E]'}`}>
+      <div className={`font-bold text-xl leading-none ${theme === 'dark' ? 'text-white' : 'text-navy'}`}>
         {time}{' '}
         <span className={`text-sm font-normal ${theme === 'dark' ? 'text-white/40' : 'text-gray-400'}`}>
           {tzAbbr}

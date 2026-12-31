@@ -174,7 +174,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
                   {initials}
                 </div>
                 <div className="pt-10">
-                  <div className="font-display font-black text-xl text-[#0D1B3E]">{profile?.first_name} {profile?.last_name}</div>
+                  <div className="font-display font-black text-xl text-navy">{profile?.first_name} {profile?.last_name}</div>
                   <div className="text-xs text-gray-400">{user?.email}</div>
                 </div>
               </div>
@@ -233,7 +233,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
         {tab === 'wishlist' && (
           <div className="bg-white rounded-card border border-blue-brand/10 p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E]">My Saved Experiences</h2>
+              <h2 className="font-display font-bold text-lg text-navy">My Saved Experiences</h2>
               <button onClick={() => navigate('/browse')} className="text-sm font-semibold text-blue-brand hover:underline">Browse more →</button>
             </div>
             {wlLoading ? (
@@ -245,7 +245,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
             ) : (
               <div className="text-center py-12">
                 <div className="text-4xl mb-3">♡</div>
-                <div className="font-display font-bold text-lg text-[#0D1B3E] mb-2">Nothing saved yet</div>
+                <div className="font-display font-bold text-lg text-navy mb-2">Nothing saved yet</div>
                 <p className="text-gray-400 text-sm mb-5">Browse experiences and tap the heart to save them here.</p>
                 <button onClick={() => navigate('/browse')} className="btn-primary text-sm">Browse Experiences</button>
               </div>
@@ -260,7 +260,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
             {/* ── Group Trip Plans ── */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Trip Plans</h2>
+                <h2 className="font-display font-bold text-lg text-navy">Trip Plans</h2>
                 <Link to="/trips" className="text-sm font-semibold text-blue-brand hover:underline">
                   View all →
                 </Link>
@@ -282,7 +282,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
                         {t.trip_type === 'group' ? '👥' : '🧳'}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-sm text-[#0D1B3E] truncate group-hover:text-blue-brand">{t.title}</div>
+                        <div className="font-semibold text-sm text-navy truncate group-hover:text-blue-brand">{t.title}</div>
                         <div className="text-xs text-gray-400">
                           📍 {t.destination}
                           {t.start_date && ` · ${new Date(t.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`}
@@ -313,7 +313,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
 
             {/* ── Booking History ── */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-5">Booking History</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-5">Booking History</h2>
               {bkLoading ? (
                 <div className="space-y-3">{[1,2].map(i => <div key={i} className="h-16 bg-blue-tint rounded-card animate-pulse"/>)}</div>
               ) : bookings.length > 0 ? (
@@ -326,7 +326,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
                         <div className="flex items-center gap-3">
                           <div className="text-2xl">{b.experiences?.image_emoji || '🌍'}</div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-sm text-[#0D1B3E] truncate">{b.experiences?.title || 'Listing no longer available'}</div>
+                            <div className="font-semibold text-sm text-navy truncate">{b.experiences?.title || 'Listing no longer available'}</div>
                             <div className="text-xs text-gray-400">{b.experiences?.city ? `${b.experiences.city} · ` : ''}{new Date(b.booking_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
                           </div>
                           <div className="text-right flex-shrink-0">
@@ -391,7 +391,7 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
         {tab === 'preferences' && (
           <div className="bg-white rounded-card border border-blue-brand/10 p-6">
             <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Travel Preferences</h2>
+              <h2 className="font-display font-bold text-lg text-navy">Travel Preferences</h2>
               <button type="button" onClick={() => navigate('/interests')} className="text-sm font-semibold text-blue-brand hover:underline">
                 ✎ Update interests
               </button>
@@ -453,12 +453,12 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
               ]},
             ].map(section => (
               <div key={section.title} className="bg-white rounded-card border border-blue-brand/10 p-6">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">{section.title}</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-4">{section.title}</h2>
                 <div className="flex flex-col divide-y divide-blue-brand/8">
                   {section.rows.map(row => (
                     <div key={row.name} className="flex items-center justify-between py-3.5 gap-4">
                       <div>
-                        <div className="font-semibold text-sm text-[#0D1B3E]">{row.name}</div>
+                        <div className="font-semibold text-sm text-navy">{row.name}</div>
                         <div className="text-xs text-gray-400 mt-0.5">{row.desc}</div>
                       </div>
                       <label className="relative inline-block w-10 h-5 flex-shrink-0 cursor-pointer">
@@ -478,18 +478,18 @@ export default function ProfilePage({ tab: defaultTab = 'wishlist' }) {
             ))}
 
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Account</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Account</h2>
               <div className="divide-y divide-blue-brand/8">
                 <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-[#0D1B3E]">Email</div><div className="text-xs text-gray-400">{user?.email}</div></div>
+                  <div><div className="font-semibold text-sm text-navy">Email</div><div className="text-xs text-gray-400">{user?.email}</div></div>
                   <button className="btn-outline text-xs px-3 py-1.5">Change</button>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-[#0D1B3E]">Password</div><div className="text-xs text-gray-400">Last changed recently</div></div>
+                  <div><div className="font-semibold text-sm text-navy">Password</div><div className="text-xs text-gray-400">Last changed recently</div></div>
                   <button className="btn-outline text-xs px-3 py-1.5">Reset</button>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <div><div className="font-semibold text-sm text-[#0D1B3E]">Subscription</div><div className="text-xs text-gray-400">Free plan</div></div>
+                  <div><div className="font-semibold text-sm text-navy">Subscription</div><div className="text-xs text-gray-400">Free plan</div></div>
                   <button className="btn-primary text-xs px-3 py-1.5">Upgrade ★</button>
                 </div>
               </div>

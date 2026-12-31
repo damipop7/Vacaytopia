@@ -147,7 +147,7 @@ export default function ExperienceConcierge({ exp }) {
                   className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
                     m.role === 'user'
                       ? 'bg-blue-brand text-white rounded-br-sm'
-                      : 'bg-gray-50 text-[#0D1B3E] border border-blue-brand/8 rounded-bl-sm'
+                      : 'bg-gray-50 text-navy border border-blue-brand/8 rounded-bl-sm'
                   }`}
                 >
                   {m.content}

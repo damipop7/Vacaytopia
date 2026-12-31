@@ -115,7 +115,7 @@ export default function OnboardingQuiz({ onComplete }) {
 
         {/* Content */}
         <div className="p-5">
-          <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">{currentStep.q}</h2>
+          <h2 className="font-display font-bold text-lg text-navy mb-4">{currentStep.q}</h2>
           <div className="flex flex-col gap-2">
             {currentStep.options.map(opt => (
               <button
@@ -123,7 +123,7 @@ export default function OnboardingQuiz({ onComplete }) {
                 onClick={() => choose(currentStep.id, opt.id)}
                 className="text-left px-4 py-3 rounded-[12px] border border-blue-brand/15 hover:border-blue-brand hover:bg-blue-tint transition-all group"
               >
-                <div className="font-semibold text-sm text-[#0D1B3E] group-hover:text-blue-brand">{opt.label}</div>
+                <div className="font-semibold text-sm text-navy group-hover:text-blue-brand">{opt.label}</div>
                 {opt.desc && <div className="text-xs text-gray-400 mt-0.5">{opt.desc}</div>}
               </button>
             ))}

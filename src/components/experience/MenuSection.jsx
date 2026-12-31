@@ -28,7 +28,7 @@ export default function MenuSection({ experienceId, title }) {
   return (
     <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4" data-testid="menu-section">
       <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-        <h2 className="font-display font-bold text-lg text-[#0D1B3E] flex items-center gap-2">
+        <h2 className="font-display font-bold text-lg text-navy flex items-center gap-2">
           <UtensilsCrossed size={18} aria-hidden="true" className="text-blue-brand" /> Menu
         </h2>
         {hasRange && (
@@ -67,10 +67,10 @@ export default function MenuSection({ experienceId, title }) {
                 {g.items.map((it, i) => (
                   <li key={`${it.name}-${i}`} className="py-2 flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0D1B3E]">{it.name}</div>
+                      <div className="text-sm font-semibold text-navy">{it.name}</div>
                       {it.description && <div className="text-xs text-gray-500 mt-0.5">{it.description}</div>}
                     </div>
-                    {it.price != null && <div className="text-sm font-semibold text-[#0D1B3E] whitespace-nowrap">{money(Number(it.price))}</div>}
+                    {it.price != null && <div className="text-sm font-semibold text-navy whitespace-nowrap">{money(Number(it.price))}</div>}
                   </li>
                 ))}
               </ul>

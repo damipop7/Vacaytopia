@@ -74,13 +74,13 @@ export default function TermsPage() {
 
       <Link to="/" className="text-blue-brand text-sm hover:underline mb-8 inline-block">← Back to Vtopia</Link>
 
-      <h1 className="font-display font-bold text-3xl text-[#0D1B3E] mb-2">Terms of Service</h1>
+      <h1 className="font-display font-bold text-3xl text-navy mb-2">Terms of Service</h1>
       <p className="text-gray-400 text-sm mb-8">Last updated: December 2026</p>
 
       <div className="space-y-8">
         {SECTIONS.map(s => (
           <div key={s.title}>
-            <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-2">{s.title}</h2>
+            <h2 className="font-display font-bold text-lg text-navy mb-2">{s.title}</h2>
             <p className="text-gray-600 text-sm leading-relaxed">{s.body}</p>
           </div>
         ))}

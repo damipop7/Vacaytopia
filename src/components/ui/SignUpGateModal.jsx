@@ -117,7 +117,7 @@ export default function SignUpGateModal() {
       <div className="relative w-full max-w-[460px] bg-white rounded-[20px] overflow-hidden shadow-2xl animate-[fadeInScale_0.25s_cubic-bezier(0.34,1.56,0.64,1)_both]">
 
         {/* ── Branded header ─────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-[#0D1B3E] via-[#034694] to-[#0D1B3E] px-8 pt-8 pb-10 text-white text-center relative overflow-hidden">
+        <div className="bg-gradient-to-br from-navy via-[#034694] to-navy px-8 pt-8 pb-10 text-white text-center relative overflow-hidden">
           {/* Decorative circles */}
           <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/5" />
           <div className="absolute -bottom-6 -left-6 w-24 h-24 rounded-full bg-gold-brand/10" />

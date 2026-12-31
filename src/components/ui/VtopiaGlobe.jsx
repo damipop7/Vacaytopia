@@ -192,7 +192,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center">
           {/* dark like the hero (bg-blue-tint showed as a white disc) */}
-          <div data-testid="globe-loading" className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-blue-brand/40 to-[#0D1B3E]/60 border border-white/10 animate-pulse flex items-center justify-center">
+          <div data-testid="globe-loading" className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-blue-brand/40 to-navy/60 border border-white/10 animate-pulse flex items-center justify-center">
             <div className="text-white/70 font-display font-black text-lg">Loading globe…</div>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function VtopiaGlobe({ onCitySelect, onCameraAltitudeChange, imme
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{activeCity.emoji}</span>
                 <div>
-                  <div className="font-display font-bold text-base text-[#0D1B3E] leading-tight">
+                  <div className="font-display font-bold text-base text-navy leading-tight">
                     {activeCity.name}
                   </div>
                   <div className="text-xs text-gray-400">{activeCity.experiences}+ experiences</div>

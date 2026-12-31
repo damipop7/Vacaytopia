@@ -14,6 +14,7 @@ import OnboardingQuiz from '../components/ui/OnboardingQuiz'
 import WhatVtopiaDoes from '../components/home/WhatVtopiaDoes'
 import { HERO_STATS } from '../components/home/features'
 import SignUpGateModal from '../components/ui/SignUpGateModal'
+import SectionHeading from '../components/ui/SectionHeading'
 import { Utensils, Trees, Moon, Trophy, Palette, Heart as WellnessIcon } from 'lucide-react'
 
 const VtopiaGlobe = lazy(() => import('../components/ui/VtopiaGlobe'))
@@ -112,12 +113,9 @@ export function EmailCapture() {
   }
 
   return (
-    <section className="bg-gradient-to-br from-blue-brand to-[#0D1B3E] py-16 px-6 text-center">
+    <section className="bg-gradient-to-br from-blue-brand to-navy py-16 px-6 text-center">
       <div className="max-w-xl mx-auto">
-        <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-3">Stay in the loop</div>
-        <h2 className="font-display text-2xl md:text-3xl font-bold text-white mb-3">
-          KC insider tips, local guides & new experiences — free
-        </h2>
+        <SectionHeading tone="dark" label="Stay in the loop" title="KC insider tips, local guides & new experiences — free" className="mb-3" />
         <p className="text-white/50 text-sm mb-8">
           Join locals and visitors already planning their Kansas City weekends with Vtopia.
         </p>
@@ -161,7 +159,7 @@ function GlobePlaceholder({ onRequest }) {
   return (
     <div
       data-testid="globe-placeholder"
-      className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-br from-blue-brand/40 to-[#0D1B3E]/60 border border-white/10 flex items-center justify-center"
+      className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-br from-blue-brand/40 to-navy/60 border border-white/10 flex items-center justify-center"
     >
       {onRequest ? (
         <button type="button" onClick={onRequest} className="text-sm font-semibold text-white/80 bg-white/10 hover:bg-white/20 border border-white/20 rounded-pill px-5 py-2">
@@ -208,7 +206,7 @@ export default function HomePage() {
 
       {/* ── HERO — Globe Section (globe zoom “immerses” layout — headline eases away) ── */}
       <section
-        className={`relative min-h-screen overflow-hidden bg-gradient-to-br from-[#0D1B3E] via-[#034694] to-[#0D1B3E] flex flex-col lg:flex-row items-center transition-[justify-content] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative min-h-screen overflow-hidden bg-gradient-to-br from-navy via-[#034694] to-navy flex flex-col lg:flex-row items-center transition-[justify-content] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           immersion > 0.22 ? 'lg:justify-center' : ''
         }`}
       >
@@ -372,10 +370,7 @@ export default function HomePage() {
 
       {/* ── CATEGORIES ── */}
       <section className="py-16 px-6 bg-blue-tint">
-        <div className="max-w-4xl mx-auto text-center mb-10">
-          <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">Browse by Interest</div>
-          <h2 className="font-display font-bold text-3xl text-[#0D1B3E]">What lights you up?</h2>
-        </div>
+        <SectionHeading label="Browse by interest" title="What lights you up?" className="mb-10" />
         <div className="max-w-4xl mx-auto grid grid-cols-3 md:grid-cols-6 gap-3">
           {CATS.map(cat => {
             const CatIcon = cat.Icon
@@ -400,14 +395,11 @@ export default function HomePage() {
       <section id="featured" className="py-16 px-6 bg-white">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
-            <div>
-              <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-1">
-                {selectedCity ? `Top picks in ${selectedCity.name}` : 'Trending Now'}
-              </div>
-              <h2 className="font-display font-bold text-3xl text-[#0D1B3E]">
-                {selectedCity ? `Experiences in ${selectedCity.name}` : 'Top experiences this week'}
-              </h2>
-            </div>
+            <SectionHeading
+              align="left"
+              label={selectedCity ? `Top picks in ${selectedCity.name}` : 'Trending now'}
+              title={selectedCity ? `Experiences in ${selectedCity.name}` : 'Top experiences this week'}
+            />
             <button className="btn-outline text-sm" onClick={() => navigate(selectedCity ? `/browse/${selectedCity.id}` : '/browse')}>
               Browse all →
             </button>
@@ -435,10 +427,7 @@ export default function HomePage() {
 
       {/* ── HOW IT WORKS ── */}
       <section className="py-16 px-6 bg-blue-tint text-center">
-        <div className="max-w-3xl mx-auto mb-10">
-          <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">The Process</div>
-          <h2 className="font-display font-bold text-3xl text-[#0D1B3E]">Effortlessly simple.</h2>
-        </div>
+        <SectionHeading label="How it works" title="Effortlessly simple." className="mb-10" />
         <div className="max-w-3xl mx-auto grid md:grid-cols-3 gap-6">
           {[
             { n:'1', icon:'✨', t:'Tell us your vibe', d:'Take a 5-question quiz. Interests, budget, travel style. Under 60 seconds.' },
@@ -448,7 +437,7 @@ export default function HomePage() {
             <div key={s.n} className="card p-8 hover:-translate-y-1 transition-transform">
               <div className="w-12 h-12 rounded-full bg-blue-brand text-white font-display font-black text-xl flex items-center justify-center mx-auto mb-4">{s.n}</div>
               <div className="text-3xl mb-3">{s.icon}</div>
-              <h3 className="font-display font-bold text-lg text-[#0D1B3E] mb-2">{s.t}</h3>
+              <h3 className="font-display font-bold text-lg text-navy mb-2">{s.t}</h3>
               <p className="text-sm text-gray-500 leading-relaxed">{s.d}</p>
             </div>
           ))}
@@ -459,7 +448,7 @@ export default function HomePage() {
       <EmailCapture />
 
       {/* ── TRUST FOOTER STRIP ── */}
-      <section className="bg-[#0D1B3E] py-10 px-6">
+      <section className="bg-navy py-10 px-6">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <div className="flex items-baseline gap-2 flex-wrap mb-1">

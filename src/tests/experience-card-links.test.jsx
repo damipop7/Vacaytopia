@@ -36,7 +36,7 @@ describe('ExperienceCard', () => {
 
   it('"For You" badge lets clicks through too', () => {
     render(<MemoryRouter><ExperienceCard experience={{ ...exp, _score: 80 }} showForYou /></MemoryRouter>)
-    const badge = screen.getByText(/For You/)
+    const badge = screen.getByText(/For you/i)
     expect(badge.className).toContain('pointer-events-none')
   })
 })

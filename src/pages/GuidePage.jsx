@@ -24,7 +24,7 @@ export default function GuidePage() {
   if (isLoading) return <div className="min-h-screen flex items-center justify-center" style={{background:'var(--bg)'}}><div className="text-blue-brand font-display font-bold">Loading guide...</div></div>
   if (!guide) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="font-display font-bold text-xl text-[#0D1B3E]">Guide not found</h1>
+      <h1 className="font-display font-bold text-xl text-navy">Guide not found</h1>
       <p className="text-gray-500 text-sm">This guide may have left Vtopia, or the link is wrong.</p>
       <button onClick={() => navigate('/browse')} className="btn-primary">Back to Browse</button>
     </div>
@@ -48,7 +48,7 @@ export default function GuidePage() {
                 {guide.is_verified && <div className="absolute bottom-1 right-1 w-7 h-7 bg-[#10b981] rounded-full border-2 border-white flex items-center justify-center text-white text-xs font-bold">✓</div>}
               </div>
               <div className="pb-2">
-                <h1 className="font-display font-black text-2xl text-[#0D1B3E]">{guide.first_name} {guide.last_name}</h1>
+                <h1 className="font-display font-black text-2xl text-navy">{guide.first_name} {guide.last_name}</h1>
                 <div className="text-xs text-gray-400">Local Experience Guide · {guide.city}</div>
                 <div className="flex gap-2 mt-2 flex-wrap">
                   {guide.is_superhost && <span className="text-[10px] font-bold bg-[#fff8ee] text-[#854F0B] border border-gold-brand/30 px-2 py-0.5 rounded-full">⭐ Superhost</span>}
@@ -77,7 +77,7 @@ export default function GuidePage() {
           <div>
             {guide.bio && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-5">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">About {guide.first_name}</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-3">About {guide.first_name}</h2>
                 <p className="text-sm text-gray-500 leading-relaxed">{guide.bio}</p>
                 {guide.languages?.length > 0 && (
                   <div className="mt-4">
@@ -90,7 +90,7 @@ export default function GuidePage() {
 
             {guide.experiences?.length > 0 && (
               <div>
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Experiences by {guide.first_name}</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-4">Experiences by {guide.first_name}</h2>
                 <div className="grid grid-cols-2 gap-4">
                   {guide.experiences.map(exp => <ExperienceCard key={exp.id} experience={exp} />)}
                 </div>
@@ -100,12 +100,12 @@ export default function GuidePage() {
 
           <div className="sticky top-20">
             <div className="bg-white rounded-card border border-blue-brand/10 p-5">
-              <h3 className="font-display font-bold text-base text-[#0D1B3E] mb-4">Contact {guide.first_name}</h3>
+              <h3 className="font-display font-bold text-base text-navy mb-4">Contact {guide.first_name}</h3>
               <div className="flex flex-col gap-2 mb-4 text-xs">
                 {[['Response rate', `${guide.response_rate}%`],['Typical reply', 'Within 1 hour'],['Languages', guide.languages?.join(', ')]].map(([l,v]) => v && (
                   <div key={l} className="flex justify-between py-1.5 border-b border-blue-brand/6 last:border-0">
                     <span className="text-gray-400">{l}</span>
-                    <span className="font-semibold text-[#0D1B3E]">{v}</span>
+                    <span className="font-semibold text-navy">{v}</span>
                   </div>
                 ))}
               </div>
