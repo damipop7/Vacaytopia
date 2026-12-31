@@ -17,6 +17,7 @@ const AuthCallback     = lazy(() => import('./pages/AuthCallback'))
 const NotFoundPage     = lazy(() => import('./pages/NotFoundPage'))
 const PrivacyPage      = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage        = lazy(() => import('./pages/TermsPage'))
+const HelpPage         = lazy(() => import('./pages/HelpPage'))
 const InterestsPage    = lazy(() => import('./pages/InterestsPage'))
 const AdminPage        = lazy(() => import('./pages/AdminPage'))
 const AdminLinksPage   = lazy(() => import('./pages/AdminLinksPage'))
@@ -78,6 +79,7 @@ export default function App() {
                 <Route path="/guide/:id"      element={<GuidePage />} />
                 <Route path="/privacy"        element={<PrivacyPage />} />
                 <Route path="/terms"          element={<TermsPage />} />
+                <Route path="/help"           element={<HelpPage />} />
                 <Route path="/itinerary"         element={<ItineraryQuiz />} />
                 <Route path="/itinerary/results" element={<ItineraryResults />} />
                 <Route path="/itinerary/:id" element={<ItineraryView />} />
