@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import maplibregl from 'maplibre-gl'
 import { labelUserLocation } from '../../lib/mapA11y'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Play, Pause, Layers, Moon, Sun, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Play, Pause, Layers, Moon, Sun, Navigation, X, Plus, Check, MapPin, Route, ExternalLink, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import { matchesFilters, countActiveFilters, PRICE_LEVELS, RATING_OPTIONS, EMPTY_FILTERS } from '../../lib/experienceFilters'
+import { isOpenNow } from '../../lib/openingHours'
+import { filtersToParams, paramsToFilters, mergeFilterParams } from '../../lib/filterParams'
 import {
   KC_DISTRICTS, KC_OVERVIEW_CAMERA, GLOBE_HANDOFF_CAMERA, getDistrict, groupByDistrict, districtFor,
   districtCamera, fractionalIndex, interpolateCamera, easeInOutCubic,
@@ -88,12 +91,26 @@ const MAP_CATEGORIES = [
 ]
 
 export default function CityExplorer3D({ experiences: allExperiences, introFromGlobe = false }) {
-  // Category filter: the map's pins, district lists and nearby picks all follow it
-  const [category, setCategory] = useState('all')
+  // Filters (category, price, rating, open now): the map's pins, district lists and
+  // nearby picks all follow them. They're in the URL too, like Browse, so a filtered
+  // map can be shared or refreshed.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [fromUrl] = useState(() => paramsToFilters(searchParams))
+  const [category, setCategory] = useState(fromUrl?.category ?? 'all')
+  const [filters, setFilters] = useState(fromUrl?.filters ?? EMPTY_FILTERS)
+  const [openNow, setOpenNow] = useState(fromUrl?.openNow ?? false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const activeFilterCount = countActiveFilters(filters) + (openNow ? 1 : 0)
   const experiences = useMemo(
-    () => (category === 'all' ? allExperiences : allExperiences.filter(e => e.category === category)),
-    [allExperiences, category],
+    () => allExperiences.filter(e => (category === 'all' || e.category === category)
+      && matchesFilters(e, filters) && (!openNow || isOpenNow(e.hours) === true)),
+    [allExperiences, category, filters, openNow],
   )
+  useEffect(() => {
+    const next = mergeFilterParams(searchParams, filtersToParams({ category, filters, openNow }))
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true })
+  }, [category, filters, openNow, searchParams, setSearchParams])
+  const togglePrice = v => setFilters(f => ({ ...f, prices: f.prices.includes(v) ? f.prices.filter(p => p !== v) : [...f.prices, v] }))
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const carouselRef = useRef(null)
@@ -405,11 +422,46 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
           className="explore-chip appearance-none pr-3 cursor-pointer" data-active={category !== 'all' || undefined}>
           {MAP_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
+        <button type="button" onClick={() => setFiltersOpen(o => !o)} className="explore-chip"
+          aria-expanded={filtersOpen} aria-controls="map-filters" data-active={activeFilterCount > 0 || undefined}>
+          <SlidersHorizontal size={14} aria-hidden="true" /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </button>
         <button type="button" onClick={() => setDark(d => !d)} className="explore-chip" aria-pressed={dark}
           aria-label="Dark map" title={dark ? 'Switch to light map' : 'Switch to dark map'}>
           {dark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />} {dark ? 'Dark' : 'Light'}
         </button>
       </div>
+
+      {filtersOpen && (
+        <div id="map-filters" role="group" aria-label="Map filters"
+          className="absolute top-14 left-3 z-20 w-[min(20rem,calc(100%-1.5rem))] rounded-card bg-white/95 backdrop-blur border border-blue-brand/15 shadow-lg p-4 text-navy">
+          <div className="text-sm font-semibold mb-2">Price</div>
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {PRICE_LEVELS.map(p => (
+              <button key={p.value} type="button" aria-pressed={filters.prices.includes(p.value)} onClick={() => togglePrice(p.value)}
+                className="explore-chip" data-active={filters.prices.includes(p.value) || undefined}>{p.label}</button>
+            ))}
+          </div>
+          <div className="text-sm font-semibold mb-2">Rating</div>
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {RATING_OPTIONS.map(r => (
+              <button key={r.value} type="button" aria-pressed={filters.minRating === r.value} onClick={() => setFilters(f => ({ ...f, minRating: r.value }))}
+                className="explore-chip" data-active={filters.minRating === r.value || undefined}>{r.label}</button>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 text-sm font-semibold mb-4 cursor-pointer">
+            <input type="checkbox" checked={openNow} onChange={e => setOpenNow(e.target.checked)} className="accent-blue-brand" />
+            Open now
+          </label>
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-gray-500" aria-live="polite">{experiences.length} place{experiences.length === 1 ? '' : 's'}</span>
+            {activeFilterCount > 0 && (
+              <button type="button" className="font-semibold text-blue-brand hover:underline"
+                onClick={() => { setFilters(EMPTY_FILTERS); setOpenNow(false) }}>Clear filters</button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Info panel: right column on desktop, bottom sheet on mobile */}
       {(district || selected || route.stops.length > 0) && (

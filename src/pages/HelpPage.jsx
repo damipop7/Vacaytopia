@@ -32,7 +32,7 @@ const HELP_SECTIONS = [
       },
       {
         q: 'How do sorting and filters work?',
-        a: 'On Browse you can filter by price level, rating, neighborhood, vibe and "open now", and sort by recommended, top rated, most reviewed, price, distance or name. Places with an unknown price or rating always sort last.',
+        a: 'On Browse you can filter by price level, rating, neighborhood, vibe and "open now", and sort by recommended, top rated, most reviewed, price, distance or name. Places with an unknown price or rating always sort last. Your filters are part of the page address, so you can share or bookmark a search; the words you type are not. The 3D map has the same price, rating and open-now filters.',
         link: { to: '/browse', label: 'Go to Browse' },
       },
       {

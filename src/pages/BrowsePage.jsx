@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, Link, Navigate, useNavigationType } from 'react-router-dom'
+import { useParams, Link, Navigate, useNavigationType, useSearchParams } from 'react-router-dom'
+import { filtersToParams, paramsToFilters, mergeFilterParams } from '../lib/filterParams'
 import { Helmet } from 'react-helmet-async'
 import { useRecommendations } from '../hooks/useRecommendations'
 import { useLatestQuiz } from '../hooks/useQuiz'
@@ -55,14 +56,20 @@ export default function BrowsePage() {
 
   // All hooks must be called before any early return (Rules of Hooks)
   // Coming back from a listing: start from the search the visitor left (this tab only)
-  const [saved] = useState(() => loadBrowseState())
   const cameBack = useNavigationType() === 'POP' // browser/app Back, not a fresh menu click
-  const [category, setCategory] = useState(saved?.category ?? 'all')
-  const [budget,   setBudget]   = useState(saved?.budget ?? 500)
-  const [sortPick, setSort]     = useState(saved?.sort ?? 'Recommended')
+  // Filters also live in the URL (shareable, survives refresh). A link with filters
+  // (shared, or Home's category buttons) starts clean from them; Back and the menu
+  // start from what this tab remembered. The typed/AI search text is never in the URL.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [urlState] = useState(() => paramsToFilters(searchParams))
+  const [saved] = useState(() => (urlState && !cameBack ? null : loadBrowseState()))
+  const init = { ...saved, ...urlState } // the URL wins for the filter fields
+  const [category, setCategory] = useState(init.category ?? 'all')
+  const [budget,   setBudget]   = useState(init.budget ?? 500)
+  const [sortPick, setSort]     = useState(init.sort ?? 'Recommended')
   const [search,   setSearch]   = useState(saved?.search ?? '')
-  const [openNow,       setOpenNow]       = useState(saved?.openNow ?? false)
-  const [filters,       setFilters]       = useState(saved?.filters ?? EMPTY_FILTERS) // price, rating, neighborhood, vibes
+  const [openNow,       setOpenNow]       = useState(init.openNow ?? false)
+  const [filters,       setFilters]       = useState(init.filters ?? EMPTY_FILTERS) // price, rating, neighborhood, vibes
   const [mobileFilters, setMobileFilters] = useState(false)
   const [radius,        setRadius]        = useState(null)  // miles, null = any
   const pillBarRef  = useRef(null)
@@ -72,7 +79,13 @@ export default function BrowsePage() {
   const nearMeActive = nearStatus === 'granted'
   // "Nearest" only means something while Near Me is on (it isn't restored on Back)
   const sort = sortPick === 'Nearest' && !nearMeActive ? 'Recommended' : sortPick
-  const [goodForToday, setGoodForToday] = useState(saved?.goodForToday ?? false)
+  const [goodForToday, setGoodForToday] = useState(init.goodForToday ?? false)
+
+  // Keep the address bar in step with the filters (replace: no extra Back steps)
+  useEffect(() => {
+    const next = mergeFilterParams(searchParams, filtersToParams({ category, sort: sortPick, filters, openNow, goodForToday, budget }))
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true })
+  }, [category, sortPick, filters, openNow, goodForToday, budget, searchParams, setSearchParams])
 
   // "Show more" paging; starts over whenever a filter, sort or search changes
   const filterKey = [category, budget, sort, search, openNow, goodForToday, nearMeActive, radius, JSON.stringify(filters)].join('|')

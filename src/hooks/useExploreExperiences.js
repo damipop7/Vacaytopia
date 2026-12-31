@@ -1,21 +1,25 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { HOME_CITY } from '../lib/cityConfig'
+import { fetchAllPages } from './useRecommendations'
 
-const EXPLORE_COLUMNS = 'id,title,category,lat,lng,image_url,google_place_id,vibe_tags,vibe_summary,google_rating,google_review_count,rating,price_tier'
+// Price fields (type, tags, Google level, price, menu range) and hours are here
+// for the map's price and "open now" filters (priceInfo / isOpenNow).
+export const EXPLORE_COLUMNS = 'id,title,category,lat,lng,image_url,google_place_id,vibe_tags,vibe_summary,google_rating,google_review_count,rating,price_tier,'
+  + 'experience_type,tags,google_price_level,price_per_person,hours,experience_menus(price_min,price_max)'
 
 /** Every active KC listing that has coordinates — only the columns the 3D map needs. */
+// Paged: PostgREST returns at most 1,000 rows per request, and KC has more
+// listings than that (a single .range(0, 2999) silently stopped at 1,000).
 export async function fetchExploreExperiences(client = supabase) {
-  const { data, error } = await client
+  return fetchAllPages(() => client
     .from('experiences')
     .select(EXPLORE_COLUMNS)
     .eq('is_active', true)
     .eq('city', HOME_CITY)
     .not('lat', 'is', null)
     .not('lng', 'is', null)
-    .range(0, 2999)
-  if (error) throw error
-  return data ?? []
+    .order('id'))
 }
 
 export const EXPLORE_QUERY_KEY = ['explore-experiences']
