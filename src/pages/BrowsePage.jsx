@@ -17,6 +17,7 @@ import { distanceMi } from '../lib/geo'
 import { loadBrowseState, saveBrowseState } from '../lib/browseSession'
 import {
   SORT_OPTIONS, EMPTY_FILTERS, matchesFilters, sortExperiences, vibeOptions, countActiveFilters,
+  personalizedPicks,
 } from '../lib/experienceFilters'
 import FilterPanel from '../components/ui/FilterPanel'
 import { Clock, SlidersHorizontal, X, Navigation, Box, Sparkles } from 'lucide-react'
@@ -58,7 +59,7 @@ export default function BrowsePage() {
   const cameBack = useNavigationType() === 'POP' // browser/app Back, not a fresh menu click
   const [category, setCategory] = useState(saved?.category ?? 'all')
   const [budget,   setBudget]   = useState(saved?.budget ?? 500)
-  const [sort,     setSort]     = useState(saved?.sort ?? 'Recommended')
+  const [sortPick, setSort]     = useState(saved?.sort ?? 'Recommended')
   const [search,   setSearch]   = useState(saved?.search ?? '')
   const [openNow,       setOpenNow]       = useState(saved?.openNow ?? false)
   const [filters,       setFilters]       = useState(saved?.filters ?? EMPTY_FILTERS) // price, rating, neighborhood, vibes
@@ -69,6 +70,8 @@ export default function BrowsePage() {
 
   const { status: nearStatus, coords: nearCoords, request: requestNear, clear: clearNear } = useNearMe()
   const nearMeActive = nearStatus === 'granted'
+  // "Nearest" only means something while Near Me is on (it isn't restored on Back)
+  const sort = sortPick === 'Nearest' && !nearMeActive ? 'Recommended' : sortPick
   const [goodForToday, setGoodForToday] = useState(saved?.goodForToday ?? false)
 
   // "Show more" paging; starts over whenever a filter, sort or search changes
@@ -90,6 +93,7 @@ export default function BrowsePage() {
     if (nearMeActive) {
       clearNear()
       setRadius(null)
+      setSort(s => (s === 'Nearest' ? 'Recommended' : s))
     } else {
       requestNear()
     }
@@ -222,13 +226,10 @@ export default function BrowsePage() {
   const vibeChoices = vibeOptions(source)
   const activeFilterCount = countActiveFilters(filters)
 
-  // IDs shown in "Personalized for you" — excluded from main grid to avoid duplicates
-  let personalizedIds = new Set()
-  if (user && quizData?.interests?.length && !isLoading && !nl.active) {
-    const catMap = { food: 'Food & Drink', outdoors: 'Outdoors', nightlife: 'Nightlife', sports: 'Sports', arts: 'Arts & Culture', wellness: 'Wellness' }
-    const interestCats = new Set(quizData.interests.map(i => catMap[i]).filter(Boolean))
-    experiences.filter(e => interestCats.has(e.category)).slice(0, 6).forEach(e => personalizedIds.add(e.id))
-  }
+  // "Personalized for you": picked from the filtered list, so they obey every filter;
+  // the main grid skips them to avoid duplicates
+  const picks = user && !isLoading && !nl.active ? personalizedPicks(filtered, quizData?.interests) : []
+  const personalizedIds = new Set(picks.map(e => e.id))
 
   const gridItems = filtered.filter(e => !personalizedIds.has(e.id))
 
@@ -312,7 +313,7 @@ export default function BrowsePage() {
               <div className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-2">Category</div>
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map(c => (
-                  <button key={c.value} onClick={() => { setCategory(c.value); setMobileFilters(false) }}
+                  <button key={c.value} onClick={() => setCategory(c.value)}
                     className={`min-h-[44px] px-4 py-2 rounded-[9px] text-sm font-medium transition-all ${
                       category === c.value ? 'bg-blue-brand text-white' : 'border border-blue-brand/15 text-gray-500'
                     }`}>
@@ -596,12 +597,8 @@ export default function BrowsePage() {
         )}
 
         {/* Personalized for you — shown when user has saved interests */}
-        {user && quizData?.interests?.length > 0 && !isLoading && !nl.active && experiences.length > 0 && (() => {
+        {picks.length > 0 && (() => {
           const interestLabelMap = Object.fromEntries(QUIZ_INTERESTS.map(i => [i.id, { label: i.label, emoji: i.emoji }]))
-          const categoryMap = { food: 'Food & Drink', outdoors: 'Outdoors', nightlife: 'Nightlife', sports: 'Sports', arts: 'Arts & Culture', wellness: 'Wellness' }
-          const interestCategories = new Set(quizData.interests.map(i => categoryMap[i]).filter(Boolean))
-          const picks = experiences.filter(e => interestCategories.has(e.category)).slice(0, 6)
-          if (!picks.length) return null
           return (
             <CollapsibleSection
               title="Personalized for you"

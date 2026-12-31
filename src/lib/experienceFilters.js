@@ -117,3 +117,19 @@ export function sanitizeFilters(raw) {
     vibes: Array.isArray(r.vibes) ? [...new Set(r.vibes.filter(isVibeTag))].slice(0, 8) : [],
   }
 }
+
+// Interests (from the questionnaire) → listing category
+export const INTEREST_CATEGORY = {
+  food: 'Food & Drink', outdoors: 'Outdoors', nightlife: 'Nightlife',
+  sports: 'Sports', arts: 'Arts & Culture', wellness: 'Wellness',
+}
+
+/**
+ * "Personalized for you" picks. Pass the list *after* the page's filters and sort,
+ * so every pick obeys the active filters (and the main grid can safely skip them).
+ */
+export function personalizedPicks(list, interests, max = 6) {
+  if (!interests?.length) return []
+  const cats = new Set(interests.map(i => INTEREST_CATEGORY[i]).filter(Boolean))
+  return list.filter(e => cats.has(e.category)).slice(0, max)
+}

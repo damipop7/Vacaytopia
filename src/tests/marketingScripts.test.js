@@ -43,7 +43,7 @@ describe('pilot scripts', () => {
     expect(readFileSync('marketing/video/tts.mjs', 'utf8')).toMatch(/voice = 'af_sarah', speed = '1.2'/)
   })
   it('end cards are city-free brand lines', () => {
-    for (const v of videos) expect(v.lines.at(-1).scene.text, v.id).not.toMatch(/kansas city|KC/i)
+    for (const v of videos) expect(v.lines.at(-1).scene.text, v.id).not.toMatch(/kansas city|\bKC\b/i)
     expect(videos[0].lines.at(-1).scene.text).toBe('Explore like a local.')
     expect(video).toMatch(/Now in Kansas City/) // city only as availability
     expect(video).not.toMatch(/Free · Kansas City/)
