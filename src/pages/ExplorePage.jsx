@@ -37,7 +37,7 @@ export default function ExplorePage() {
         <h1 className="sr-only">Explore Kansas City in 3D</h1>
         {!webgl ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-6">
-            <div className="font-display font-bold text-xl text-[#0D1B3E] mb-2">3D maps aren’t supported on this device</div>
+            <div className="font-display font-bold text-xl text-navy mb-2">3D maps aren’t supported on this device</div>
             <p className="text-gray-500 text-sm mb-5">Your browser doesn’t support WebGL. The regular map shows every spot.</p>
             <Link to="/browse" className="btn-primary text-sm">Open the map on Browse</Link>
           </div>

@@ -303,7 +303,7 @@ export default function BrowsePage() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileFilters(false)} />
           <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Filters</h2>
+              <h2 className="font-display font-bold text-lg text-navy">Filters</h2>
               <button onClick={() => setMobileFilters(false)} aria-label="Close filters" className="w-8 h-8 flex items-center justify-center rounded-full border border-blue-brand/15 text-gray-400 hover:text-blue-brand">
                 <X size={16} aria-hidden="true" />
               </button>
@@ -407,7 +407,7 @@ export default function BrowsePage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
           <div>
-            <h1 className="font-display font-bold text-xl text-[#0D1B3E]">
+            <h1 className="font-display font-bold text-xl text-navy">
               Experiences in {cityName}
             </h1>
             <p className="text-sm text-gray-400 mt-0.5">
@@ -539,7 +539,7 @@ export default function BrowsePage() {
               <span className="text-sm text-red-600">Search failed. Try again or browse below.</span>
             ) : (
               <>
-                <span className="text-sm font-semibold text-[#0D1B3E]">
+                <span className="text-sm font-semibold text-navy">
                   {nl.filters?.summary || `Results for “${nl.query}”`}
                 </span>
                 {describeNlFilters(nl.filters).map(chip => (
@@ -682,7 +682,7 @@ export default function BrowsePage() {
         {!isLoading && filtered.length === 0 && !error && (
           <div className="text-center py-20">
             <div className="text-5xl mb-4">{nearMeActive ? '📍' : '🗺️'}</div>
-            <div className="font-display font-bold text-xl text-[#0D1B3E] mb-2">
+            <div className="font-display font-bold text-xl text-navy mb-2">
               {nearMeActive ? 'No experiences found nearby' : 'No experiences found'}
             </div>
             <div className="text-gray-400 text-sm mb-6">

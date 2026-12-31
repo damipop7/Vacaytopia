@@ -124,10 +124,10 @@ export default function BecomeAGuidePage() {
       <Helmet><title>Application received | Vtopia</title></Helmet>
       <div className="max-w-lg mx-auto px-6 py-20 text-center">
         <div className="text-5xl mb-4">🎉</div>
-        <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-3">Application received!</h1>
+        <h1 className="font-display font-black text-2xl text-navy mb-3">Application received!</h1>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           We'll review your application within 3–5 business days and reach out to{' '}
-          <strong className="text-[#0D1B3E]">{form.email}</strong> with next steps.
+          <strong className="text-navy">{form.email}</strong> with next steps.
           Guide spots are limited — we prioritize local KC experts.
         </p>
         <button
@@ -157,7 +157,7 @@ export default function BecomeAGuidePage() {
             <div className="inline-block bg-gold-brand text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
               Kansas City local guides
             </div>
-            <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">
+            <h1 className="font-display font-black text-3xl text-navy mb-3 leading-tight">
               Become a Vtopia guide
             </h1>
             <p className="text-gray-500 text-sm leading-relaxed max-w-lg">
@@ -166,7 +166,7 @@ export default function BecomeAGuidePage() {
             </p>
             <div className="flex flex-wrap gap-3 mt-5">
               {['✓ Earn per booking', '✓ Set your own schedule', '✓ Free to join', '✓ Reviewed in 3–5 days'].map(t => (
-                <span key={t} className="text-xs text-[#0D1B3E] bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-full font-medium">{t}</span>
+                <span key={t} className="text-xs text-navy bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-full font-medium">{t}</span>
               ))}
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function BecomeAGuidePage() {
 
             {/* Photo */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">Profile photo</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-1">Profile photo</h2>
               <p className="text-xs text-gray-400 mb-4">Optional — helps visitors and our team put a face to the name.</p>
               <div className="flex items-center gap-4">
                 <button
@@ -207,7 +207,7 @@ export default function BecomeAGuidePage() {
 
             {/* Contact info */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Your info</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Your info</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">First name *</label>
@@ -241,7 +241,7 @@ export default function BecomeAGuidePage() {
 
             {/* Guide profile */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Your guide profile</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Your guide profile</h2>
               <div className="space-y-4">
 
                 <div>
@@ -323,7 +323,7 @@ export default function BecomeAGuidePage() {
 
             {/* Links */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Links <span className="text-gray-400 font-normal text-sm">(optional)</span></h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Links <span className="text-gray-400 font-normal text-sm">(optional)</span></h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Instagram handle</label>
@@ -351,7 +351,7 @@ export default function BecomeAGuidePage() {
 
             {/* Why Vtopia */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">Why do you want to guide with Vtopia?</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-1">Why do you want to guide with Vtopia?</h2>
               <p className="text-xs text-gray-400 mb-4">Optional — but it helps us understand your motivation.</p>
               <textarea
                 rows={3} className="input-field text-sm resize-none"
@@ -377,7 +377,7 @@ export default function BecomeAGuidePage() {
                   className="mt-0.5 w-4 h-4 accent-blue-brand flex-shrink-0"
                 />
                 <span className="text-sm text-gray-600 leading-relaxed">
-                  <strong className="text-[#0D1B3E]">I consent to a background check.</strong>{' '}
+                  <strong className="text-navy">I consent to a background check.</strong>{' '}
                   I understand that Vtopia requires all guides to pass a background check before being approved.
                   This is to ensure the safety of visitors booking through the platform.
                 </span>

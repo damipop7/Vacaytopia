@@ -140,7 +140,7 @@ export default function InterestsPage() {
           <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">
             Personalise your Vtopia
           </div>
-          <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-2">
+          <h1 className="font-display font-black text-2xl text-navy mb-2">
             Interest questionnaire
           </h1>
           <p className="text-sm text-gray-400">
@@ -177,7 +177,7 @@ export default function InterestsPage() {
 
           {step === 0 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
+              <h2 className="font-display font-bold text-lg text-navy mb-1">
                 What do you love on vacation?
               </h2>
               <p className="text-xs text-gray-400 mb-4">Select all that apply.</p>
@@ -203,7 +203,7 @@ export default function InterestsPage() {
 
           {step === 1 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
+              <h2 className="font-display font-bold text-lg text-navy mb-1">
                 Typical budget per experience
               </h2>
               <p className="text-xs text-gray-400 mb-6">
@@ -228,7 +228,7 @@ export default function InterestsPage() {
 
           {step === 2 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
+              <h2 className="font-display font-bold text-lg text-navy mb-1">
                 Where are you headed?
               </h2>
               <p className="text-xs text-gray-400 mb-4">
@@ -263,7 +263,7 @@ export default function InterestsPage() {
 
           {step === 3 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
+              <h2 className="font-display font-bold text-lg text-navy mb-1">
                 Travel style
               </h2>
               <p className="text-xs text-gray-400 mb-4">Pick the one that fits most trips.</p>
@@ -293,7 +293,7 @@ export default function InterestsPage() {
 
           {step === 4 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">
+              <h2 className="font-display font-bold text-lg text-navy mb-1">
                 Who usually travels with you?
               </h2>
               <p className="text-xs text-gray-400 mb-4">Select any that apply — it helps us suggest places that suit your group.</p>
@@ -318,7 +318,7 @@ export default function InterestsPage() {
 
           {step === 5 && (
             <>
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">
+              <h2 className="font-display font-bold text-lg text-navy mb-3">
                 You’re set
               </h2>
               <p className="text-sm text-gray-500 mb-4 leading-relaxed">
@@ -327,20 +327,20 @@ export default function InterestsPage() {
               </p>
               <ul className="text-xs text-gray-500 space-y-2 border border-blue-brand/10 rounded-[9px] p-4 bg-blue-tint/40">
                 <li>
-                  <strong className="text-[#0D1B3E]">Interests:</strong> {labelInterests(interests)}
+                  <strong className="text-navy">Interests:</strong> {labelInterests(interests)}
                 </li>
                 <li>
-                  <strong className="text-[#0D1B3E]">Budget:</strong> ${budget}/person
+                  <strong className="text-navy">Budget:</strong> ${budget}/person
                 </li>
                 <li>
-                  <strong className="text-[#0D1B3E]">City:</strong>{' '}
+                  <strong className="text-navy">City:</strong>{' '}
                   {destination}
                 </li>
                 <li>
-                  <strong className="text-[#0D1B3E]">Style:</strong> {labelStyle(travelStyle)}
+                  <strong className="text-navy">Style:</strong> {labelStyle(travelStyle)}
                 </li>
                 <li>
-                  <strong className="text-[#0D1B3E]">Group:</strong>{' '}
+                  <strong className="text-navy">Group:</strong>{' '}
                   {groupType.length ? labelGroups(groupType) : 'Any'}
                 </li>
               </ul>

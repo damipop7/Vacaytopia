@@ -89,10 +89,10 @@ export default function ClaimExperiencePage() {
       <Helmet><title>Claim submitted | Vtopia</title></Helmet>
       <div className="max-w-lg mx-auto px-6 py-20 text-center">
         <div className="text-5xl mb-4">📋</div>
-        <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-3">Claim submitted</h1>
+        <h1 className="font-display font-black text-2xl text-navy mb-3">Claim submitted</h1>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
-          We'll review your claim for <strong className="text-[#0D1B3E]">{exp.title}</strong> and
-          reach out to <strong className="text-[#0D1B3E]">{form.claimant_email}</strong> within 3–5
+          We'll review your claim for <strong className="text-navy">{exp.title}</strong> and
+          reach out to <strong className="text-navy">{form.claimant_email}</strong> within 3–5
           business days. We may ask for additional verification before granting ownership.
         </p>
         <div className="flex gap-3 justify-center flex-wrap">
@@ -131,7 +131,7 @@ export default function ClaimExperiencePage() {
               <span className="text-xs font-semibold text-blue-brand">{exp.title}</span>
               <span className="text-xs text-gray-400">· {exp.city}</span>
             </div>
-            <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">
+            <h1 className="font-display font-black text-3xl text-navy mb-3 leading-tight">
               Claim this listing
             </h1>
             <p className="text-gray-500 text-sm leading-relaxed max-w-lg">
@@ -152,7 +152,7 @@ export default function ClaimExperiencePage() {
 
             {/* Contact */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Your contact info</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-4">Your contact info</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Full name *</label>
@@ -191,7 +191,7 @@ export default function ClaimExperiencePage() {
 
             {/* Proof */}
             <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-              <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-1">Verification proof</h2>
+              <h2 className="font-display font-bold text-lg text-navy mb-1">Verification proof</h2>
               <p className="text-xs text-gray-400 mb-4">Help us verify your connection to this business.</p>
               <div className="space-y-4">
                 <div>

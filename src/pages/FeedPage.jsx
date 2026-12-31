@@ -172,7 +172,7 @@ export default function FeedPage() {
         <link rel="canonical" href="https://www.vtopia.world/feed" />
       </Helmet>
       <h1 className="sr-only">For you</h1>
-      <div ref={frameRef} className="relative bg-[#0D1B3E]" style={{ height: height ?? 'calc(100dvh - 120px)' }}>
+      <div ref={frameRef} className="relative bg-navy" style={{ height: height ?? 'calc(100dvh - 120px)' }}>
         {error ? (
           <div className="h-full flex items-center justify-center text-white/70 text-sm px-6 text-center">Couldn’t load the feed. Check your connection and try again.</div>
         ) : isLoading || !items.length ? (
@@ -209,13 +209,13 @@ export default function FeedPage() {
         </button>
 
         {!user && items.length > 0 && active >= 6 && (
-          <Link to="/interests" className="absolute top-12 left-1/2 -translate-x-1/2 z-10 text-[11px] font-semibold text-[#0D1B3E] bg-gold-brand px-3 py-1.5 rounded-pill shadow">
+          <Link to="/interests" className="absolute top-12 left-1/2 -translate-x-1/2 z-10 text-[11px] font-semibold text-navy bg-gold-brand px-3 py-1.5 rounded-pill shadow">
             Take the interest quiz for a sharper feed
           </Link>
         )}
 
         {toast && (
-          <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 text-xs font-semibold bg-white text-[#0D1B3E] px-4 py-2 rounded-pill shadow-lg">
+          <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 text-xs font-semibold bg-white text-navy px-4 py-2 rounded-pill shadow-lg">
             {toast}
           </div>
         )}

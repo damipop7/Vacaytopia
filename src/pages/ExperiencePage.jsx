@@ -56,7 +56,7 @@ function ActionPanel({ exp, saved, onSave }) {
           {exp.image_emoji || '🌍'}
         </div>
         <div className="min-w-0">
-          <div className="font-display font-bold text-sm text-[#0D1B3E] leading-tight line-clamp-2">{exp.title}</div>
+          <div className="font-display font-bold text-sm text-navy leading-tight line-clamp-2">{exp.title}</div>
           <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
             <span>{exp.city}</span>
             {exp.rating > 0 && (
@@ -207,7 +207,7 @@ function BookingPanel({ exp, saved, onSave }) {
           {exp.image_emoji || '🌍'}
         </div>
         <div className="min-w-0">
-          <div className="font-display font-bold text-sm text-[#0D1B3E] leading-tight line-clamp-2">{exp.title}</div>
+          <div className="font-display font-bold text-sm text-navy leading-tight line-clamp-2">{exp.title}</div>
           <div className="text-xs text-gray-400 mt-0.5">
             {exp.city}
             {exp.rating > 0 && (
@@ -232,7 +232,7 @@ function BookingPanel({ exp, saved, onSave }) {
         <div>
           <div className="text-gray-400 mb-2">👥 Guests</div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#0D1B3E] font-medium">{safeGuests} adult{safeGuests !== 1 ? 's' : ''}</span>
+            <span className="text-navy font-medium">{safeGuests} adult{safeGuests !== 1 ? 's' : ''}</span>
             <div className="flex items-center gap-1">
               <button type="button" aria-label="Fewer guests" onClick={() => bumpGuests(-1)} disabled={safeGuests <= 1}
                 className="w-9 h-9 rounded-full border border-blue-brand/20 text-blue-brand font-bold text-lg leading-none hover:bg-blue-tint transition-colors disabled:opacity-35 disabled:cursor-not-allowed">−</button>
@@ -248,14 +248,14 @@ function BookingPanel({ exp, saved, onSave }) {
       <div className="border-t border-blue-brand/8 pt-4 mb-4 space-y-2 text-xs">
         <div className="flex justify-between">
           <span className="text-gray-400">${Number(exp.price_per_person).toFixed(0)} × {safeGuests} guest{safeGuests !== 1 ? 's' : ''}</span>
-          <span className="font-medium text-[#0D1B3E]">${subtotal.toFixed(2)}</span>
+          <span className="font-medium text-navy">${subtotal.toFixed(2)}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-400">Booking fee</span>
           <span className="font-medium text-[#10b981]">Free</span>
         </div>
         <div className="flex justify-between items-baseline pt-2 border-t border-blue-brand/8">
-          <span className="font-bold text-sm text-[#0D1B3E]">Total</span>
+          <span className="font-bold text-sm text-navy">Total</span>
           <span className="font-display font-black text-xl text-blue-brand">${subtotal.toFixed(2)}</span>
         </div>
       </div>
@@ -322,7 +322,7 @@ function ExperiencePageInner({ id }) {
   if (error || !exp) return (
     <div className="max-w-4xl mx-auto px-6 py-12 text-center">
       <div className="text-4xl mb-4">{fromItinerary ? '📍' : '😕'}</div>
-      <h2 className="font-display font-bold text-xl text-[#0D1B3E] mb-2">
+      <h2 className="font-display font-bold text-xl text-navy mb-2">
         {fromItinerary ? "This spot isn't on Vtopia yet" : 'Experience not found'}
       </h2>
       {fromItinerary && (
@@ -491,7 +491,7 @@ function ExperiencePageInner({ id }) {
             {/* Title & meta */}
             <div className="mb-6">
               <span className={`tag-category ${catStyle} mb-3`}>{exp.category}</span>
-              <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-3 leading-tight">{exp.title}</h1>
+              <h1 className="font-display font-black text-3xl text-navy mb-3 leading-tight">{exp.title}</h1>
               <div className="flex items-center gap-3 text-sm text-gray-400 flex-wrap">
                 <span className="flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{exp.city}</span>
                 {exp.duration_label && <><span>·</span><span className="flex items-center gap-1"><Clock size={14} aria-hidden="true" />{exp.duration_label}</span></>}
@@ -565,7 +565,7 @@ function ExperiencePageInner({ id }) {
             {(exp.description || personalizedBlurb || blurbLoading) && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <h2 className="font-display font-bold text-lg text-[#0D1B3E]">About this experience</h2>
+                  <h2 className="font-display font-bold text-lg text-navy">About this experience</h2>
                   {personalizedBlurb && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex-shrink-0">
                       ✦ Personalized for you
@@ -597,7 +597,7 @@ function ExperiencePageInner({ id }) {
             {exp.vibe_tags?.length > 0 && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4" data-testid="vibe-section">
                 <div className="flex items-center gap-2 mb-3">
-                  <h2 className="font-display font-bold text-lg text-[#0D1B3E]">The vibe</h2>
+                  <h2 className="font-display font-bold text-lg text-navy">The vibe</h2>
                   {exp.sentiment_label === 'positive' && exp.vibe_review_count > 0 && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100">
                       Loved in reviews
@@ -629,7 +629,7 @@ function ExperiencePageInner({ id }) {
             {/* Local tips (shown in left column for non-bookable on mobile, hidden on desktop where ActionPanel shows them) */}
             {tipLines.length > 0 && (
               <div className="bg-blue-tint rounded-card border border-blue-brand/10 p-6 mb-4 lg:hidden">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">💡 Local tips</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-3">💡 Local tips</h2>
                 {tipLines.length === 1 ? (
                   <p className="text-gray-500 text-sm leading-relaxed">{tipLines[0]}</p>
                 ) : (
@@ -651,7 +651,7 @@ function ExperiencePageInner({ id }) {
             {/* What's included */}
             {exp.what_is_included?.length > 0 && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">What's included</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-3">What's included</h2>
                 <div className="flex flex-col gap-2">
                   {exp.what_is_included.map((item, i) => (
                     <div key={i} className="flex items-center gap-2.5 text-sm text-gray-500">
@@ -666,13 +666,13 @@ function ExperiencePageInner({ id }) {
             {/* Guide */}
             {exp.guides && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">Your guide</h2>
+                <h2 className="font-display font-bold text-lg text-navy mb-3">Your guide</h2>
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-full bg-blue-brand text-white font-display font-black text-lg flex items-center justify-center flex-shrink-0">
                     {exp.guides.first_name?.[0]}{exp.guides.last_name?.[0]}
                   </div>
                   <div className="flex-1">
-                    <div className="font-semibold text-sm text-[#0D1B3E]">{exp.guides.first_name} {exp.guides.last_name}</div>
+                    <div className="font-semibold text-sm text-navy">{exp.guides.first_name} {exp.guides.last_name}</div>
                     <div className="text-xs text-gray-400">
                       {exp.city} local · ★ {exp.guides.rating} · {exp.guides.review_count?.toLocaleString()} reviews
                       {Number(exp.guides.response_rate) > 0 && (
@@ -691,7 +691,7 @@ function ExperiencePageInner({ id }) {
               if (!shown.length) return null
               return (
                 <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
-                  <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-3">Highlights</h2>
+                  <h2 className="font-display font-bold text-lg text-navy mb-3">Highlights</h2>
                   <div className="flex flex-wrap gap-2">
                     {shown.map((tag, i) => (
                       <span key={i} className="text-xs font-semibold text-blue-brand bg-blue-tint border border-blue-brand/15 px-3 py-1 rounded-pill">
@@ -712,7 +712,7 @@ function ExperiencePageInner({ id }) {
             {isBookable && (
               <div className="bg-white rounded-card border border-blue-brand/10 mb-4 overflow-hidden">
                 <details className="group">
-                  <summary className="font-display font-bold text-lg text-[#0D1B3E] p-6 cursor-pointer list-none flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+                  <summary className="font-display font-bold text-lg text-navy p-6 cursor-pointer list-none flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
                     Good to know
                     <span className="text-gray-400 text-sm font-sans font-normal group-open:rotate-180 transition-transform">▼</span>
                   </summary>
@@ -720,18 +720,18 @@ function ExperiencePageInner({ id }) {
                     {exp.duration_minutes > 0 && (
                       <div className="flex gap-2 pt-4">
                         <span className="text-gray-400 flex-shrink-0">⏱</span>
-                        <span>Runs about <strong className="text-[#0D1B3E]">{Math.round(exp.duration_minutes / 60)} hours</strong>{exp.duration_label ? ` (${exp.duration_label})` : ''}.</span>
+                        <span>Runs about <strong className="text-navy">{Math.round(exp.duration_minutes / 60)} hours</strong>{exp.duration_label ? ` (${exp.duration_label})` : ''}.</span>
                       </div>
                     )}
                     {!(exp.duration_minutes > 0) && exp.duration_label && (
                       <div className="flex gap-2 pt-4">
                         <span className="text-gray-400">⏱</span>
-                        <span>Typical duration: <strong className="text-[#0D1B3E]">{exp.duration_label}</strong></span>
+                        <span>Typical duration: <strong className="text-navy">{exp.duration_label}</strong></span>
                       </div>
                     )}
                     <div className="flex gap-2">
                       <span className="text-gray-400">👥</span>
-                      <span>Small groups — up to <strong className="text-[#0D1B3E]">{Math.min(Number(exp.max_guests) || 8, 20)} guests</strong> per booking.</span>
+                      <span>Small groups — up to <strong className="text-navy">{Math.min(Number(exp.max_guests) || 8, 20)} guests</strong> per booking.</span>
                     </div>
                     <div className="flex gap-2">
                       <span className="text-gray-400">✉️</span>
@@ -746,7 +746,7 @@ function ExperiencePageInner({ id }) {
             {isBookable && exp.cancellation_policy && (
               <div className="bg-white rounded-card border border-blue-brand/10 mb-4 overflow-hidden">
                 <details className="group">
-                  <summary className="font-display font-bold text-lg text-[#0D1B3E] p-6 cursor-pointer list-none flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+                  <summary className="font-display font-bold text-lg text-navy p-6 cursor-pointer list-none flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
                     Cancellation policy
                     <span className="text-gray-400 text-sm font-sans font-normal group-open:rotate-180 transition-transform">▼</span>
                   </summary>
@@ -775,7 +775,7 @@ function ExperiencePageInner({ id }) {
             {/* Reviews */}
             {exp.reviews?.length > 0 && (
               <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-5">
+                <h2 className="font-display font-bold text-lg text-navy mb-5">
                   Reviews <span className="text-gray-400 font-normal text-sm">({exp.reviews.length})</span>
                 </h2>
                 <div className="flex flex-col">
@@ -791,7 +791,7 @@ function ExperiencePageInner({ id }) {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <div className="font-semibold text-sm text-[#0D1B3E]">{authorName || 'Guest'}</div>
+                              <div className="font-semibold text-sm text-navy">{authorName || 'Guest'}</div>
                               <div className="flex items-center gap-2">
                                 {r.source === 'google' && (
                                   <span className="text-[10px] font-bold bg-blue-tint text-blue-brand border border-blue-brand/15 px-2 py-0.5 rounded-full">Google</span>

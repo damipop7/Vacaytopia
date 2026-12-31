@@ -2,14 +2,14 @@ import { normalizeVibeTags, vibeTagHashtag, vibeTagLabel } from '../../lib/vibeT
 
 /**
  * #hashtag chips for an experience's vibe tags (stored most-defining first).
- * `max` limits how many show; the rest collapse into "+N".
+ * `max` limits how many show; the rest collapse into "+N" (unless showOverflow is false).
  * With `onToggle`, chips become filter buttons (`selected` = active slugs).
  */
-export default function VibeTagChips({ tags, max = Infinity, size = 'sm', onToggle, selected = [], className = '' }) {
+export default function VibeTagChips({ tags, max = Infinity, size = 'sm', onToggle, selected = [], className = '', showOverflow = true }) {
   const all = normalizeVibeTags(tags)
   if (!all.length) return null
   const shown = all.slice(0, max)
-  const overflow = all.length - shown.length
+  const overflow = showOverflow ? all.length - shown.length : 0
   const pad = size === 'md' ? 'text-xs px-2.5 py-1' : 'text-[11px] px-2 py-0.5'
 
   return (

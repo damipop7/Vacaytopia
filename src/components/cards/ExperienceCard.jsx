@@ -192,12 +192,12 @@ export function PriceTier({ exp, className = '' }) {
     return <span className={`text-xs font-semibold text-green-600 ${className}`} title={info.title} data-testid="price" data-kind="free">Free</span>
   }
   if (info.kind === 'range') {
-    return <span className={`text-xs font-semibold text-[#0D1B3E] ${className}`} title={info.title} data-testid="price" data-kind="range">{info.label}</span>
+    return <span className={`text-xs font-semibold text-navy ${className}`} title={info.title} data-testid="price" data-kind="range">{info.label}</span>
   }
   const empty = '$$$$'.slice(info.label.length)
   return (
     <span className={`text-xs font-semibold ${className}`} title={info.title} data-testid="price" data-kind="tier">
-      <span className="text-[#0D1B3E]">{info.label}</span>
+      <span className="text-navy">{info.label}</span>
       {empty && <span className="text-gray-200">{empty}</span>}
     </span>
   )
@@ -205,6 +205,9 @@ export function PriceTier({ exp, className = '' }) {
 
 // eslint-disable-next-line react-refresh/only-export-components -- shared display constants used across pages
 export { PHOTOS, FALLBACK_PHOTOS, GRADIENTS, CATEGORY_STYLES, getPhotoUrl, getCategoryFallbackUrl }
+
+// A card shows at most 2 tag chips: more is noise at card size (the listing page shows them all).
+const CARD_MAX_CHIPS = 2
 
 export default function ExperienceCard({ experience, showForYou = false, distanceMi: distMi = null }) {
   const { isSaved, toggleSave, isSaving, saveError } = useWishlist()
@@ -219,7 +222,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
 
   const openStatus = isOpenNow(hours) // null = no data, true = open, false = closed
 
-  const { shown: highlights, overflow: highlightOverflow } = pickHighlights(tags)
+  const { shown: highlights } = pickHighlights(tags, CARD_MAX_CHIPS)
 
   const saved         = isSaved(id)
   const gradient      = GRADIENTS[image_gradient] || GRADIENTS['ci-mia']
@@ -246,7 +249,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
 
         {is_sponsored && (
           <div className="pointer-events-none absolute top-2 left-2 bg-white/90 text-[#854F0B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gold-brand/30 z-10">
-            ✦ Sponsored
+            Sponsored
           </div>
         )}
 
@@ -257,7 +260,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
           </div>
         ) : isForYou && !is_sponsored ? (
           <div className="pointer-events-none absolute bottom-2 left-2 bg-gold-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
-            ✨ For You
+            For you
           </div>
         ) : null}
 
@@ -289,7 +292,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
       <div className="p-4">
         <span className={`tag-category ${catStyle} mb-2`}>{category}</span>
 
-        <h3 className="font-display font-bold text-base text-[#0D1B3E] mb-1 leading-snug line-clamp-2 group-hover:text-blue-brand transition-colors">
+        <h3 className="font-display font-bold text-base text-navy mb-1 leading-snug line-clamp-2 group-hover:text-blue-brand transition-colors">
           <Link
             to={`/experience/${id}`}
             className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-brand focus-visible:after:rounded-card"
@@ -319,7 +322,7 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
         </div>
 
         {vibe_tags?.length > 0 ? (
-          <VibeTagChips tags={vibe_tags} max={3} className="mb-3" />
+          <VibeTagChips tags={vibe_tags} max={CARD_MAX_CHIPS} showOverflow={false} className="mb-3" />
         ) : highlights.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
             {highlights.map(h => (
@@ -327,11 +330,6 @@ export default function ExperienceCard({ experience, showForYou = false, distanc
                 {h}
               </span>
             ))}
-            {highlightOverflow > 0 && (
-              <span className="text-[11px] font-medium text-gray-400 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-pill leading-tight">
-                +{highlightOverflow} more
-              </span>
-            )}
           </div>
         )}
 

@@ -133,7 +133,7 @@ export default function AppLayout() {
                     className="absolute right-0 top-full mt-1 w-48 bg-white rounded-card border border-blue-brand/10 shadow-lg py-1 z-50"
                   >
                     <div className="px-4 py-2 border-b border-blue-brand/8 mb-1">
-                      <p className="text-xs font-semibold text-[#0D1B3E] truncate">
+                      <p className="text-xs font-semibold text-navy truncate">
                         {[profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'My Account'}
                       </p>
                       <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
@@ -224,7 +224,7 @@ export default function AppLayout() {
       {/* ── Footer ── */}
       {/* Phones: the bottom padding clears the fixed bottom nav (h-14 + safe area). It
           used to sit on <main>, which left the footer's last row behind the nav. */}
-      <footer className="bg-[#0D1B3E] text-white/60 text-xs pt-6 pb-[calc(1.5rem+3.5rem+env(safe-area-inset-bottom))] md:pb-6 px-6 flex flex-wrap items-center justify-between gap-3 mt-auto">
+      <footer className="bg-navy text-white/60 text-xs pt-6 pb-[calc(1.5rem+3.5rem+env(safe-area-inset-bottom))] md:pb-6 px-6 flex flex-wrap items-center justify-between gap-3 mt-auto">
         <VtopiaLogo size="sm" variant="light" />
         <span>© {new Date().getFullYear()} Vtopia. We never sell your data.</span>
         <div className="flex gap-4">

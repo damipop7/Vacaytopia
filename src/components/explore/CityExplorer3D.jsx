@@ -451,7 +451,7 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
                   <img src={experiencePhoto(selected)} alt="" className="w-full h-32 object-cover rounded-[10px] mb-3" loading="lazy"
                     onError={e => { e.currentTarget.style.display = 'none' }} />
                 )}
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] leading-tight">{selected.title}</h2>
+                <h2 className="font-display font-bold text-lg text-navy leading-tight">{selected.title}</h2>
                 <div className="text-xs text-gray-500 mt-0.5">
                   {selected.category}{district ? ` · ${district.name}` : ''}
                   {selected.google_rating ? ` · ★ ${Number(selected.google_rating).toFixed(1)}` : ''}
@@ -481,7 +481,7 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
                       <li key={n.experience.id}>
                         <button type="button" onClick={() => setSelectedId(n.experience.id)}
                           className="w-full flex items-center justify-between gap-2 text-left text-sm px-2 py-1.5 rounded-[8px] hover:bg-blue-tint">
-                          <span className="truncate text-[#0D1B3E]">{n.experience.title}</span>
+                          <span className="truncate text-navy">{n.experience.title}</span>
                           <span className="text-[11px] text-gray-500 whitespace-nowrap">{formatLeg(n)} · {formatDistance(n.streetMi)}</span>
                         </button>
                       </li>
@@ -491,7 +491,7 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
               </section>
             ) : district ? (
               <section>
-                <h2 className="font-display font-bold text-lg text-[#0D1B3E] leading-tight">{district.name}</h2>
+                <h2 className="font-display font-bold text-lg text-navy leading-tight">{district.name}</h2>
                 <p className="text-sm text-gray-600 mt-1">{district.tagline}</p>
                 <div className="text-xs text-gray-400 mt-1">{grouped[district.slug].length} spots on Vtopia</div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mt-4 mb-2">Top spots</h3>
@@ -500,7 +500,7 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
                     <li key={e.id}>
                       <button type="button" onClick={() => { setTouring(false); setSelectedId(e.id) }}
                         className="w-full text-left px-2 py-1.5 rounded-[8px] hover:bg-blue-tint">
-                        <div className="text-sm font-semibold text-[#0D1B3E] truncate">{e.title}</div>
+                        <div className="text-sm font-semibold text-navy truncate">{e.title}</div>
                         <div className="text-[11px] text-gray-500 truncate">
                           {e.category}{e.google_rating ? ` · ★ ${Number(e.google_rating).toFixed(1)}` : ''}
                           {topVibeTags(e.vibe_tags, 2).map(t => ` · ${vibeTagLabel(t)}`).join('')}
@@ -522,8 +522,8 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
                   {route.stops.map((s, i) => (
                     <li key={s.id} className="text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-gold-brand text-[11px] font-bold text-[#0D1B3E] flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                        <button type="button" onClick={() => setSelectedId(s.id)} className="truncate text-left text-[#0D1B3E] hover:text-blue-brand">{s.title}</button>
+                        <span className="w-5 h-5 rounded-full bg-gold-brand text-[11px] font-bold text-navy flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                        <button type="button" onClick={() => setSelectedId(s.id)} className="truncate text-left text-navy hover:text-blue-brand">{s.title}</button>
                         <button type="button" onClick={() => toggleStop(s.id)} aria-label={`Remove ${s.title}`} className="ml-auto text-gray-300 hover:text-red-500"><X size={14} /></button>
                       </div>
                       {route.legs[i] && <div className="ml-7 text-[11px] text-gray-400">↓ {formatLeg(route.legs[i])}</div>}
@@ -575,7 +575,7 @@ export default function CityExplorer3D({ experiences: allExperiences, introFromG
                   aria-selected={active}
                   onClick={() => pickDistrict(d.slug)}
                   className={`snap-center flex-shrink-0 w-[200px] text-left rounded-card px-4 py-3 border transition-all ${
-                    active ? 'bg-blue-brand text-white border-blue-brand shadow-lg scale-[1.03]' : 'bg-white text-[#0D1B3E] border-blue-brand/15 hover:border-blue-brand'
+                    active ? 'bg-blue-brand text-white border-blue-brand shadow-lg scale-[1.03]' : 'bg-white text-navy border-blue-brand/15 hover:border-blue-brand'
                   }`}
                 >
                   <div className="text-sm font-bold leading-tight">{d.name}</div>

@@ -128,7 +128,7 @@ function StripePaymentForm({ total, onSuccess, onBack, bookingId }) {
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-        <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Payment</h2>
+        <h2 className="font-display font-bold text-lg text-navy mb-4">Payment</h2>
         <div className="bg-blue-tint rounded-[9px] p-4 mb-5 text-sm text-blue-brand font-medium flex items-center gap-2">
           <span>🔒</span>
           <span>Payments processed securely by Stripe. Vtopia never stores your card details.</span>
@@ -335,7 +335,7 @@ export default function BookingPage() {
                   <span style={{ fontSize: 64 }}>{exp.image_emoji}</span>
                 </div>
                 <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
-                  <h1 className="font-display font-black text-2xl text-[#0D1B3E] mb-2">{exp.title}</h1>
+                  <h1 className="font-display font-black text-2xl text-navy mb-2">{exp.title}</h1>
                   <div className="flex items-center gap-2 text-sm text-gray-400 flex-wrap mb-4">
                     <span>📍 {exp.city}</span><span>·</span><span>⏱ {exp.duration_label}</span>
                     {exp.rating > 0 && (
@@ -346,7 +346,7 @@ export default function BookingPage() {
                 </div>
                 {exp.what_is_included?.length > 0 && (
                   <div className="bg-white rounded-card border border-blue-brand/10 p-6 mb-4">
-                    <h3 className="font-display font-bold text-base text-[#0D1B3E] mb-3">What's included</h3>
+                    <h3 className="font-display font-bold text-base text-navy mb-3">What's included</h3>
                     <div className="space-y-2">
                       {exp.what_is_included.map((item, i) => (
                         <div key={i} className="flex items-center gap-2 text-sm text-gray-500">
@@ -367,22 +367,22 @@ export default function BookingPage() {
                 {!editingDetails ? (
                   <div className="bg-white rounded-card border border-blue-brand/10 p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Your selections</h2>
+                      <h2 className="font-display font-bold text-lg text-navy">Your selections</h2>
                       <button type="button" onClick={() => setEditingDetails(true)}
                         className="text-xs font-semibold text-blue-brand hover:underline">Change</button>
                     </div>
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-400">📅 Date</span>
-                        <span className="font-semibold text-[#0D1B3E]">{date}</span>
+                        <span className="font-semibold text-navy">{date}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-400">🕐 Time</span>
-                        <span className="font-semibold text-[#0D1B3E]">{time}</span>
+                        <span className="font-semibold text-navy">{time}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-400">👥 Guests</span>
-                        <span className="font-semibold text-[#0D1B3E]">{adults} adult{adults !== 1 ? 's' : ''}</span>
+                        <span className="font-semibold text-navy">{adults} adult{adults !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
                   </div>
@@ -390,14 +390,14 @@ export default function BookingPage() {
                   <>
                     <div className="bg-white rounded-card border border-blue-brand/10 p-6">
                       <div className="flex items-center justify-between mb-4">
-                        <h2 className="font-display font-bold text-lg text-[#0D1B3E]">Choose a date</h2>
+                        <h2 className="font-display font-bold text-lg text-navy">Choose a date</h2>
                         {date && <button type="button" onClick={() => setEditingDetails(false)}
                           className="text-xs font-semibold text-blue-brand hover:underline">Done</button>}
                       </div>
                       <input type="date" min={today} value={date} onChange={e => setDate(e.target.value)} className="input-field" />
                     </div>
                     <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-                      <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Pick a time</h2>
+                      <h2 className="font-display font-bold text-lg text-navy mb-4">Pick a time</h2>
                       <div className="grid grid-cols-3 gap-2">
                         {TIMES.map(t => (
                           <button key={t} onClick={() => setTime(t)}
@@ -412,7 +412,7 @@ export default function BookingPage() {
                       </div>
                     </div>
                     <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-                      <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Guests</h2>
+                      <h2 className="font-display font-bold text-lg text-navy mb-4">Guests</h2>
                       <div className="flex items-center justify-between">
                         <div><div className="font-semibold text-sm">Adults</div><div className="text-xs text-gray-400">Ages 13+</div></div>
                         <div className="flex items-center gap-4">
@@ -427,7 +427,7 @@ export default function BookingPage() {
                   </>
                 )}
                 <div className="bg-white rounded-card border border-blue-brand/10 p-6">
-                  <h2 className="font-display font-bold text-lg text-[#0D1B3E] mb-4">Contact details</h2>
+                  <h2 className="font-display font-bold text-lg text-navy mb-4">Contact details</h2>
                   <div className="grid grid-cols-2 gap-3 mb-3">
                     <div>
                       <label className="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wide">Name</label>
@@ -504,9 +504,9 @@ export default function BookingPage() {
               <div className="bg-white rounded-card border border-blue-brand/10 p-8 text-center">
                 <div className="w-20 h-20 rounded-full bg-[#d1fae5] flex items-center justify-center text-4xl mx-auto mb-5"
                   style={{ borderWidth: 3, borderColor: '#10b981', border: '3px solid #10b981' }}>🎉</div>
-                <h1 className="font-display font-black text-3xl text-[#0D1B3E] mb-2">You're booked!</h1>
+                <h1 className="font-display font-black text-3xl text-navy mb-2">You're booked!</h1>
                 <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                  Your <strong className="text-[#0D1B3E]">{exp.title}</strong> in {exp.city} is confirmed.
+                  Your <strong className="text-navy">{exp.title}</strong> in {exp.city} is confirmed.
                   We've sent a receipt to <strong className="text-blue-brand">{contact.email}</strong>.
                 </p>
                 <div className="max-w-sm mx-auto text-left text-xs text-gray-500 space-y-2 mb-6">
@@ -528,7 +528,7 @@ export default function BookingPage() {
                       <span className={`text-xs font-semibold ${
                         l === 'Amount paid'  ? 'text-blue-brand font-display text-sm' :
                         l === 'Booking ref'  ? 'font-mono text-blue-brand bg-blue-tint px-2 py-0.5 rounded' :
-                                               'text-[#0D1B3E]'
+                                               'text-navy'
                       }`}>{v}</span>
                     </div>
                   ))}
@@ -557,21 +557,21 @@ export default function BookingPage() {
                     {exp.image_emoji}
                   </div>
                   <div>
-                    <div className="font-display font-bold text-sm text-[#0D1B3E] leading-tight">{exp.title}</div>
+                    <div className="font-display font-bold text-sm text-navy leading-tight">{exp.title}</div>
                     <div className="text-xs text-gray-400">{exp.city} · ★ {exp.rating}</div>
                   </div>
                 </div>
                 <div className="flex justify-between py-1.5 text-xs items-start gap-2">
                   <span className="text-gray-400 flex-shrink-0">📅 Date</span>
-                  <span className="font-medium text-[#0D1B3E] text-right">{date || 'Not selected'}</span>
+                  <span className="font-medium text-navy text-right">{date || 'Not selected'}</span>
                 </div>
                 <div className="flex justify-between py-1.5 text-xs items-center gap-2">
                   <span className="text-gray-400 flex-shrink-0">🕐 Time</span>
-                  <span className="font-medium text-[#0D1B3E] text-right">{time}</span>
+                  <span className="font-medium text-navy text-right">{time}</span>
                 </div>
                 <div className="flex justify-between py-1.5 text-xs items-center gap-2">
                   <span className="text-gray-400 flex-shrink-0">👥 Guests</span>
-                  <span className="font-medium text-[#0D1B3E]">{adults} adult{adults !== 1 ? 's' : ''}</span>
+                  <span className="font-medium text-navy">{adults} adult{adults !== 1 ? 's' : ''}</span>
                 </div>
                 <div className="border-t border-blue-brand/8 mt-3 pt-3">
                   <div className="flex justify-between text-xs mb-1">
@@ -583,7 +583,7 @@ export default function BookingPage() {
                     <span className="font-medium text-[#10b981]">Free</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-bold text-sm text-[#0D1B3E]">Total</span>
+                    <span className="font-bold text-sm text-navy">Total</span>
                     <span className="font-display font-black text-xl text-blue-brand">${total.toFixed(2)}</span>
                   </div>
                 </div>

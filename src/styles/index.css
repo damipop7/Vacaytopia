@@ -37,19 +37,19 @@ h1, h2, h3, h4 {
 @layer components {
   /* 3D explorer overlay controls */
   .explore-chip {
-    @apply flex items-center gap-1.5 bg-white/95 backdrop-blur text-[#0D1B3E] text-xs font-semibold
+    @apply flex items-center gap-1.5 bg-white/95 backdrop-blur text-navy text-xs font-semibold
            px-3 py-2 rounded-pill border border-blue-brand/15 shadow-sm hover:border-blue-brand
            aria-pressed:bg-blue-brand aria-pressed:text-white aria-pressed:border-blue-brand;
   }
   .explore-chip[data-active] { @apply bg-blue-brand text-white border-blue-brand; }
-  .vt-explorer[data-theme='dark'] .explore-chip[data-active] { @apply bg-gold-brand text-[#0D1B3E] border-gold-brand; }
+  .vt-explorer[data-theme='dark'] .explore-chip[data-active] { @apply bg-gold-brand text-navy border-gold-brand; }
   .explore-round {
     @apply items-center justify-center w-9 h-9 rounded-full bg-white border border-blue-brand/15 text-blue-brand shadow-sm hover:border-blue-brand flex-shrink-0;
   }
   /* dark map: chips and MapLibre's own controls go navy */
   .vt-explorer[data-theme='dark'] .explore-chip {
-    @apply bg-[#0D1B3E]/90 text-white border-white/15 hover:border-gold-brand
-           aria-pressed:bg-gold-brand aria-pressed:text-[#0D1B3E] aria-pressed:border-gold-brand;
+    @apply bg-navy/90 text-white border-white/15 hover:border-gold-brand
+           aria-pressed:bg-gold-brand aria-pressed:text-navy aria-pressed:border-gold-brand;
   }
   .vt-explorer[data-theme='dark'] .maplibregl-ctrl-group { background: #0D1B3E; }
   .vt-explorer[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: rgb(255 255 255 / 0.15); }
@@ -84,7 +84,7 @@ h1, h2, h3, h4 {
 
   .input-field {
     @apply w-full px-4 py-3 border border-blue-brand/15 rounded-[9px]
-           font-sans text-sm text-[#0D1B3E] bg-white outline-none
+           font-sans text-sm text-navy bg-white outline-none
            focus:border-blue-brand focus:ring-2 focus:ring-blue-brand/20 focus:ring-offset-0
            placeholder:text-[#7A8BAA] transition-all duration-200;
   }

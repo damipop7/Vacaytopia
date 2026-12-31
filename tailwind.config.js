@@ -13,6 +13,8 @@ export default {
           light: '#6A7AB5',
           tint:  '#E8F0FB',
         },
+        // Headings and dark bands. Use text-navy / bg-navy, never the hex.
+        navy: '#0D1B3E',
         gold: {
           brand: '#F5A623',
           dark:  '#D4880F',

@@ -42,7 +42,7 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
 
   return (
     <article
-      className="feed-card relative h-full w-full snap-start snap-always overflow-hidden bg-[#0D1B3E] text-white"
+      className="feed-card relative h-full w-full snap-start snap-always overflow-hidden bg-navy text-white"
       data-id={exp.id}
       aria-label={exp.title}
     >
@@ -68,7 +68,7 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
 
       {/* Reason chip */}
       <div className="absolute top-4 left-4 right-20 flex flex-wrap gap-2 pointer-events-none">
-        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-pill backdrop-blur ${exp._feedExplore ? 'bg-gold-brand text-[#0D1B3E]' : 'bg-white/20 text-white'}`}>
+        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-pill backdrop-blur ${exp._feedExplore ? 'bg-gold-brand text-navy' : 'bg-white/20 text-white'}`}>
           {exp._feedExplore ? '✦ ' : ''}{exp._feedReason}
         </span>
         {open !== null && (

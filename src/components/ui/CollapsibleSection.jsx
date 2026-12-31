@@ -20,7 +20,7 @@ export default function CollapsibleSection({ title, badge, subtitle, headerActio
             aria-hidden="true"
             className={`text-gray-400 transition-transform duration-200 flex-shrink-0 group-hover:text-blue-brand ${open ? '' : '-rotate-90'}`}
           />
-          <span className="font-display font-bold text-lg text-[#0D1B3E]">{title}</span>
+          <span className="font-display font-bold text-lg text-navy">{title}</span>
           {badge}
         </button>
         {headerAction}

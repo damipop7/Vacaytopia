@@ -117,17 +117,17 @@ export default function HelpPage() {
       <div className="max-w-3xl mx-auto px-6 py-12">
         <div className="mb-10">
           <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">Help</div>
-          <h1 className="font-display font-black text-4xl text-[#0D1B3E] mb-3">Help &amp; FAQ</h1>
+          <h1 className="font-display font-black text-4xl text-navy mb-3">Help &amp; FAQ</h1>
           <p className="text-gray-500 text-sm">Can't find your answer? Email <a className="text-blue-brand underline" href="mailto:support@vtopia.world">support@vtopia.world</a>.</p>
         </div>
 
         {HELP_SECTIONS.map(section => (
           <section key={section.heading} className="mb-8" aria-labelledby={`help-${section.heading}`}>
-            <h2 id={`help-${section.heading}`} className="font-display font-bold text-xl text-[#0D1B3E] mb-3">{section.heading}</h2>
+            <h2 id={`help-${section.heading}`} className="font-display font-bold text-xl text-navy mb-3">{section.heading}</h2>
             <div className="bg-white border border-blue-brand/10 rounded-card divide-y divide-blue-brand/10">
               {section.items.map(item => (
                 <details key={item.q} className="group p-5">
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-[#0D1B3E]">
+                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-navy">
                     {item.q}
                     <span aria-hidden="true" className="text-blue-brand transition-transform group-open:rotate-45 text-xl leading-none">+</span>
                   </summary>
