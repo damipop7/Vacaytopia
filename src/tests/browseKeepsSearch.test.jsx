@@ -19,11 +19,11 @@ describe('browseSession', () => {
   it('round-trips the search, filters, depth, scroll and AI filters', () => {
     const st = memoryStorage()
     saveBrowseState({ search: 'cheap date night with live music', category: 'Nightlife', budget: 50, sort: 'Top Rated',
-      openNow: true, goodForToday: false, count: 48, scrollY: 900,
+      openNow: true, goodForToday: false, count: 48, scrollY: 900, filters: { prices: ["1", "free"], minRating: 4.5, district: "crossroads", vibes: ["date-night"] },
       nl: { query: 'cheap date night with live music', filters: { max_price: 25 }, source: 'ai' } }, st, 1000)
     expect(loadBrowseState(st, 2000)).toEqual({
       search: 'cheap date night with live music', category: 'Nightlife', budget: 50, sort: 'Top Rated',
-      openNow: true, goodForToday: false, count: 48, scrollY: 900,
+      openNow: true, goodForToday: false, count: 48, scrollY: 900, filters: { prices: ["1", "free"], minRating: 4.5, district: "crossroads", vibes: ["date-night"] },
       nl: { query: 'cheap date night with live music', filters: { max_price: 25 }, source: 'ai' },
     })
   })

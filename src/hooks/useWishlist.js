@@ -17,6 +17,7 @@ export function useWishlist() {
         .from('wishlists')
         .select('experience_id, experiences(*)')
         .eq('user_id', user.id)
+        .order('created_at', { ascending: false }) // newest first: "Recently saved"
       if (error) throw error
       // Listings hidden by RLS (inactive, e.g. non-KC) come back as null — drop them
       return data.map(w => w.experiences).filter(Boolean)

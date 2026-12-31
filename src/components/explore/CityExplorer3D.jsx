@@ -77,7 +77,23 @@ function addVtopiaLayers(map, data, theme) {
     paint: { 'text-color': '#0D1B3E' } })
 }
 
-export default function CityExplorer3D({ experiences, introFromGlobe = false }) {
+const MAP_CATEGORIES = [
+  { value: 'all', label: 'All categories' },
+  { value: 'Food & Drink', label: 'Food & Drink' },
+  { value: 'Nightlife', label: 'Nightlife' },
+  { value: 'Arts & Culture', label: 'Arts' },
+  { value: 'Outdoors', label: 'Outdoors' },
+  { value: 'Sports', label: 'Sports' },
+  { value: 'Wellness', label: 'Wellness' },
+]
+
+export default function CityExplorer3D({ experiences: allExperiences, introFromGlobe = false }) {
+  // Category filter: the map's pins, district lists and nearby picks all follow it
+  const [category, setCategory] = useState('all')
+  const experiences = useMemo(
+    () => (category === 'all' ? allExperiences : allExperiences.filter(e => e.category === category)),
+    [allExperiences, category],
+  )
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const carouselRef = useRef(null)
@@ -96,7 +112,7 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
   const darkRef = useRef(dark)
   const liveData = useRef({ experiences: [], stops: [] }) // what the map shows, for a style swap
 
-  const byId = useMemo(() => new Map(experiences.map(e => [e.id, e])), [experiences])
+  const byId = useMemo(() => new Map(allExperiences.map(e => [e.id, e])), [allExperiences]) // route stops keep any category
   const index = useMemo(() => buildSpatialIndex(experiences), [experiences])
   const grouped = useMemo(() => groupByDistrict(experiences), [experiences])
   const selected = selectedId ? byId.get(selectedId) : null
@@ -384,6 +400,11 @@ export default function CityExplorer3D({ experiences, introFromGlobe = false }) 
         <button type="button" onClick={toggle3D} className="explore-chip" aria-pressed={is3D}>
           <Layers size={14} aria-hidden="true" /> {is3D ? '3D' : '2D'}
         </button>
+        <label className="sr-only" htmlFor="map-category">Show category</label>
+        <select id="map-category" value={category} onChange={e => { setCategory(e.target.value); setSelectedId(null) }}
+          className="explore-chip appearance-none pr-3 cursor-pointer" data-active={category !== 'all' || undefined}>
+          {MAP_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
         <button type="button" onClick={() => setDark(d => !d)} className="explore-chip" aria-pressed={dark}
           aria-label="Dark map" title={dark ? 'Switch to light map' : 'Switch to dark map'}>
           {dark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />} {dark ? 'Dark' : 'Light'}

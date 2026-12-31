@@ -136,3 +136,20 @@ describe('dark map details', () => {
     expect(src).toMatch(/dark \? 'from-\[#0A1530\]\/90' : 'from-white\/90'/)
   })
 })
+
+describe('3D map category filter', () => {
+  it('shows only the chosen category’s pins', () => {
+    render(<MemoryRouter><CityExplorer3D experiences={[
+      ...EXP,
+      { id: 'e2', name: 'Bar', title: 'Green Lady Lounge', category: 'Nightlife', lat: 39.0907, lng: -94.5828 },
+    ]} /></MemoryRouter>)
+    const map = maps.at(-1)
+    act(() => map.fire('load'))
+    const pinIds = () => map.getSource('vt-points').data.features.map(f => f.properties.id)
+    expect(pinIds()).toEqual(['e1', 'e2'])
+    fireEvent.change(screen.getByLabelText('Show category'), { target: { value: 'Nightlife' } })
+    expect(pinIds()).toEqual(['e2'])
+    fireEvent.change(screen.getByLabelText('Show category'), { target: { value: 'all' } })
+    expect(pinIds()).toEqual(['e1', 'e2'])
+  })
+})

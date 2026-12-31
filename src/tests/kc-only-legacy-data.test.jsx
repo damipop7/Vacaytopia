@@ -14,7 +14,7 @@ vi.mock('../lib/supabase', () => ({
   supabase: {
     from: () => ({
       select: () => ({
-        eq: () => Promise.resolve({ data: wishlistRows.rows, error: null }),
+        eq: () => ({ order: () => Promise.resolve({ data: wishlistRows.rows, error: null }) }),
       }),
     }),
   },

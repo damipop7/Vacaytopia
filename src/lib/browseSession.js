@@ -2,6 +2,7 @@
 // Kept in sessionStorage: this tab only, gone when the tab closes, never sent anywhere.
 // The AI's reading of the question (filters) is kept too, so coming back re-runs the
 // database query only, with no second AI call.
+import { sanitizeFilters } from './experienceFilters'
 
 export const BROWSE_STATE_KEY = 'vtopia_browse_state'
 const VERSION = 1
@@ -31,6 +32,7 @@ export function loadBrowseState(storage = session(), now = Date.now()) {
       sort: typeof s.sort === 'string' ? s.sort : 'Recommended',
       openNow: s.openNow === true,
       goodForToday: s.goodForToday === true,
+      filters: sanitizeFilters(s.filters),
       count: Number.isInteger(s.count) && s.count > 0 ? s.count : null,
       scrollY: Number.isFinite(s.scrollY) && s.scrollY > 0 ? s.scrollY : 0,
       nl,
