@@ -5,6 +5,10 @@ import { mkdirSync } from 'node:fs'
 // kokoro-js is loaded only when run, so tests can import SETS
 
 // "Veetopia" = how the voice says Vtopia
+// kokoro-js has its own package.json here (marketing/video). A variable, not a string,
+// so Vite in the root test run never tries to resolve it (CI has no marketing deps).
+const TTS_PACKAGE = 'kokoro-js'
+
 export const SETS = {
   calm: {
     speed: 1.1,
@@ -23,7 +27,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const name = process.argv[2] || 'calm'
   const set = SETS[name]
   if (!set) throw new Error(`unknown set ${name}: ${Object.keys(SETS).join(', ')}`)
-  const { KokoroTTS } = await import('kokoro-js')
+  const { KokoroTTS } = await import(/* @vite-ignore */ TTS_PACKAGE)
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' })
   mkdirSync(`samples/${name}`, { recursive: true })
   for (const voice of set.voices) {
