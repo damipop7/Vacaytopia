@@ -32,52 +32,49 @@ function json(body: unknown, status = 200, cors: Record<string, string> = {}) {
 }
 
 // ── Tier definitions ────────────────────────────────────────────────────────
+// Only what Vtopia actually delivers today: the "Sponsored" badge for the
+// campaign length. Category placement, a homepage spotlight, a newsletter,
+// social posts, impression counts and performance reports are NOT built, so
+// they must not appear here (src/tests/adTiersHonest.test.js). Add a line only
+// when the feature ships.
+const NOT_INCLUDED = `Not included: priority or pinned placement, homepage placement, newsletter or social media features, and impression or click guarantees or reports.`;
+
 const TIERS = {
   starter: {
     label:         "Starter",
     monthly_value: 299,
     campaign_days: 30,
     fee_str:       "$299.00",
-    location:      "vtopia.world — Experience Browse Page",
-    section:       "Category Browse Page",
-    position:      "Priority placement with 'Sponsored' badge — top of category feed",
-    format:        "Enhanced listing card (300×250px sponsor badge, priority sort position)",
-    deliverables:  `- "Sponsored" badge displayed on your listing card on vtopia.world
-- Priority sort position at the top of your category page
-- Up to 10,000 targeted impressions to visitors browsing Kansas City experiences
-- Monthly performance report (impressions, clicks, click-through rate)`,
+    location:      "vtopia.world — the advertiser's listing card",
+    section:       "Wherever the listing card appears (Browse, Home, saved lists)",
+    position:      "Same position the listing earns on its own; payment does not change ranking",
+    format:        "\"Sponsored\" label on the listing card",
+    deliverables:  `- "Sponsored" label on your listing card for 30 days
+- ${NOT_INCLUDED}`,
   },
   featured: {
     label:         "Featured",
     monthly_value: 599,
     campaign_days: 60,
     fee_str:       "$599.00",
-    location:      "vtopia.world — Homepage + Category Browse Page",
-    section:       "Homepage 'Spotlight' section + Category top",
-    position:      "Homepage spotlight callout + pinned #1 in category",
-    format:        "Homepage spotlight card (600×300px) + Category pin badge",
-    deliverables:  `- Featured spotlight card on the vtopia.world homepage visible to all visitors
-- Pinned #1 position in your category with 'Featured' badge
-- Up to 25,000 targeted impressions to Kansas City visitors
-- Bi-weekly performance report (impressions, clicks, bookings driven, click-through rate)
-- Direct booking link prominently displayed`,
+    location:      "vtopia.world — the advertiser's listing card",
+    section:       "Wherever the listing card appears (Browse, Home, saved lists)",
+    position:      "Same position the listing earns on its own; payment does not change ranking",
+    format:        "\"Sponsored\" label on the listing card",
+    deliverables:  `- "Sponsored" label on your listing card for 60 days
+- ${NOT_INCLUDED}`,
   },
   premium: {
     label:         "Premium",
     monthly_value: 999,
     campaign_days: 90,
     fee_str:       "$999.00",
-    location:      "vtopia.world — Homepage hero + Category + Email newsletter + Social media",
-    section:       "Homepage hero banner + Category top + Email newsletter + Instagram/LinkedIn post",
-    position:      "Homepage hero rotation + Category #1 pin + Newsletter feature + Social mention",
-    format:        "Full multi-channel placement package (hero banner, listing card, newsletter block, social graphic)",
-    deliverables:  `- Homepage hero banner rotation (728×90px) seen by every visitor
-- Pinned #1 position in category with 'Premium Partner' badge
-- Featured mention in one Vtopia email newsletter blast (subscriber list)
-- One dedicated social media post on Vtopia Instagram & LinkedIn
-- Up to 60,000 targeted impressions across all channels
-- Weekly performance reports (impressions, clicks, bookings driven, newsletter opens, social reach)
-- Dedicated account contact for creative asset review`,
+    location:      "vtopia.world — the advertiser's listing card",
+    section:       "Wherever the listing card appears (Browse, Home, saved lists)",
+    position:      "Same position the listing earns on its own; payment does not change ranking",
+    format:        "\"Sponsored\" label on the listing card",
+    deliverables:  `- "Sponsored" label on your listing card for 90 days
+- ${NOT_INCLUDED}`,
   },
 } as const;
 
@@ -99,7 +96,7 @@ function buildContractPrompt(
 
   return `You are a professional contracts attorney drafting a completed Ad Placement Agreement for a Kansas City business to advertise on vtopia.world, a Kansas City travel and experiences platform.
 
-Fill in every blank in the template below with specific, professional, and legally precise language. Do NOT leave any blanks. Do NOT add commentary. Return ONLY the completed contract text, formatted with clean section headers and proper spacing.
+Fill in every blank in the template below with specific, professional, and legally precise language. Do NOT leave any blanks. Do NOT add commentary. List ONLY the deliverables given below: never add placements, impressions, reach figures, reports or channels that are not in that list, and state that payment does not affect ranking. Return ONLY the completed contract text, formatted with clean section headers and proper spacing.
 
 Use these exact details:
 - Agreement date: ${startDate}
@@ -122,7 +119,7 @@ Use these exact details:
 - Advertising fee: ${t.fee_str} per month (flat monthly fee)
 - Payment due date: 5 business days before campaign start
 - Payment method: ACH bank transfer or major credit card
-- Performance reports: Monthly (and at end of campaign)
+- Performance reports: none included
 - Cancellation notice: 14 days written notice
 - Early cancellation refund: Pro-rated refund for unused full weeks remaining
 - Governing law: State of Missouri

@@ -1551,9 +1551,10 @@ function GenerateModal({ exp, onClose, onGenerated }) {
           {/* Tier summary */}
           <div className="bg-blue-tint rounded-[9px] p-3 text-xs text-navy">
             <span className="font-semibold">{tier?.label}:</span>{' '}
-            {form.tier === 'starter'  && 'Sponsored badge + priority listing in category — 30-day campaign'}
-            {form.tier === 'featured' && 'Homepage spotlight + category #1 pin — 60-day campaign'}
-            {form.tier === 'premium'  && 'Homepage hero + newsletter + social post + category #1 — 90-day campaign'}
+            &quot;Sponsored&quot; badge on the listing card for {tier?.days} days. Ranking is not for sale.
+            <div className="mt-1 text-gray-500">
+              Not built yet, so not included: category or homepage placement, newsletter, social posts, reports.
+            </div>
           </div>
         </div>
 
