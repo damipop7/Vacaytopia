@@ -198,6 +198,7 @@ describe('fetchExploreExperiences', () => {
       select: (...a) => (calls.push(['select', ...a]), b),
       eq: (...a) => (calls.push(['eq', ...a]), b),
       not: (...a) => (calls.push(['not', ...a]), b),
+      order: (...a) => (calls.push(['order', ...a]), b),
       range: () => Promise.resolve({ data: [{ id: 1 }], error: null }),
     }
     const out = await fetchExploreExperiences({ from: t => (calls.push(['from', t]), b) })
@@ -207,5 +208,24 @@ describe('fetchExploreExperiences', () => {
       ['not', 'lat', 'is', null], ['not', 'lng', 'is', null],
     ]))
     expect(calls.find(c => c[0] === 'select')[1]).not.toMatch(/\*/)
+  })
+
+  it('pages past PostgREST\'s 1,000-row cap, in a stable order', async () => {
+    const ranges = []
+    const rows = Array.from({ length: 1300 }, (_, i) => ({ id: i }))
+    const b = {
+      select: () => b, eq: () => b, not: () => b, order: () => b,
+      range: (from, to) => (ranges.push([from, to]), Promise.resolve({ data: rows.slice(from, to + 1), error: null })),
+    }
+    const out = await fetchExploreExperiences({ from: () => b })
+    expect(out).toHaveLength(1300)
+    expect(ranges).toEqual([[0, 999], [1000, 1999]])
+  })
+
+  it('asks for what the price and open-now filters need', async () => {
+    const { EXPLORE_COLUMNS } = await import('../hooks/useExploreExperiences')
+    for (const col of ['price_tier', 'google_price_level', 'price_per_person', 'experience_type', 'tags', 'hours', 'experience_menus(price_min,price_max)', 'google_rating']) {
+      expect(EXPLORE_COLUMNS).toContain(col)
+    }
   })
 })
