@@ -28,7 +28,7 @@ const HELP_SECTIONS = [
     items: [
       {
         q: 'Where do listings, prices and ratings come from?',
-        a: "From public sources: Google Places, each business's own website and local press. Ratings are public Google ratings. If we don't know a price, we leave it blank instead of guessing — so \"Free\" always means free.",
+        a: "From public sources: Google Places, each business's own website and local press. Ratings are public Google ratings. If we don't know a price, we leave it blank instead of guessing — so \"Free\" always means free. Prices are per person unless noted.",
       },
       {
         q: 'How do sorting and filters work?',
@@ -41,7 +41,7 @@ const HELP_SECTIONS = [
       },
       {
         q: 'How are recommendations made?',
-        a: 'From your interest answers and the places you save. What you scroll past or tap in For You stays in your browser for that visit — it is never sent to us.',
+        a: 'From your interest answers and the places you save (saved places sync across your devices when you’re signed in). What you scroll past or tap in For You stays in your browser for that visit — it is never sent to us.',
         link: { to: '/interests', label: 'Set your interests' },
       },
       {

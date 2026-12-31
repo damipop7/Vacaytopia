@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Compass, Map, Sparkles, Heart, User, Box, Clapperboard } from 'lucide-react'
+import { Compass, Map, Route, Heart, User, Box, Clapperboard } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlist } from '../../hooks/useWishlist'
 
@@ -8,7 +8,7 @@ const ITEMS = [
   { to: '/feed',      icon: Clapperboard, label: 'For You' },
   { to: '/browse',    icon: Map,       label: 'Explore'  },
   { to: '/explore',   icon: Box,       label: '3D Map'   },
-  { to: '/itinerary', icon: Sparkles,  label: 'Plan'     },
+  { to: '/itinerary', icon: Route,     label: 'Plan'     },
   { to: '/profile',   icon: Heart,     label: 'Saved',   authOnly: true  },
   { to: '/auth',      icon: User,      label: 'Sign in', guestOnly: true },
 ]

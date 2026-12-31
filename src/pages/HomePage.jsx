@@ -430,13 +430,12 @@ export default function HomePage() {
         <SectionHeading label="How it works" title="Effortlessly simple." className="mb-10" />
         <div className="max-w-3xl mx-auto grid md:grid-cols-3 gap-6">
           {[
-            { n:'1', icon:'✨', t:'Tell us your vibe', d:'Take a 5-question quiz. Interests, budget, travel style. Under 60 seconds.' },
-            { n:'2', icon:'🧠', t:'We match your world', d:'The globe shows your cities. Our engine ranks every experience by how well it fits you.' },
-            { n:'3', icon:'🎉', t:'Book & explore', d:'Book directly, save to your wishlist, share with your crew. Enjoy your city like a local.' },
+            { n:'1', t:'Tell us what you like', d:'A short interests quiz: what you enjoy, your budget and how you travel. Under a minute.' },
+            { n:'2', t:'Get your matches', d:'Every place is ranked by how well it fits you, with real ratings and menu prices.' },
+            { n:'3', t:'Go, or plan it', d:'Save places, plan a day with AI, bring friends, or book. Explore like a local.' },
           ].map(s => (
             <div key={s.n} className="card p-8 hover:-translate-y-1 transition-transform">
               <div className="w-12 h-12 rounded-full bg-blue-brand text-white font-display font-black text-xl flex items-center justify-center mx-auto mb-4">{s.n}</div>
-              <div className="text-3xl mb-3">{s.icon}</div>
               <h3 className="font-display font-bold text-lg text-navy mb-2">{s.t}</h3>
               <p className="text-sm text-gray-500 leading-relaxed">{s.d}</p>
             </div>

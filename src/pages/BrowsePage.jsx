@@ -20,7 +20,7 @@ import {
   personalizedPicks,
 } from '../lib/experienceFilters'
 import FilterPanel from '../components/ui/FilterPanel'
-import { Clock, SlidersHorizontal, X, Navigation, Box, Sparkles } from 'lucide-react'
+import { Clock, SlidersHorizontal, X, Navigation, Box, CornerDownLeft, MessageSquareText } from 'lucide-react'
 
 
 const CATEGORIES = [
@@ -413,11 +413,6 @@ export default function BrowsePage() {
             <p className="text-sm text-gray-400 mt-0.5">
               {isLoading ? 'Finding the best matches...' : `${filtered.length} experience${filtered.length !== 1 ? 's' : ''}`}
             </p>
-            <p className="text-[11px] text-gray-400/90 mt-2 max-w-xl leading-relaxed">
-              <span className="font-semibold text-gray-500">Transparent pricing:</span> rates are per person unless noted.
-              Saved experiences sync everywhere (wishlist) — tune recommendations in{' '}
-              <Link to="/interests" className="text-blue-brand font-semibold hover:underline">Interests</Link>.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -518,7 +513,7 @@ export default function BrowsePage() {
                 aria-label="Search with AI"
                 title="Describe what you want and press Enter"
               >
-                <Sparkles size={16} aria-hidden="true" />
+                <CornerDownLeft size={16} aria-hidden="true" />
               </button>
               {awaitingAi && (
                 <p className="mt-1.5 text-xs text-blue-brand/80" data-testid="ai-search-hint">
@@ -532,7 +527,7 @@ export default function BrowsePage() {
         {/* Natural-language search — how the sentence was read, with a way out */}
         {nl.active && (
           <div className="mb-4 bg-blue-tint border border-blue-brand/15 rounded-card px-4 py-3 flex flex-wrap items-center gap-2" aria-live="polite" data-testid="nl-search-banner">
-            <Sparkles size={15} className="text-blue-brand flex-shrink-0" aria-hidden="true" />
+            <MessageSquareText size={15} className="text-blue-brand flex-shrink-0" aria-hidden="true" />
             {nl.status === 'loading' ? (
               <span className="text-sm text-blue-brand">Reading “{nl.query}”…</span>
             ) : nl.status === 'error' ? (

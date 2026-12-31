@@ -94,3 +94,49 @@ describe('ExperienceCard stays quiet', () => {
     expect(container.textContent + document.body.textContent).not.toMatch(/[✦✨]/)
   })
 })
+
+describe('UI cleanup part 2: copy and icons', () => {
+  const read = f => readFileSync(join(SRC, f), 'utf8')
+
+  it('no Sparkles icon anywhere in the app (the stock "AI" glyph)', () => {
+    const offenders = sourceFiles().filter(f => /\bSparkles\b/.test(readFileSync(f, 'utf8')))
+    expect(offenders).toEqual([])
+  })
+
+  it('Home "How it works" has no emoji and no out-of-date globe line', () => {
+    const home = read('pages/HomePage.jsx')
+    const how = home.slice(home.indexOf('label="How it works"'), home.indexOf('<EmailCapture'))
+    expect(how).not.toMatch(/\p{Extended_Pictographic}/u)
+    expect(how).not.toMatch(/globe shows your cities/)
+  })
+
+  it('the Browse header explanation lives on the Help page now', () => {
+    expect(read('pages/BrowsePage.jsx')).not.toMatch(/Transparent pricing/)
+    const help = read('pages/HelpPage.jsx')
+    expect(help).toContain('Prices are per person unless noted.')
+    expect(help).toMatch(/saved places sync across your devices/)
+  })
+})
+
+describe('"Everything in one place" is compact on phones', () => {
+  it('tiles are one row on phones: preview, tag and CTA text only from sm up', async () => {
+    const { default: WhatVtopiaDoes } = await import('../components/home/WhatVtopiaDoes')
+    render(<MemoryRouter><WhatVtopiaDoes /></MemoryRouter>)
+    const tiles = screen.getAllByTestId('feature-tile')
+    expect(tiles.length).toBeGreaterThan(0)
+    for (const t of tiles) {
+      expect(t.className).toMatch(/\bflex\b/)
+      expect(t.className).toMatch(/\bsm:block\b/)
+      const body = t.querySelector('p')
+      expect(body.className).toContain('line-clamp-1')
+    }
+    // the hero tile's mini itinerary is hidden below sm
+    const hero = tiles.find(t => t.textContent.includes('Your whole trip'))
+    expect(hero.querySelector('.hidden.sm\\:block')).not.toBeNull()
+    expect(hero.className).not.toMatch(/bg-gradient/)
+    // partner tiles hide their description below sm
+    for (const p of screen.getAllByTestId('partner-tile')) {
+      expect(p.querySelector('p').className).toMatch(/\bhidden\b.*\bsm:block\b/)
+    }
+  })
+})
