@@ -218,6 +218,10 @@ export default function AppLayout() {
 
       {/* ── Page Content ── */}
       <main className="flex-1">
+        {/* One-off messages passed in navigation state, e.g. after deleting an account */}
+        {typeof location.state?.notice === 'string' && (
+          <div role="status" className="bg-blue-tint text-blue-brand text-sm font-semibold text-center px-4 py-3">{location.state.notice}</div>
+        )}
         <Outlet />
       </main>
 

@@ -49,7 +49,7 @@ Vtopia uses **no advertising or tracking cookies** and no third-party analytics.
 | **Anthropic** (Claude) | Search text, chat messages, quiz answers for itineraries, listing details | AI search, concierge, itineraries, "About" blurbs. Sent through the API, which by default isn't used to train models |
 | **Google** | Google sign-in. Listing ids for photos. Visitors' browsers fetch fonts from Google Fonts (IP address) | Sign-in, photos, fonts |
 | **Resend** | Recipient email and message | Transactional email |
-| **Sentry** | Error reports: page URL, browser, a sample of performance traces | Fixing bugs (only when configured) |
+| **Sentry** | Error reports: page URL, browser. Page-load and navigation timings, with the page address, for 20% of visits (`tracesSampleRate`) | Fixing bugs (only when configured) |
 | **Formspree** | Email address | Newsletter sign-up on the home page |
 | **OpenFreeMap** | The visitor's IP address (map tiles) | 3D map |
 | **OpenWeather** | City coordinates only | Weather widget (when configured) |
@@ -58,8 +58,8 @@ Vtopia uses **no advertising or tracking cookies** and no third-party analytics.
 
 | Request | How it's handled | Deadline |
 |---|---|---|
-| **Access / portability** | Email privacy@vtopia.world from the account's address. (Self-service **Download my data** under Profile → Account is coming with migration 043) | 30 days |
-| **Deletion** | Email privacy@vtopia.world. (Self-service **Delete account** is coming with migration 043.) With bookings, always by hand | 30 days |
+| **Access / portability** | Profile → Account → **Download my data** (JSON file). "List an experience" forms aren't linked to an account: by email | instant / 30 days |
+| **Deletion** | Profile → Account → **Delete account** (migration 043). With bookings, handled by hand by email | instant / 30 days |
 | **Correction** | Edit the profile, or email privacy@vtopia.world | 30 days |
 | **Anything else** | Email privacy@vtopia.world | 30 days |
 

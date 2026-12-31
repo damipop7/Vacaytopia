@@ -1,37 +1,42 @@
 import { useNavigate } from 'react-router-dom'
 
+// Keep in step with docs/legal/data-inventory.md (the fact sheet behind this page).
 const SECTIONS = [
   {
-    title: 'What data we collect',
-    body: `When you create a Vtopia account we collect your name, email address, and password (hashed — never stored in plain text). When you take the interest quiz we store your answers to power your personalised recommendations. When you make a booking we collect your contact details and store a reference to your Stripe payment — we never see or store your full card number. When you browse we optionally track which experiences you view and save, solely to improve your recommendations.`,
+    title: 'What we collect',
+    body: `Only what you give us. Your account: email, a securely hashed password (or your Google sign-in), and your name and photo if you add them. Your interest answers, saved places, saved itineraries, group trips, reviews and bookings. For bookings we store your contact name, email and phone, any special requests, the amount and a Stripe payment reference — never your card number. If you send a partner form (list an experience, claim a listing, become a guide) we keep what you write in it. "List an experience" forms aren't linked to an account, so they're not in your download: email us for a copy.`,
   },
   {
-    title: 'How we use your data',
-    body: `We use your data to: show you personalised experience recommendations, process your bookings and send confirmation emails, improve the Vtopia platform, and communicate with you about your account. We do not use your data for advertising to third parties, we do not build advertising profiles, and we never sell your data to anyone — ever.`,
+    title: 'What stays on your device',
+    body: `What you browse, skip or swipe, your Browse filters and scroll position, and your location for "Near Me" stay in your browser and are never stored by us. (Our error monitor, Sentry, does receive the address of the page when something breaks, and page-load timings for about 1 in 5 visits; see below.) Settings like dark map and language are saved on your device only. AI searches are turned into filters and are not stored.`,
   },
   {
-    title: 'Who we share data with',
-    body: `We share only what is necessary with trusted service providers: Supabase (database and authentication — data stored in US East), Stripe (payment processing — they handle all card data under PCI-DSS compliance), and Vercel (hosting). All providers are contractually required to protect your data and may not use it for their own purposes.`,
+    title: 'How we use it',
+    body: `To show recommendations, run your itineraries and trips, process bookings and send booking emails, answer your messages, and keep Vtopia secure (for example limiting how often AI features can be used). We don't sell your data, we don't build advertising profiles, and we don't use advertising or tracking cookies.`,
   },
   {
-    title: 'Your rights (GDPR)',
-    body: `You have the right to: access all data we hold about you (request via Settings → Download my data), correct inaccurate data, delete your account and all associated data (Settings → Delete account), withdraw consent for optional data processing at any time, and lodge a complaint with your local data protection authority. We will respond to all data requests within 30 days.`,
+    title: 'Who processes it for us',
+    body: `Supabase (database and sign-in, US), Vercel (hosting), Stripe (payments — they handle card details), Anthropic (Claude, which powers AI search, chat and itineraries — receives the text you type into those features and listing details), Google (sign-in with Google, listing photos, and web fonts your browser loads), Resend (emails), Sentry (error reports, plus page-load and navigation timings with the page address for about 1 in 5 visits, to find slow pages), Formspree (newsletter sign-ups) and OpenFreeMap (map tiles, which see your IP address). Each gets only what it needs for that job.`,
   },
   {
-    title: 'Data retention',
-    body: `We keep your account data for as long as your account is active. Booking records are retained for 7 years for legal and tax purposes. If you delete your account all personal data is permanently deleted within 30 days, except where retention is legally required.`,
+    title: 'How long we keep it',
+    body: `Account data stays until you delete your account. Booking records are kept for 7 years for tax and legal reasons. Abuse-protection counters use a scrambled (hashed) identifier and are deleted after 2 days. Partner forms are kept until handled and deleted on request.`,
+  },
+  {
+    title: 'Your rights and choices',
+    body: `Download everything we hold about you any time: Profile → Account → Download my data. Delete your account: Profile → Account → Delete account (if you have bookings, email us and we'll delete everything except the payment records we must keep). You can correct your details in your profile, change your email, or ask us anything at privacy@vtopia.world. We answer within 30 days. Depending on where you live (for example the EU, UK or California) you may also have the right to object, restrict processing or complain to a data protection authority.`,
   },
   {
     title: 'Security',
-    body: `All data is transmitted over HTTPS. Your database rows are protected by Row Level Security — you can only read your own data. Passwords are hashed by Supabase Auth using bcrypt. We perform regular security reviews and keep all dependencies up to date.`,
+    body: `Everything is sent over HTTPS. Database rules (row-level security) let you read only your own private data. Passwords are hashed by Supabase Auth. Payment and AI keys stay on our servers, never in your browser. Found a problem? See our security policy on GitHub or email support@vtopia.world with "SECURITY" in the subject.`,
   },
   {
-    title: 'Cookies',
-    body: `Vtopia uses a single session cookie to keep you logged in. We do not use tracking cookies, advertising cookies, or third-party analytics cookies. You can clear your session at any time by signing out.`,
+    title: 'Children',
+    body: `Vtopia is for adults. Accounts and bookings require you to be 18 or older, and we don't knowingly collect data from children under 13.`,
   },
   {
-    title: 'Contact',
-    body: `For any privacy questions or data requests, email privacy@vtopia.world. We aim to respond within 5 business days.`,
+    title: 'Changes and contact',
+    body: `If we change what we collect we'll update this page and its date, and tell account holders about important changes by email. Questions or requests: privacy@vtopia.world.`,
   },
 ]
 
@@ -51,7 +56,7 @@ export default function PrivacyPage() {
         <div className="mb-10">
           <div className="text-xs font-bold tracking-widest uppercase text-gold-brand mb-2">Legal</div>
           <h1 className="font-display font-black text-4xl text-navy mb-3">Privacy Policy</h1>
-          <p className="text-gray-400 text-sm">Last updated: April 2026 · Effective immediately</p>
+          <p className="text-gray-400 text-sm">Last updated: December 2026</p>
         </div>
 
         {/* Data promise banner */}
