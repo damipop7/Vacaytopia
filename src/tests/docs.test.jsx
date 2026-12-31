@@ -127,3 +127,56 @@ describe('repo docs', () => {
     expect(prose.match(/\b(vtopia|VTOPIA|VTopia)\b/g) ?? [], f).toEqual([])
   })
 })
+
+// Facts the review caught: the docs must match the code, not what we hoped it does
+describe('docs match the code', () => {
+  it('never promise that every migration can be re-run, and warn about 001', () => {
+    const adr = read('docs/adr/0006-migrations-by-hand.md')
+    expect(adr).toMatch(/Never run `001_initial_schema\.sql`/)
+    expect(adr).not.toMatch(/each one is safe to run twice/)
+    expect(read('docs/operations/deployment.md')).not.toMatch(/Migrations are written to be safe to re-run\./)
+    expect(read('supabase/migrations/001_initial_schema.sql')).toMatch(/drop table if exists \w+\s+cascade/i)
+  })
+
+  it('name generate-itinerary as the AI function without a daily cap, while that is true', () => {
+    const fn = read('supabase/functions/generate-itinerary/index.ts')
+    if (!fn.includes('takeAiCall')) {
+      expect(read('docs/adr/0005-ai-cost-limits.md')).toMatch(/generate-itinerary[\s\S]*no site-wide daily cap/)
+    }
+  })
+
+  it('do not call CORS access control', () => {
+    const doc = read('docs/edge-functions.md')
+    expect(doc).not.toMatch(/only accepts browser calls/)
+    expect(doc).toMatch(/CORS is not access control/)
+  })
+
+  it('list every profile role the database allows', () => {
+    const roles = read('supabase/migrations/001_initial_schema.sql').match(/check \(role in \(([^)]+)\)\)/)[1]
+    const doc = read('docs/data-model.md')
+    for (const r of roles.match(/'(\w+)'/g).map(s => s.slice(1, -1))) expect(doc).toContain(`\`${r}\``)
+  })
+
+  it('the data inventory lists booking contact details and every vtopia_ storage key in src', () => {
+    const inv = read('docs/legal/data-inventory.md')
+    expect(inv).toMatch(/contact name, contact email/)
+    const keys = new Set()
+    const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).forEach(e => {
+      const p = `${d}/${e.name}`
+      if (e.isDirectory()) { if (e.name !== 'tests') walk(p) } else if (/\.(jsx?|tsx?)$/.test(e.name)) {
+        for (const m of read(p).matchAll(/['"`](vtopia_[a-z_]+)['"`]/g)) keys.add(m[1])
+      }
+    })
+    walk('src')
+    const missing = [...keys].filter(k => !inv.includes(k))
+    expect(missing).toEqual([])
+  })
+
+  it('partner docs only sell placements the site shows', () => {
+    const browse = read('src/pages/BrowsePage.jsx') + read('src/pages/HomePage.jsx')
+    if (!/is_sponsored|is_featured/.test(browse)) {
+      const doc = read('docs/partners/venues-and-guides.md')
+      expect(doc).not.toMatch(/\| \*\*\w+\*\* \|[^|]*(priority placement|spotlight|hero)/i)
+    }
+  })
+})

@@ -13,7 +13,7 @@ Production changes need the owner's explicit OK: merges, migrations, function de
 ## Releasing a change
 
 1. The PR is green: lint, unit tests and the build all pass.
-2. **Migrations go first.** If the PR adds a migration, run it in the SQL Editor *before* merging, so the new code never runs against an old database. Migrations are written to be safe to re-run.
+2. **Migrations go first.** If the PR adds a migration, run it in the SQL Editor *before* merging, so the new code never runs against an old database. New migrations are written to be safe to re-run, but older ones aren't, and `001_initial_schema.sql` drops every table: never re-run a file without reading it first (see [ADR 0006](../adr/0006-migrations-by-hand.md)).
 3. **Then edge functions.** Deploy any function the PR changed (see [../edge-functions.md](../edge-functions.md#deploying)).
 4. **Merge.** Vercel deploys the website.
 5. **Check it:**
@@ -53,4 +53,4 @@ You can also check through the public REST API with the anon key, for data the p
 | Website | vtopia.world (Vercel) | `npm run dev` |
 | Database | the one Supabase project | the same project, through the anon key |
 
-There is no separate staging database yet. This is why migrations must be safe to re-run and changes that only add things are preferred.
+There is no separate staging database yet. This is why new migrations should be safe to re-run and changes that only add things are preferred.

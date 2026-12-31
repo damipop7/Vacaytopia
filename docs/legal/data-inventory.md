@@ -15,7 +15,7 @@ A record of what personal data Vtopia handles, where it's kept, who processes it
 | Saved itineraries | The user | Coming back to a plan | Account deleted |
 | Group trips, membership, votes, budget contributions | The user and their trip mates | Trip planning | Account deleted (trips they created stay for the other members, with the creator removed) |
 | Reviews (stars and text) | The user | Shown publicly with first and last name | Account deleted |
-| Bookings: contact phone, special requests, amount, status, Stripe payment id | The user | Fulfilling the booking, refunds, tax | **7 years** (financial records). This blocks automatic account deletion |
+| Bookings: contact name, contact email, contact phone, special requests, amount, status, Stripe payment id | The user | Fulfilling the booking, refunds, tax | **7 years** (financial records). This blocks automatic account deletion |
 | Partner forms: name, email, phone, business details, guide bio and links | Venues and guides | Reviewing applications | Until handled. Delete on request |
 | Ticket-alert emails | "Notify me" (World Cup era) | Ticket news | **Clear them out**: that feature has ended (see TODO) |
 | AI limit counters: salted hash of IP or user id | Automatic | Abuse and cost protection | **2 days** |
@@ -31,6 +31,8 @@ A record of what personal data Vtopia handles, where it's kept, who processes it
 | `vtopia_onboarding_shown`, `vtopia_onboarding_interests`, `vtopia_gate_dismissed`, `vtopia_oauth_from` | session | Flow flags |
 | `vtopia_persona` | local | Answers from the welcome popup |
 | `vtopia_local_favs` | local | Favorites saved before signing in |
+| `vtopia_cosave_session` | session | Places saved during this visit, for "also saved" suggestions |
+| `vtopia_cosave` | local | Groups of places saved together, the last 200 visits at most (ids only, no names or times). Stays until browser data is cleared; never sent to a server |
 | `vtopia_map_theme`, `vtopia_locale` | local | Dark map, language |
 | Supabase sign-in session | local | Staying signed in |
 | Near Me location | memory only | Used once for distance, never saved |
@@ -56,8 +58,8 @@ Vtopia uses **no advertising or tracking cookies** and no third-party analytics.
 
 | Request | How it's handled | Deadline |
 |---|---|---|
-| **Access / portability** | Profile → **Download my data** (JSON file) | instant |
-| **Deletion** | Profile → **Delete account**. With bookings, handled by hand by email | instant / 30 days |
+| **Access / portability** | Email privacy@vtopia.world from the account's address. (Self-service **Download my data** under Profile → Account is coming with migration 043) | 30 days |
+| **Deletion** | Email privacy@vtopia.world. (Self-service **Delete account** is coming with migration 043.) With bookings, always by hand | 30 days |
 | **Correction** | Edit the profile, or email privacy@vtopia.world | 30 days |
 | **Anything else** | Email privacy@vtopia.world | 30 days |
 

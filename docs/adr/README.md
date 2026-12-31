@@ -8,6 +8,6 @@ Short notes on decisions that shape the code. Each record says what was decided 
 | [0002](0002-honest-prices-and-ratings.md) | Honest prices and ratings: unknown is never shown as free or rated | Accepted |
 | [0003](0003-google-photos-through-a-proxy.md) | Google photos are served through a proxy, never stored | Accepted |
 | [0004](0004-session-only-behavior-data.md) | Behavior data stays in the visitor's browser | Accepted |
-| [0005](0005-ai-cost-limits.md) | Every AI call has a per-visitor limit and a daily cap | Accepted |
+| [0005](0005-ai-cost-limits.md) | AI calls have per-visitor limits and daily caps | Accepted |
 | [0006](0006-migrations-by-hand.md) | Migrations are applied by hand in the SQL Editor | Accepted |
 | [0007](0007-free-data-sources-only.md) | Free, permitted data sources only | Accepted |

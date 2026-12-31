@@ -85,7 +85,7 @@ const HELP_SECTIONS = [
       },
       {
         q: 'How do I download or delete my data?',
-        a: 'Go to Profile → Account and choose "Download my data" or "Delete account".',
+        a: 'Email privacy@vtopia.world from the address on your account and we will send you your data or delete your account, within 30 days.',
         link: { to: '/profile', label: 'Open your profile' },
       },
     ],

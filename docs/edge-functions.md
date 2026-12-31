@@ -6,7 +6,7 @@ These are Deno functions in [`supabase/functions/`](../supabase/functions/). Cod
 - `publicKey.ts`: accepts the site's public key
 - `searchVocab.ts`: the vocabulary for AI search
 
-Every function only accepts browser calls from `vtopia.world`, `www.vtopia.world` and localhost. Anything built into an email (HTML) is escaped.
+The functions the site calls send CORS headers for `vtopia.world`, `www.vtopia.world` and localhost. **CORS is not access control:** it only stops other websites' pages from reading the reply, and anyone can still call a function directly. Who may call a function is decided by the checks in the table below (public key, sign-in, admin role, Stripe signature, rate limits). Two exceptions on CORS: `place-photo` allows any origin, because it is an image URL, and `stripe-webhook` is called by Stripe's servers and trusts only Stripe's signature. Anything built into an email (HTML) is escaped.
 
 ## Reference
 

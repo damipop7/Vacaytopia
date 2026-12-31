@@ -33,7 +33,7 @@ The types are `feat`, `fix`, `perf`, `test`, `docs`, `chore` and `ci`. The scope
 ## Database changes
 
 - Add a new numbered file in `supabase/migrations/`, such as `043_<what>.sql`. Never edit a migration that has already been applied.
-- Make migrations safe to run twice: use `IF NOT EXISTS` and `CREATE OR REPLACE`.
+- Make new migrations safe to run twice: use `IF NOT EXISTS`, `DROP POLICY IF EXISTS` and `CREATE OR REPLACE`. (Older files aren't all like this, and `001` drops every table: never re-run one without reading it.)
 - Every new table needs row-level security turned on, plus policies.
 - Migrations are applied by hand in **Supabase Dashboard → SQL Editor**.
   - **Never run `supabase db push`.** The remote migration history is empty, so it would try to re-run every migration.

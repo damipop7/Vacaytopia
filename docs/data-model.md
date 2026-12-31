@@ -11,18 +11,18 @@ The migrations in [`supabase/migrations/`](../supabase/migrations/) are the sour
 | Table | What it holds | Who can see it |
 |---|---|---|
 | `experiences` | Every listing, about 1,300 active: title, category, `experience_type`, location (`lat`/`lng`), hours, `google_rating`/`google_review_count`, `price_per_person` (0 = unknown), `price_tier`, `tags` (vibe tags), `link_status`, `is_active` | Anyone can read active rows. Only admins can write. A trigger keeps them to the home city (migration 031) |
-| `experience_menus` | Menu items and prices, or a link to the venue's own menu (migration 038) | Anyone reads. Admins and scripts write |
+| `experience_menus` | Menu items and prices, or a link to the venue's own menu (migration 038) | Anyone reads. Only the import script (service role) writes: browser clients, admins included, have read access only |
 | `cities` | City records (only Kansas City is active) | Anyone reads |
 | `guides` | Approved local guides | Anyone reads |
 | `reviews` | Vtopia's own star ratings and comments | Anyone reads. A signed-in user writes only their own |
 | `review_authors` (view) | First name, last name and avatar of people who wrote reviews | Anyone reads (migration 035) |
-| `sponsored_listings` | Paid placements | Anyone reads |
+| `sponsored_listings` | Paid placements | Server only: row level security is on with no read policy, so the browser can't read it. The Sponsored badge comes from `experiences.is_sponsored` |
 
 ### Visitor data (private to the owner)
 
 | Table | What it holds | Who can see it | When it's removed |
 |---|---|---|---|
-| `profiles` | Name, avatar, `role` (`user` or `admin`). Created automatically by `handle_new_user` | **Only the user.** Admins read all. Only admins can change `role` (migrations 034 and 035) | When the account is deleted |
+| `profiles` | Name, avatar, `role`: `user`, `guide` (an approved local guide), `partner` (a business partner, allowed into the admin dashboard) or `admin`. Created automatically by `handle_new_user` | **Only the user.** Admins read all. Only admins can change `role` (migrations 034 and 035) | When the account is deleted |
 | `quiz_results` | Interest quiz answers, which drive recommendations | The user only | When the account is deleted |
 | `wishlists` | Saved places | The user only | When the account is deleted |
 | `itineraries` | Saved AI itineraries. Sharing goes through `get_shared_itinerary` | The owner only (migration 041) | When the account is deleted |
@@ -45,7 +45,7 @@ The tables are `trips`, `trip_members`, `trip_experiences`, `trip_experience_vot
 | `guide_applications` | "Become a guide" applications |
 | `ad_contracts` | Advertising contracts: tier, status, contract text (migration 028) |
 
-People can send these forms without signing in, but only admins can read them.
+People can send these forms without signing in. Only admins read the full queues; a signed-in claimant can also read their own `experience_claims` rows (migration 014).
 
 ### Operations (server only, never readable from the browser)
 

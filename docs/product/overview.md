@@ -16,7 +16,7 @@
 |---|---|
 | **Browse** about 1,300 vetted local places, with honest prices and ratings, filters (price, rating, neighborhood, vibe, open now) and sorting | **List** an experience, or **claim** an existing listing |
 | **AI search:** "cheap date night with live music" becomes the right filters | **Monthly reports** on bookings and ratings |
-| **For You:** a swipeable feed that learns what you like during the visit | **Advertising:** sponsored placement, homepage spotlight, newsletter and social |
+| **For You:** a swipeable feed that learns what you like during the visit | **Advertising:** a Sponsored badge today; Browse placement and a homepage spotlight are planned |
 | **3D map** of neighborhoods, with light and dark modes | **Become a guide:** apply to host experiences |
 | **AI itinerary:** a day-by-day plan with travel times and the next step for every stop | |
 | **Plan with friends:** shared trips, voting, budget and calendar | |

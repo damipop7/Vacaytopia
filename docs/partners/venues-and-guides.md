@@ -46,11 +46,9 @@ Listed partners can get a **monthly email report** with bookings made through Vt
 
 Advertising is optional, and every paid placement is clearly labeled **Sponsored**.
 
-| Tier | Includes | Campaign |
-|---|---|---|
-| **Starter** | Sponsored badge and priority placement in Browse | 30 days |
-| **Featured** | Homepage spotlight and a pinned spot in your category | 60 days |
-| **Premium** | Homepage hero, newsletter feature and social video | 90 days |
+Today a paid placement adds the **Sponsored** badge to your listing for the length of the campaign (30, 60 or 90 days, by tier).
+
+Priority placement in Browse and a homepage spotlight are **planned, not built yet**. We won't sell them until they work, and your contract lists exactly what you get.
 
 Ask hello@vtopia.world for current prices. Contracts are sent and signed by email.
 
