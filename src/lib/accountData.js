@@ -4,6 +4,13 @@
 // What's collected and why is documented in docs/legal/data-inventory.md —
 // keep EXPORT_TABLES in step with it.
 
+// Columns that point at a user but are deliberately not exported (accountData.test.jsx
+// fails if a migration adds a user column that is in neither list).
+export const NOT_EXPORTED = {
+  'itinerary_generation_log.user_id': 'rate-limit counter, server only, no content',
+  'ad_contracts.created_by': 'the admin who wrote the contract, not the visitor',
+}
+
 // [label in the file, table, column holding the user's id]
 export const EXPORT_TABLES = [
   ['profile', 'profiles', 'id'],
@@ -14,6 +21,10 @@ export const EXPORT_TABLES = [
   ['reviews', 'reviews', 'user_id'],
   ['trips_created', 'trips', 'created_by'],
   ['trip_memberships', 'trip_members', 'user_id'],
+  ['trip_places_added', 'trip_experiences', 'added_by'],
+  ['trip_votes', 'trip_experience_votes', 'user_id'],
+  ['trip_activity', 'trip_activity', 'user_id'],
+  ['guide_profile', 'guides', 'user_id'],
   ['guide_applications', 'guide_applications', 'user_id'],
   ['listing_claims', 'experience_claims', 'user_id'],
 ]
@@ -53,6 +64,15 @@ export async function exportMyData(client, user, storage = globalThis) {
     if (error) { failed.push(label); data[label] = []; return }
     data[label] = rows ?? []
   }))
+  // Budget contributions are keyed by trip membership, not by user
+  const memberIds = (data.trip_memberships ?? []).map(m => m.id).filter(Boolean)
+  if (memberIds.length) {
+    const { data: rows, error } = await client.from('trip_budget_contributions').select('*').in('member_id', memberIds)
+    if (error) failed.push('trip_budget_contributions')
+    data.trip_budget_contributions = error ? [] : rows ?? []
+  } else {
+    data.trip_budget_contributions = []
+  }
   data.on_this_device = deviceData(storage)
   if (failed.length) data.could_not_load = failed.sort()
   return data

@@ -17,6 +17,10 @@ vi.mock('../lib/supabase', () => ({
           db.calls.push([table, col, val])
           return Promise.resolve(db.errors[table] ? { data: null, error: { message: 'denied' } } : { data: db.rows[table] ?? [], error: null })
         },
+        in: (col, vals) => {
+          db.calls.push([table, col, vals])
+          return Promise.resolve(db.errors[table] ? { data: null, error: { message: 'denied' } } : { data: db.rows[table] ?? [], error: null })
+        },
       }),
     }),
     rpc: (...a) => db.rpc(...a),
@@ -27,7 +31,7 @@ vi.mock('../lib/supabase', () => ({
 const auth = vi.hoisted(() => ({ state: {} }))
 vi.mock('../store/authStore', () => ({ useAuthStore: sel => (sel ? sel(auth.state) : auth.state) }))
 
-import { EXPORT_TABLES, exportMyData, deleteMyAccount, clearDeviceData, deviceData, exportFileName } from '../lib/accountData'
+import { EXPORT_TABLES, NOT_EXPORTED, exportMyData, deleteMyAccount, clearDeviceData, deviceData, exportFileName } from '../lib/accountData'
 import AccountSettings from '../components/profile/AccountSettings'
 import PrivacyPage from '../pages/PrivacyPage'
 
@@ -56,6 +60,33 @@ describe('exportMyData', () => {
     expect(data.saved_places).toEqual([{ experience_id: 'e1' }])
     expect(data.on_this_device).toEqual({ 'local:vtopia_map_theme': 'dark', 'session:vtopia_browse_state': { search: 'bbq' } })
     expect(data.could_not_load).toBeUndefined()
+  })
+
+  it('exports every column in the migrations that points at a user (or says why not)', () => {
+    const dir = 'supabase/migrations/'
+    const userCols = new Set()
+    for (const f of fs.readdirSync(path.join(ROOT, dir)).sort()) {
+      let table = null
+      for (const line of read(dir + f).split(/\r?\n/)) {
+        const t = line.match(/create table (?:if not exists )?(?:public\.)?(\w+)/i)
+        if (t) table = t[1]
+        const c = line.match(/^\s*(\w+)\s+uuid\b[^-]*references\s+(?:auth\.users|(?:public\.)?profiles)\b/i)
+        if (c && table) userCols.add(`${table}.${c[1]}`)
+        const a = line.match(/alter table (?:public\.)?(\w+)\s+add column (?:if not exists )?(\w+)\s+uuid[^-]*references\s+(?:auth\.users|(?:public\.)?profiles)/i)
+        if (a) userCols.add(`${a[1]}.${a[2]}`)
+      }
+    }
+    expect(userCols.size).toBeGreaterThan(10)
+    const exported = new Set(EXPORT_TABLES.map(([, t, c]) => `${t}.${c}`))
+    expect([...userCols].filter(k => !exported.has(k) && !NOT_EXPORTED[k])).toEqual([])
+  })
+
+  it('adds budget contributions through the trip memberships', async () => {
+    db.rows.trip_members = [{ id: 'm1', trip_id: 't1' }, { id: 'm2', trip_id: 't2' }]
+    db.rows.trip_budget_contributions = [{ member_id: 'm1', amount: 40 }]
+    const data = await exportMyData((await import('../lib/supabase')).supabase, USER)
+    expect(db.calls).toContainEqual(['trip_budget_contributions', 'member_id', ['m1', 'm2']])
+    expect(data.trip_budget_contributions).toEqual([{ member_id: 'm1', amount: 40 }])
   })
 
   it('covers the tables in the data inventory', () => {
@@ -113,6 +144,11 @@ describe('migration 043 delete_my_account()', () => {
     expect(sql).toMatch(/FROM public\.bookings WHERE user_id = me/)
     expect(sql).toMatch(/only admin/)
     expect(sql).toMatch(/DELETE FROM public\.reviews WHERE user_id = me/)
+  })
+  it("locks the admin rows before the last-admin check, so two admins can't both pass it", () => {
+    const lock = sql.search(/FROM public\.profiles WHERE role = 'admin' FOR UPDATE/)
+    expect(lock).toBeGreaterThan(-1)
+    expect(lock).toBeLessThan(sql.indexOf("IF EXISTS (SELECT 1 FROM public.profiles WHERE id = me AND role = 'admin')"))
   })
 })
 
@@ -204,6 +240,15 @@ describe('Privacy page', () => {
     page()
     const text = document.body.textContent
     for (const p of ['Supabase', 'Vercel', 'Stripe', 'Anthropic', 'Google', 'Resend', 'Sentry', 'Formspree', 'OpenFreeMap']) expect(text).toContain(p)
+  })
+  it('discloses Sentry page timings whenever browser tracing is on', () => {
+    page()
+    const text = document.body.textContent
+    if (/browserTracingIntegration/.test(read('src/main.jsx'))) {
+      expect(text).not.toMatch(/stay in your browser and are never sent/)
+      expect(text).toMatch(/Sentry[^.]*page-load[^.]*timings/)
+    }
+    expect(text).toMatch(/contact name, email and phone/)
   })
   it('points to the controls that exist and is dated', () => {
     page()

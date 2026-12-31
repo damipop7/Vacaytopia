@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom'
 const SECTIONS = [
   {
     title: 'What we collect',
-    body: `Only what you give us. Your account: email, a securely hashed password (or your Google sign-in), and your name and photo if you add them. Your interest answers, saved places, saved itineraries, group trips, reviews and bookings. For bookings we store your contact phone, any special requests, the amount and a Stripe payment reference — never your card number. If you send a partner form (list an experience, claim a listing, become a guide) we keep what you write in it.`,
+    body: `Only what you give us. Your account: email, a securely hashed password (or your Google sign-in), and your name and photo if you add them. Your interest answers, saved places, saved itineraries, group trips, reviews and bookings. For bookings we store your contact name, email and phone, any special requests, the amount and a Stripe payment reference — never your card number. If you send a partner form (list an experience, claim a listing, become a guide) we keep what you write in it. "List an experience" forms aren't linked to an account, so they're not in your download: email us for a copy.`,
   },
   {
     title: 'What stays on your device',
-    body: `What you browse, skip or swipe, your Browse filters and scroll position, and your location for "Near Me" stay in your browser and are never sent to us. Settings like dark map and language are saved on your device only. AI searches are turned into filters and are not stored.`,
+    body: `What you browse, skip or swipe, your Browse filters and scroll position, and your location for "Near Me" stay in your browser and are never stored by us. (Our error monitor, Sentry, does receive the address of the page when something breaks, and page-load timings for about 1 in 5 visits; see below.) Settings like dark map and language are saved on your device only. AI searches are turned into filters and are not stored.`,
   },
   {
     title: 'How we use it',
@@ -16,7 +16,7 @@ const SECTIONS = [
   },
   {
     title: 'Who processes it for us',
-    body: `Supabase (database and sign-in, US), Vercel (hosting), Stripe (payments — they handle card details), Anthropic (Claude, which powers AI search, chat and itineraries — receives the text you type into those features and listing details), Google (sign-in with Google, listing photos, and web fonts your browser loads), Resend (emails), Sentry (error reports), Formspree (newsletter sign-ups) and OpenFreeMap (map tiles, which see your IP address). Each gets only what it needs for that job.`,
+    body: `Supabase (database and sign-in, US), Vercel (hosting), Stripe (payments — they handle card details), Anthropic (Claude, which powers AI search, chat and itineraries — receives the text you type into those features and listing details), Google (sign-in with Google, listing photos, and web fonts your browser loads), Resend (emails), Sentry (error reports, plus page-load and navigation timings with the page address for about 1 in 5 visits, to find slow pages), Formspree (newsletter sign-ups) and OpenFreeMap (map tiles, which see your IP address). Each gets only what it needs for that job.`,
   },
   {
     title: 'How long we keep it',

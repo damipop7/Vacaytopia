@@ -63,9 +63,9 @@ Supabase's free plan pauses a project after a stretch with no database activity.
 
 ## Someone asks for their data or account deletion
 
-- **Until migration 043 and PR #112 are live,** both are handled by hand: export the user's rows from the tables in [../data-model.md](../data-model.md), or delete the user under Admin → Users.
-- **After that, Download my data:** Profile → Account → **Download my data** gives the visitor a JSON file.
-- **After that, Delete account:** Profile → Account → **Delete account**.
+- **Download my data:** Profile → Account → **Download my data** gives the visitor a JSON file.
+  - "List an experience" forms (`operator_submissions`) aren't linked to an account: send those by hand, after checking the requester owns that email.
+- **Delete account:** Profile → Account → **Delete account** (migration 043).
   - If they have bookings, it can't delete automatically: bookings are payment records.
   - In that case, reply within 30 days and remove what you can by hand.
 - What we hold and how long we keep it is listed in [../legal/data-inventory.md](../legal/data-inventory.md).

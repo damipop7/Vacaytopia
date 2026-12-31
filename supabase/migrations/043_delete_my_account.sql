@@ -31,6 +31,10 @@ BEGIN
       USING ERRCODE = 'P0001';
   END IF;
 
+  -- Lock the admin rows first, so two last admins deleting at the same moment
+  -- run one after the other: the second then sees it is the only admin left.
+  PERFORM 1 FROM public.profiles WHERE role = 'admin' FOR UPDATE;
+
   IF EXISTS (SELECT 1 FROM public.profiles WHERE id = me AND role = 'admin')
      AND NOT EXISTS (SELECT 1 FROM public.profiles WHERE role = 'admin' AND id <> me) THEN
     RAISE EXCEPTION 'You are the only admin. Make someone else an admin first.'
