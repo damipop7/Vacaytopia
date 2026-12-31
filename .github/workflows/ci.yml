@@ -1,0 +1,30 @@
+name: CI
+
+# Lint and unit tests on every pull request and every push to main.
+# Live tests (src/tests/live) need real Supabase keys, so they don't run here.
+# No secrets are used.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx vitest run --exclude "src/tests/live/**" --exclude "node_modules/**" --exclude "tests/e2e/**"
