@@ -12,6 +12,7 @@ A record of what personal data Vtopia handles, where it's kept, who processes it
 | First and last name, avatar | Profile | Shown on reviews the user writes | Account deleted |
 | Interest quiz answers (`quiz_results`) | The user | Recommendations | Account deleted |
 | Saved places (`wishlists`) | The user | The Saved list and recommendations | Account deleted |
+| Places marked "Been here" + loved it / not for me (`experience_visits`, migration 044) | The user, by tapping the button (never location tracking) | For You feed: hides places you've been, favors ones like places you loved | Account deleted, or un-tapped |
 | Saved itineraries | The user | Coming back to a plan | Account deleted |
 | Group trips, membership, votes, budget contributions | The user and their trip mates | Trip planning | Account deleted (trips they created stay for the other members, with the creator removed) |
 | Reviews (stars and text) | The user | Shown publicly with first and last name | Account deleted |

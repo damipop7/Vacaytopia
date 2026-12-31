@@ -44,6 +44,11 @@ const HELP_SECTIONS = [
         a: 'From your interest answers and the places you save. What you scroll past or tap in For You stays in your browser for that visit — it is never sent to us.',
         link: { to: '/interests', label: 'Set your interests' },
       },
+      {
+        q: 'What does “Been here” do?',
+        a: 'In For You, tap “Been here” on a place you’ve visited and say whether you loved it. The feed stops showing it and looks for more like the places you loved. It’s saved to your account so it works on every device, it only ever comes from your tap (never your location), and you can see or delete it under Profile → Account.',
+        link: { to: '/feed', label: 'Open For You' },
+      },
     ],
   },
   {

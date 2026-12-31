@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 const SECTIONS = [
   {
     title: 'What we collect',
-    body: `Only what you give us. Your account: email, a securely hashed password (or your Google sign-in), and your name and photo if you add them. Your interest answers, saved places, saved itineraries, group trips, reviews and bookings. For bookings we store your contact name, email and phone, any special requests, the amount and a Stripe payment reference — never your card number. If you send a partner form (list an experience, claim a listing, become a guide) we keep what you write in it. "List an experience" forms aren't linked to an account, so they're not in your download: email us for a copy.`,
+    body: `Only what you give us. Your account: email, a securely hashed password (or your Google sign-in), and your name and photo if you add them. Your interest answers, saved places, places you mark “Been here” in the For You feed (and whether you loved them), saved itineraries, group trips, reviews and bookings. For bookings we store your contact name, email and phone, any special requests, the amount and a Stripe payment reference — never your card number. If you send a partner form (list an experience, claim a listing, become a guide) we keep what you write in it. "List an experience" forms aren't linked to an account, so they're not in your download: email us for a copy.`,
   },
   {
     title: 'What stays on your device',

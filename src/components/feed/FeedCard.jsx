@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, ThumbsDown, Sparkles, Share2, Navigation, Info, Footprints } from 'lucide-react'
+import { MapPinCheck } from 'lucide-react'
 import { topVibeTags } from '../../lib/vibeTags'
 import { isOpenNow } from '../../lib/openingHours'
 import { districtFor, getDistrict } from '../../lib/districts'
@@ -19,7 +20,7 @@ const CATEGORY_MARK = {
  * reason it's in your feed, vibe tags, and a TikTok-style action rail.
  * Double-tap the photo to like.
  */
-export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike, onShare }) {
+export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike, onShare, beenHere = false, onBeenHere }) {
   const [burst, setBurst] = useState(0)
   const [photoFailed, setPhotoFailed] = useState(false)
   const photo = experiencePhoto(exp)
@@ -114,6 +115,11 @@ export default function FeedCard({ exp, active, liked, closeBy, onSignal, onLike
         <RailButton label="Not for me" onClick={() => onSignal(exp, 'hide', true)}>
           <ThumbsDown size={22} />
         </RailButton>
+        {onBeenHere && (
+          <RailButton label="Been here" pressed={beenHere} onClick={() => onBeenHere(exp)}>
+            <MapPinCheck size={22} stroke={beenHere ? '#F5A623' : 'currentColor'} />
+          </RailButton>
+        )}
         <RailButton label="Share" onClick={() => onShare(exp)}>
           <Share2 size={22} />
         </RailButton>
