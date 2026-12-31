@@ -21,7 +21,7 @@ Last updated: 2026-12-25
 2. `[open]` Spam protection on public forms (operator_submissions, guide_applications, ticket_alerts).
 3. `[open]` Content-Security-Policy header (Vercel).
 4. `[open]` Audit indexes + RLS policies with per-row subqueries.
-5. `[you]` **Run migration 043 in the Supabase SQL Editor** (`delete_my_account()`, needed by Profile → Account → Delete account; before merging #112).
+5. Migration 043 (`delete_my_account()`) applied by Dami 2026-12-31.
 6. `[open]` Clear the World Cup-era `ticket_alerts` emails (feature ended; nothing deletes them).
 7. `[you]` Have a lawyer review the Privacy Policy and Terms before taking payments at scale (`docs/legal/data-inventory.md` is the fact sheet).
 8. `[open]` **`generate-itinerary` has no site-wide daily AI cap** (only 8 per user per hour): add `takeAiCall()` + a `DEFAULT_LIMITS` entry like the other Claude functions (ADR 0005). Needs a function deploy.
